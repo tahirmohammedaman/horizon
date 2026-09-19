@@ -73,6 +73,59 @@ constexpr Score Connected[RANK_NB] = {
     {0, 0}, {5, 2}, {8, 3}, {10, 5}, {18, 12}, {30, 25}, {50, 45}, {0, 0},
 };
 
+// King safety. Each enemy piece attacking a square in the king's zone
+// contributes its weight; the total is squared, because two attackers are far
+// more than twice one attacker -- an attack that cannot be answered piece for
+// piece is what a king loses to.
+constexpr int KingAttackWeight[PIECE_TYPE_NB] = {
+    0,   // no piece
+    0,   // pawn -- pawn pressure is the storm term, not this one
+    20,  // knight
+    20,  // bishop
+    40,  // rook
+    80,  // queen
+    0,   // king
+};
+
+// Pawn shelter, indexed by the *relative rank of the nearest friendly pawn*
+// on a file near the king -- not by its distance from the king. Index 0 is
+// reserved for "no pawn on this file at all", which is worse than a pawn
+// anywhere on it.
+//
+// Indexing by rank rather than by distance assumes the king is near its own
+// back rank, which is where a king in a middlegame belongs and where this
+// term is the only one that has anything to say. A king that has walked up
+// the board is already being judged by its own piece-square table.
+//
+// Endgame values are zero throughout, not small: with the queens gone there
+// is nothing left to be sheltered from, and a king that stays behind its
+// pawns in an endgame is a king losing the endgame.
+constexpr Score Shelter[RANK_NB] = {
+    {-18, 0},  // 0: no pawn on the file
+    {11, 0},   // 1: second rank -- directly in front of a castled king
+    {7, 0},    // 2: third rank, one square advanced
+    {1, 0},    // 3
+    {-4, 0},   // 4
+    {-9, 0},   // 5
+    {-13, 0},  // 6: far up the board, which is no shelter at all
+    {0, 0},    // 7: unreachable; a pawn cannot stand on the eighth rank
+};
+
+// Pawn storm: an enemy pawn bearing down on our king, indexed the same way --
+// its relative rank from our point of view, so index 1 is a pawn that has
+// reached our second rank. Close is worse, because it is about to open a file
+// next to the king.
+constexpr Score Storm[RANK_NB] = {
+    {0, 0},    // 0: no enemy pawn on the file
+    {-20, 0},  // 1: already on our second rank
+    {-13, 0},  // 2
+    {-7, 0},   // 3
+    {-3, 0},   // 4
+    {-1, 0},   // 5
+    {0, 0},    // 6
+    {0, 0},    // 7
+};
+
 }  // namespace horizon::terms
 
 #endif  // HORIZON_EVAL_TERMS_H

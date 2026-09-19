@@ -127,6 +127,17 @@ const char* Positions[] = {
     "4k3/1p6/8/1P6/8/8/8/4K3 w - - 0 1",
     "4k3/p1p2p1p/8/8/8/8/PP4PP/4K3 b - - 0 1",
     "4k3/2p5/1p6/p7/8/8/PPP5/4K3 w - - 0 1",
+
+    // King safety: a castled king with an intact shelter, one whose shelter
+    // has been pushed, one on an open file, and one with enemy pieces aimed
+    // at its zone. The rank-8 shift that this term got wrong was undefined
+    // behaviour reachable from the starting position, so the whole family is
+    // here.
+    "r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1",
+    "r1bq1rk1/pp3ppp/2n2n2/2bpp3/8/2NP1NP1/PPP2P1P/R1BQ1RK1 b - - 0 1",
+    "r4rk1/ppp2ppp/8/8/8/8/PPP2PPP/R4RK1 w - - 0 1",
+    "6k1/5ppp/8/8/1q6/8/5PPP/6K1 w - - 0 1",
+    "3qk3/8/8/8/8/8/8/3QK3 w - - 0 1",
 };
 
 }  // namespace
@@ -327,6 +338,71 @@ TEST_CASE("eval - the classic pawn weaknesses cost something") {
     const Score isolated = white_score("4k3/8/8/8/8/8/P1P5/4K3 w - - 0 1");
     const Score connected = white_score("4k3/8/8/8/8/8/PP6/4K3 w - - 0 1");
     CHECK(isolated.eg < connected.eg);
+}
+
+TEST_CASE("eval - shelter and storm apply only in the middlegame") {
+    // Asserted on the tables. Trying to show this by comparing two positions
+    // means moving either the king or the pawns, and moving the pawns changes
+    // their structure and their piece-square values by far more than the
+    // shelter term is worth -- which is how the first version of this test
+    // came to compare 1010 against 1014 and call it a shelter measurement.
+    for (int r = 0; r < RANK_NB; ++r) {
+        CAPTURE(r);
+        CHECK(terms::Shelter[r].eg == 0);
+        CHECK(terms::Storm[r].eg == 0);
+    }
+
+    // With the queens off there is nothing to be sheltered from, and a king
+    // that stays home in an endgame is losing it. That is the whole reason
+    // the endgame column is zero rather than small.
+    // Index 1 is a pawn on its own second rank, which is the shelter a
+    // castled king actually has. Getting this off by one gave that case a
+    // score of zero -- the commonest position on the board, silently not
+    // counted.
+    CHECK(terms::Shelter[1].mg > 0);
+    CHECK(terms::Shelter[0].mg < 0);  // no pawn on the file at all is worst
+    CHECK(terms::Shelter[1].mg > terms::Shelter[4].mg);  // closer is better
+
+    CHECK(terms::Storm[1].mg < 0);
+    CHECK(terms::Storm[1].mg < terms::Storm[4].mg);  // closer is worse
+}
+
+TEST_CASE("eval - a king in the middlegame belongs behind its pawns") {
+    const auto score = [](const char* fen) {
+        Position pos(fen);
+        ClassicEval eval;
+        return eval.evaluate(pos);
+    };
+
+    // Same material and the same pawns; only the king has moved. Both the
+    // king's own table and the shelter term say the same thing here, and the
+    // test claims only what they agree on.
+    const Value behind = score("3qk3/8/8/8/8/8/5PPP/3Q2K1 w - - 0 1");
+    const Value exposed = score("3qk3/8/8/3K4/8/8/5PPP/3Q4 w - - 0 1");
+    CHECK(behind > exposed);
+}
+
+TEST_CASE("eval - one attacker is not an attack") {
+    // A single piece looking at a king zone is a developing move. If it
+    // scored as danger, the evaluation would pay to keep pieces at home --
+    // and every opening move that pointed a bishop at a king would look like
+    // a threat.
+    Position lone("3qk3/8/8/8/8/5b2/5PPP/3Q2K1 w - - 0 1");
+    Position pair("3qk3/8/8/8/8/5bn1/5PPP/3Q2K1 w - - 0 1");
+
+    ClassicEval eval;
+
+    // The second position hands Black an extra knight, so compare against
+    // the same material rather than against the first position directly.
+    Position lone_plus_knight("3qk3/8/8/8/8/5b1n/5PPP/3Q2K1 w - - 0 1");
+
+    const Value spread = eval.evaluate(lone_plus_knight);
+    const Value focused = eval.evaluate(pair);
+
+    // Same material, same king, one knight moved from h3 to g3 where it
+    // joins the attack. Focused must be worse for White.
+    CHECK(focused < spread);
+    CHECK(eval.evaluate(lone) > focused);
 }
 
 TEST_CASE("eval - phase runs from all pieces to bare kings") {

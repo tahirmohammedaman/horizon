@@ -179,6 +179,27 @@ HORIZON_PARAM(pawn_doubled_eg, 25, 0, 80);
 HORIZON_PARAM(pawn_backward_mg, 12, 0, 60);
 HORIZON_PARAM(pawn_backward_eg, 10, 0, 60);
 
+// King safety. The danger grows with the square of the attack weight, so the
+// divisor sets the scale and the cap is a backstop against a position with
+// every piece aimed at one king.
+//
+// The cap has to be a backstop and not a working part of the term. Measured
+// the hard way: with a divisor of 24 both kings' danger exceeded the cap in
+// an ordinary middlegame, and the truncation was asymmetric -- two values
+// that should have largely cancelled were each clipped to 600, leaving a
+// swing of a rook out of nothing. That build lost 255 Elo. A term that is
+// usually clipped is not a term, it is a constant with a sign.
+//
+// A single attacker scores nothing: one piece looking at a king zone is a
+// normal developing move, and counting it would make the evaluation pay to
+// keep its pieces at home.
+HORIZON_PARAM(king_danger_divisor, 160, 16, 1024);
+HORIZON_PARAM(king_danger_max, 500, 100, 2000);
+HORIZON_PARAM(king_danger_min_attackers, 2, 1, 4);
+
+// Each undefended square in the king's own zone that the enemy attacks.
+HORIZON_PARAM(king_zone_weakness, 6, 0, 40);
+
 }  // namespace horizon::params
 
 #endif  // HORIZON_PARAMS_H
