@@ -11,6 +11,7 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -18,6 +19,7 @@
 #include "horizon/eval.h"
 #include "horizon/movegen.h"
 #include "horizon/notation.h"
+#include "horizon/params.h"
 #include "horizon/position.h"
 #include "horizon/uci.h"
 
@@ -428,4 +430,68 @@ TEST_CASE("aspiration windows do not change the score at a fixed depth") {
     // not oscillate wildly. A window that failed to re-search would show up
     // as a score pinned exactly at a window edge.
     for (std::size_t i = 4; i < scores.size(); ++i) CHECK(std::abs(scores[i]) < 2000);
+}
+
+TEST_CASE("search parameters") {
+    // Under HORIZON_TUNE every constant in params.h is a registered UCI
+    // option; otherwise they are compile-time constants and the registry is
+    // empty. Both are correct -- what matters is that they agree with what
+    // the UCI layer advertises.
+    const auto& registry = horizon::params::registry();
+
+#ifdef HORIZON_TUNE
+    CHECK(!registry.empty());
+
+    for (const auto& tunable : registry) {
+        CAPTURE(tunable.name);
+        CHECK(tunable.min <= tunable.max);
+        CHECK(*tunable.value >= tunable.min);
+        CHECK(*tunable.value <= tunable.max);
+    }
+
+    // Out-of-range values are clamped rather than rejected, because an SPSA
+    // step that overshoots should be pulled back rather than silently ignored.
+    CHECK(horizon::params::set("tempo", 1 << 20));
+    CHECK(horizon::params::tempo <= 60);
+    CHECK(horizon::params::set("tempo", -(1 << 20)));
+    CHECK(horizon::params::tempo >= 0);
+    CHECK(horizon::params::set("tempo", 20));
+#else
+    CHECK(registry.empty());
+    CHECK_FALSE(horizon::params::set("tempo", 30));
+#endif
+
+    CHECK_FALSE(horizon::params::set("no_such_parameter", 1));
+}
+
+TEST_CASE("every pruning technique has an off switch") {
+    // Measuring what one heuristic is worth means changing one thing. The
+    // ranges in params.h are chosen so each can be disabled -- a *_max_depth
+    // of zero, or a *_min_depth above any reachable depth -- which is what
+    // makes a per-feature A/B one binary and one option rather than a build
+    // per experiment.
+    //
+    // Without HORIZON_TUNE the registry is empty and there is nothing to
+    // check; the ranges are still the ones the tuning build exposes.
+#ifdef HORIZON_TUNE
+    const char* const switchable[] = {
+        "rfp_max_depth",       "futility_max_depth", "lmp_max_depth", "see_quiet_max_depth",
+        "see_noisy_max_depth", "nmp_min_depth",      "lmr_min_depth",
+    };
+
+    for (const char* name : switchable) {
+        CAPTURE(name);
+
+        const auto& registry = horizon::params::registry();
+        const auto it = std::find_if(registry.begin(), registry.end(),
+                                     [name](const auto& t) { return t.name == name; });
+        REQUIRE(it != registry.end());
+
+        const std::string suffix = it->name.substr(it->name.size() - 9);
+        if (suffix == "min_depth")
+            CHECK(it->max >= 64);  // above any depth the search reaches
+        else
+            CHECK(it->min == 0);  // zero disables it outright
+    }
+#endif
 }

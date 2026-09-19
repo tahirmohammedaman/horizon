@@ -15,8 +15,15 @@ constexpr int PROMOTION_BONUS = 1 << 20;
 }  // namespace
 
 MovePicker::MovePicker(const Position& pos, Move ttMove, const ButterflyHistory& history,
-                       const Killers& killers, Move counterMove)
-    : pos_(pos), history_(&history), ttMove_(ttMove), killers_(killers) {
+                       const CaptureHistory& captureHistory,
+                       const ContinuationRows& continuation, const Killers& killers,
+                       Move counterMove)
+    : pos_(pos),
+      history_(&history),
+      captureHistory_(&captureHistory),
+      continuation_(continuation),
+      ttMove_(ttMove),
+      killers_(killers) {
     // A killer or counter-move that is also the TT move would be tried twice.
     if (killers_.first == ttMove) killers_.first = Move::none();
     if (killers_.second == ttMove) killers_.second = Move::none();
@@ -30,8 +37,9 @@ MovePicker::MovePicker(const Position& pos, Move ttMove, const ButterflyHistory&
     if (!ttUsable) ttMove_ = Move::none();
 }
 
-MovePicker::MovePicker(const Position& pos, Move ttMove, const ButterflyHistory& history)
-    : pos_(pos), history_(&history), ttMove_(ttMove) {
+MovePicker::MovePicker(const Position& pos, Move ttMove, const ButterflyHistory& history,
+                       const CaptureHistory& captureHistory)
+    : pos_(pos), history_(&history), captureHistory_(&captureHistory), ttMove_(ttMove) {
     // In quiescence the TT move is only worth following if it is the kind of
     // move this search would have generated anyway.
     const bool ttUsable =
@@ -51,8 +59,11 @@ void MovePicker::score_captures() {
             m.type_of() == EN_PASSANT ? PAWN : type_of(pos_.piece_on(m.to_sq()));
         const PieceType attacker = type_of(pos_.moved_piece(m));
 
-        // Most valuable victim first, cheapest attacker breaking ties.
-        p->value = 64 * int(victim) - int(attacker);
+        // Most valuable victim first, cheapest attacker breaking ties, and
+        // then how well this particular capture has worked before -- which is
+        // what distinguishes two exchanges of identical nominal value.
+        p->value = 1024 * int(victim) - 16 * int(attacker) +
+                   (*captureHistory_)(pos_.moved_piece(m), m.to_sq(), victim) / 8;
 
         if (m.type_of() == PROMOTION) p->value += PROMOTION_BONUS + int(m.promotion_type());
     }
@@ -60,7 +71,22 @@ void MovePicker::score_captures() {
 
 void MovePicker::score_quiets() {
     const Color us = pos_.side_to_move();
-    for (ExtMove* p = cur_; p != end_; ++p) p->value = (*history_)(us, p->move);
+
+    for (ExtMove* p = cur_; p != end_; ++p) {
+        const Move m = p->move;
+        const Piece pc = pos_.moved_piece(m);
+        const Square to = m.to_sq();
+
+        int score = (*history_)(us, m);
+
+        // Continuation history asks "is this move good *after this sequence*",
+        // which is a far sharper question than the butterfly table's "is this
+        // move usually good", and it dominates the total when it has a view.
+        for (const PieceToHistory* row : continuation_.rows)
+            if (row) score += (*row)(pc, to);
+
+        p->value = score;
+    }
 }
 
 void MovePicker::score_evasions() {
@@ -71,11 +97,14 @@ void MovePicker::score_evasions() {
 
         // Captures before quiet evasions, and among quiet evasions, whatever
         // history liked. The offset keeps the two groups from interleaving.
-        if (pos_.capture(m))
+        if (pos_.capture(m)) {
             p->value = (1 << 28) + 64 * int(type_of(pos_.piece_on(m.to_sq()))) -
                        int(type_of(pos_.moved_piece(m)));
-        else
+        } else {
             p->value = (*history_)(us, m);
+            for (const PieceToHistory* row : continuation_.rows)
+                if (row) p->value += (*row)(pos_.moved_piece(m), m.to_sq());
+        }
     }
 }
 

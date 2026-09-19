@@ -65,7 +65,7 @@ jobs:
       - name: Bench
         run: |
           ./build/horizon bench | tee bench.txt
-          grep -q "Nodes searched  : 11602123" bench.txt
+          grep -q "Nodes searched  : 3554375" bench.txt
 
       - name: Perft
         run: |

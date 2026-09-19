@@ -60,6 +60,64 @@ private:
     StatsEntry<std::int16_t, MAX> table_[COLOR_NB][int(SQUARE_NB) * int(SQUARE_NB)] = {};
 };
 
+// How good a quiet move was, given what was played N plies ago. Indexed by
+// [previous piece][previous to-square][this piece][this to-square].
+//
+// The butterfly table asks "is this move usually good?"; this asks "is this
+// move usually good *here*", where "here" is defined by the recent sequence
+// rather than by the position. That is a much sharper question, and it is
+// most of what separates a well-ordered search from a merely ordered one.
+class PieceToHistory {
+public:
+    static constexpr int MAX = 29952;
+
+    void clear() { std::memset(table_, 0, sizeof(table_)); }
+
+    StatsEntry<std::int16_t, MAX>& operator()(Piece pc, Square to) { return table_[pc][to]; }
+    const StatsEntry<std::int16_t, MAX>& operator()(Piece pc, Square to) const {
+        return table_[pc][to];
+    }
+
+private:
+    StatsEntry<std::int16_t, MAX> table_[PIECE_NB][SQUARE_NB] = {};
+};
+
+// One PieceToHistory per (piece, square) the previous move landed on.
+class ContinuationHistory {
+public:
+    void clear() {
+        for (auto& row : table_)
+            for (auto& entry : row) entry.clear();
+    }
+
+    PieceToHistory& operator()(Piece pc, Square to) { return table_[pc][to]; }
+    const PieceToHistory& operator()(Piece pc, Square to) const { return table_[pc][to]; }
+
+private:
+    PieceToHistory table_[PIECE_NB][SQUARE_NB] = {};
+};
+
+// How good a capture was, keyed on what moved, where to, and what was taken.
+// Captures are ordered by SEE and MVV-LVA, which say what the exchange is
+// worth but nothing about whether it tends to work.
+class CaptureHistory {
+public:
+    static constexpr int MAX = 10692;
+
+    void clear() { std::memset(table_, 0, sizeof(table_)); }
+
+    StatsEntry<std::int16_t, MAX>& operator()(Piece pc, Square to, PieceType captured) {
+        return table_[pc][to][captured];
+    }
+    const StatsEntry<std::int16_t, MAX>& operator()(Piece pc, Square to,
+                                                    PieceType captured) const {
+        return table_[pc][to][captured];
+    }
+
+private:
+    StatsEntry<std::int16_t, MAX> table_[PIECE_NB][SQUARE_NB][PIECE_TYPE_NB] = {};
+};
+
 // The refutation of the opponent's last move. One slot per (piece, square)
 // they moved to: "when they play a knight to f6, this is what answers it."
 class CounterMoveHistory {

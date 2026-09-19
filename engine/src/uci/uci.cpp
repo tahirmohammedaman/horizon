@@ -45,10 +45,12 @@ const char* const BENCH_FENS[] = {
 };
 
 // The depth is part of the signature, so it is quoted alongside the node
-// count. It rises as the search gets cheaper per node -- M3's search has no
-// transposition table and no pruning, so its branching factor is roughly 6.5
-// and depth 7 already costs seconds.
-constexpr int BENCH_DEPTH = 7;
+// count, and it rises as the search gets cheaper per node. M3's search had no
+// transposition table and no pruning, and depth 7 already cost five seconds;
+// with Tier 2 the same depth is a fifth of a second and says almost nothing.
+//
+// It moves at milestone boundaries, never inside one.
+constexpr int BENCH_DEPTH = 13;
 
 // Every write to the output stream goes through here.
 //

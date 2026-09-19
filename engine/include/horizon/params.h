@@ -73,6 +73,69 @@ HORIZON_PARAM(aspiration_min_depth, 4, 2, 10);
 // than a settled one.
 HORIZON_PARAM(instability_extension_pct, 40, 0, 150);
 
+// ---------------------------------------------------------------------------
+// Tier 2 pruning
+//
+// Every technique below can be switched off through its own parameter: set a
+// `*_max_depth` to 0, or a `*_min_depth` above any depth the search will
+// reach. That is deliberate. Measuring what a single heuristic is worth then
+// needs one binary and a UCI option rather than a build per experiment, which
+// is the difference between measuring each of them and measuring the pile.
+// ---------------------------------------------------------------------------
+
+// Reverse futility, also called the static null move. If the position is
+// already so far above beta that giving away a piece would not bring it back
+// down, searching is unlikely to change the answer. The margin scales with
+// depth because a deeper search has more chances to overturn a static
+// judgement.
+HORIZON_PARAM(rfp_max_depth, 8, 0, 64);
+HORIZON_PARAM(rfp_margin, 80, 20, 300);
+
+// Null-move pruning: give the opponent a free move, and if the position is
+// still above beta, it was good enough to prune. Fails exactly where zugzwang
+// lives, which is why it is disabled without non-pawn material and verified
+// at high depth.
+HORIZON_PARAM(nmp_min_depth, 3, 2, 64);
+HORIZON_PARAM(nmp_base_reduction, 3, 1, 6);
+HORIZON_PARAM(nmp_depth_divisor, 4, 2, 12);
+HORIZON_PARAM(nmp_eval_divisor, 200, 50, 600);
+HORIZON_PARAM(nmp_max_eval_reduction, 3, 0, 6);
+HORIZON_PARAM(nmp_verification_depth, 12, 6, 30);
+
+// Late move reductions. Move ordering is good enough that a move tried
+// twentieth is almost certainly worse than the first, so it is searched
+// shallower -- and re-searched at full depth only if it turns out not to be.
+// The reduction grows with the log of both depth and move number, which is
+// the shape everyone converges on because the confidence that a move is bad
+// grows the same way.
+HORIZON_PARAM(lmr_min_depth, 3, 2, 64);
+HORIZON_PARAM(lmr_min_move_count, 3, 1, 8);
+HORIZON_PARAM(lmr_base, 75, 0, 200);        // hundredths
+HORIZON_PARAM(lmr_divisor, 225, 100, 500);  // hundredths
+HORIZON_PARAM(lmr_history_divisor, 4000, 500, 16000);
+
+// Late move pruning: past a certain number of quiet moves at shallow depth,
+// the rest of the list is almost certainly not the answer. Unlike reductions
+// this does not re-search, so it is strictly a gamble on move ordering -- and
+// the count grows quadratically with depth because the gamble gets worse the
+// more the node matters.
+HORIZON_PARAM(lmp_max_depth, 8, 0, 64);
+HORIZON_PARAM(lmp_base, 3, 1, 10);
+
+// Futility: a quiet move that cannot lift a static evaluation to alpha, even
+// with a generous margin, is not going to be the move that does.
+HORIZON_PARAM(futility_max_depth, 8, 0, 64);
+HORIZON_PARAM(futility_margin, 110, 40, 300);
+
+// SEE pruning in the main search. Quiet moves that hang material and captures
+// that lose it are skipped at shallow depth. The capture threshold scales
+// with depth squared because a deeper search is more likely to find the
+// tactical justification for a sacrifice.
+HORIZON_PARAM(see_quiet_max_depth, 8, 0, 64);
+HORIZON_PARAM(see_quiet_margin, 60, 10, 200);
+HORIZON_PARAM(see_noisy_max_depth, 7, 0, 64);
+HORIZON_PARAM(see_noisy_margin, 25, 5, 120);
+
 }  // namespace horizon::params
 
 #endif  // HORIZON_PARAMS_H

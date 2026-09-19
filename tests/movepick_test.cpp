@@ -61,6 +61,7 @@ std::vector<std::string> legal_uci(const Position& pos) {
 
 TEST_CASE("the main picker yields every legal move exactly once") {
     ButterflyHistory history;
+    CaptureHistory captures;
     PRNG rng(31337ULL);
 
     for (const char* fen : POSITIONS) {
@@ -87,7 +88,7 @@ TEST_CASE("the main picker yields every legal move exactly once") {
             }
             const Move counter = legal.size() > 3 ? legal.begin()[3].move : Move::none();
 
-            MovePicker mp(pos, ttMove, history, killers, counter);
+            MovePicker mp(pos, ttMove, history, captures, ContinuationRows{}, killers, counter);
             const std::vector<Move> picked = pick_all(mp, pos);
 
             CHECK(as_uci(picked) == legal_uci(pos));
@@ -97,7 +98,8 @@ TEST_CASE("the main picker yields every legal move exactly once") {
         for (int i = 0; i < 50; ++i) {
             const Move junk = Move(std::uint16_t(rng.rand<std::uint64_t>() & 0xFFFF));
 
-            MovePicker mp(pos, junk, history, Killers{}, Move::none());
+            MovePicker mp(pos, junk, history, captures, ContinuationRows{}, Killers{},
+                          Move::none());
             CHECK(as_uci(pick_all(mp, pos)) == legal_uci(pos));
         }
     }
@@ -105,12 +107,13 @@ TEST_CASE("the main picker yields every legal move exactly once") {
 
 TEST_CASE("the quiescence picker yields captures and promotions, and every evasion in check") {
     ButterflyHistory history;
+    CaptureHistory captures;
 
     for (const char* fen : POSITIONS) {
         CAPTURE(std::string(fen));
         Position pos(fen);
 
-        MovePicker mp(pos, Move::none(), history);
+        MovePicker mp(pos, Move::none(), history, captures);
         const std::vector<Move> picked = pick_all(mp, pos);
 
         if (pos.checkers()) {
@@ -146,11 +149,12 @@ TEST_CASE("stages come out in order") {
     Position pos("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
 
     ButterflyHistory history;
+    CaptureHistory captures;
     Killers killers;
     const Move ttMove = uci_to_move(pos, "e1g1");
     REQUIRE(ttMove != Move::none());
 
-    MovePicker mp(pos, ttMove, history, killers, Move::none());
+    MovePicker mp(pos, ttMove, history, captures, ContinuationRows{}, killers, Move::none());
 
     std::vector<Move> picked;
     for (Move m = mp.next_move(); m != Move::none(); m = mp.next_move()) picked.push_back(m);
@@ -186,6 +190,7 @@ TEST_CASE("killers and the counter-move come before ordinary quiets") {
     Position pos("r1bqk2r/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQkq - 4 8");
 
     ButterflyHistory history;
+    CaptureHistory captures;
 
     // Pick two quiet moves to promote, and one to leave alone.
     std::vector<Move> quiets;
@@ -200,7 +205,7 @@ TEST_CASE("killers and the counter-move come before ordinary quiets") {
     killers.update(quiets[quiets.size() - 2]);
     const Move counter = quiets[quiets.size() - 3];
 
-    MovePicker mp(pos, Move::none(), history, killers, counter);
+    MovePicker mp(pos, Move::none(), history, captures, ContinuationRows{}, killers, counter);
 
     std::vector<Move> picked;
     for (Move m = mp.next_move(); m != Move::none(); m = mp.next_move()) picked.push_back(m);
@@ -238,10 +243,12 @@ TEST_CASE("history ordering is respected among quiets") {
     REQUIRE(quiets.size() > 3);
 
     ButterflyHistory history;
+    CaptureHistory captures;
     const Move favourite = quiets.back();
     history(pos.side_to_move(), favourite) << ButterflyHistory::MAX;
 
-    MovePicker mp(pos, Move::none(), history, Killers{}, Move::none());
+    MovePicker mp(pos, Move::none(), history, captures, ContinuationRows{}, Killers{},
+                  Move::none());
 
     std::vector<Move> picked;
     for (Move m = mp.next_move(); m != Move::none(); m = mp.next_move()) picked.push_back(m);
@@ -256,6 +263,7 @@ TEST_CASE("history ordering is respected among quiets") {
 
 TEST_CASE("history saturates instead of running away") {
     ButterflyHistory history;
+    CaptureHistory captures;
     const Move m(SQ_E2, SQ_E4);
 
     for (int i = 0; i < 10000; ++i) history(WHITE, m) << ButterflyHistory::MAX;
@@ -267,4 +275,94 @@ TEST_CASE("history saturates instead of running away") {
     // And a different move is unaffected.
     CHECK(history(WHITE, Move(SQ_D2, SQ_D4)) == 0);
     CHECK(history(BLACK, m) == 0);
+}
+
+TEST_CASE("continuation history is keyed on the preceding move") {
+    // The point of continuation history is that the same move can be good
+    // after one sequence and bad after another. If the table did not
+    // distinguish them it would just be a slower butterfly table.
+    ContinuationHistory continuation;
+
+    const Move reply(SQ_E7, SQ_E5);
+
+    // "Good after white played a knight to f3."
+    continuation(W_KNIGHT, SQ_F3)(B_PAWN, SQ_E5) << PieceToHistory::MAX;
+
+    CHECK(continuation(W_KNIGHT, SQ_F3)(B_PAWN, SQ_E5) > 0);
+    CHECK(continuation(W_PAWN, SQ_E4)(B_PAWN, SQ_E5) == 0);
+    CHECK(continuation(W_KNIGHT, SQ_C3)(B_PAWN, SQ_E5) == 0);
+    CHECK(continuation(W_KNIGHT, SQ_F3)(B_PAWN, SQ_D5) == 0);
+
+    (void)reply;
+
+    continuation.clear();
+    CHECK(continuation(W_KNIGHT, SQ_F3)(B_PAWN, SQ_E5) == 0);
+}
+
+TEST_CASE("capture history distinguishes what was taken") {
+    // Two captures can have identical MVV-LVA and completely different track
+    // records, which is exactly the gap this table fills.
+    CaptureHistory captures;
+
+    captures(W_KNIGHT, SQ_D5, PAWN) << CaptureHistory::MAX;
+
+    CHECK(captures(W_KNIGHT, SQ_D5, PAWN) > 0);
+    CHECK(captures(W_KNIGHT, SQ_D5, KNIGHT) == 0);
+    CHECK(captures(W_BISHOP, SQ_D5, PAWN) == 0);
+    CHECK(captures(W_KNIGHT, SQ_E5, PAWN) == 0);
+
+    captures.clear();
+    CHECK(captures(W_KNIGHT, SQ_D5, PAWN) == 0);
+}
+
+TEST_CASE("the new history tables saturate like the old one") {
+    ContinuationHistory continuation;
+    CaptureHistory captures;
+
+    for (int i = 0; i < 10000; ++i) {
+        continuation(W_KNIGHT, SQ_F3)(B_PAWN, SQ_E5) << PieceToHistory::MAX;
+        captures(W_KNIGHT, SQ_D5, PAWN) << CaptureHistory::MAX;
+    }
+
+    CHECK(continuation(W_KNIGHT, SQ_F3)(B_PAWN, SQ_E5) <= PieceToHistory::MAX);
+    CHECK(captures(W_KNIGHT, SQ_D5, PAWN) <= CaptureHistory::MAX);
+
+    for (int i = 0; i < 10000; ++i) {
+        continuation(W_KNIGHT, SQ_F3)(B_PAWN, SQ_E5) << -PieceToHistory::MAX;
+        captures(W_KNIGHT, SQ_D5, PAWN) << -CaptureHistory::MAX;
+    }
+
+    CHECK(continuation(W_KNIGHT, SQ_F3)(B_PAWN, SQ_E5) >= -PieceToHistory::MAX);
+    CHECK(captures(W_KNIGHT, SQ_D5, PAWN) >= -CaptureHistory::MAX);
+}
+
+TEST_CASE("continuation history changes quiet move ordering") {
+    Position pos("r1bqk2r/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQkq - 0 8");
+
+    ButterflyHistory history;
+    CaptureHistory captures;
+    ContinuationHistory continuation;
+
+    std::vector<Move> quiets;
+    for (const ExtMove& em : MoveList<LEGAL>(pos))
+        if (!pos.capture_stage(em.move)) quiets.push_back(em.move);
+
+    REQUIRE(quiets.size() > 3);
+
+    const Move favourite = quiets.back();
+    PieceToHistory& row = continuation(B_KNIGHT, SQ_F6);
+    row(pos.moved_piece(favourite), favourite.to_sq()) << PieceToHistory::MAX;
+
+    ContinuationRows rows;
+    rows.rows[0] = &row;
+
+    MovePicker mp(pos, Move::none(), history, captures, rows, Killers{}, Move::none());
+
+    for (Move m = mp.next_move(); m != Move::none(); m = mp.next_move()) {
+        if (pos.capture_stage(m)) continue;
+
+        CAPTURE(move_to_uci(m, true));
+        CHECK(m == favourite);
+        break;
+    }
 }

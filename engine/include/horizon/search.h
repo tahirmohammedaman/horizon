@@ -26,6 +26,7 @@
 #include "horizon/eval.h"
 #include "horizon/history.h"
 #include "horizon/movegen.h"
+#include "horizon/movepick.h"
 #include "horizon/position.h"
 #include "horizon/timeman.h"
 #include "horizon/tt.h"
@@ -129,7 +130,16 @@ private:
     std::vector<Move> pv_from(int ply) const;
 
     Move counter_move(int ply) const;
+    ContinuationRows continuation_rows(int ply);
+
+    // Reduction table, indexed [depth][moveCount]. Precomputed because the
+    // logarithms would otherwise be evaluated on every move of every node.
+    static void init_reductions();
+    static int reduction(int depth, int moveCount);
     void update_quiet_stats(int ply, Move best, const Move* tried, int triedCount, int depth);
+    void update_capture_stats(const Position& pos, Move best, const Move* tried, int triedCount,
+                              int depth);
+    void update_continuation(int ply, Piece pc, Square to, int bonus);
 
     Eval eval_;
     TimeManager time_;
@@ -137,6 +147,8 @@ private:
 
     TranspositionTable tt_;
     ButterflyHistory history_;
+    CaptureHistory captureHistory_;
+    ContinuationHistory continuation_;
     CounterMoveHistory counterMoves_;
     Killers killers_[MAX_PLY + 2];
     Stack stack_[MAX_PLY + 4];
@@ -148,6 +160,11 @@ private:
     // How many of this iteration's root moves differed from the last one.
     // Time management stretches the soft limit when the answer keeps moving.
     int bestMoveChanges_ = 0;
+
+    // Null-move pruning is disabled below this ply while a verification
+    // search is running, so the verification cannot simply null-move its way
+    // to the same wrong answer.
+    int nmpMinPly_ = 0;
 
     // Triangular PV table: row `ply` holds the principal variation found from
     // that ply onwards.

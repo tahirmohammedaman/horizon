@@ -1,6 +1,7 @@
 #include "horizon/search.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 #include "horizon/movegen.h"
@@ -19,7 +20,37 @@ constexpr std::uint64_t CHECK_INTERVAL = 2047;
 // so the table learns what did not work as well as what did.
 constexpr int MAX_TRIED_QUIETS = 64;
 
+// Late move reduction table, in hundredths of a ply so the tuning parameters
+// can be integers. Sized for the deepest search and the widest move list.
+constexpr int REDUCTION_DEPTHS = int(MAX_PLY) + 1;
+constexpr int REDUCTION_MOVES = int(MAX_MOVES);
+
+int Reductions[REDUCTION_DEPTHS][REDUCTION_MOVES];
+
 }  // namespace
+
+template <EvalPolicy Eval>
+void Search<Eval>::init_reductions() {
+    for (int depth = 0; depth < REDUCTION_DEPTHS; ++depth)
+        for (int moveCount = 0; moveCount < REDUCTION_MOVES; ++moveCount) {
+            if (depth == 0 || moveCount == 0) {
+                Reductions[depth][moveCount] = 0;
+                continue;
+            }
+
+            const double r = params::lmr_base / 100.0 + std::log(double(depth)) *
+                                                            std::log(double(moveCount)) /
+                                                            (params::lmr_divisor / 100.0);
+
+            Reductions[depth][moveCount] = std::max(0, int(r));
+        }
+}
+
+template <EvalPolicy Eval>
+int Search<Eval>::reduction(int depth, int moveCount) {
+    return Reductions[std::min(depth, REDUCTION_DEPTHS - 1)]
+                     [std::min(moveCount, REDUCTION_MOVES - 1)];
+}
 
 template <EvalPolicy Eval>
 void Search<Eval>::clear() {
@@ -28,6 +59,8 @@ void Search<Eval>::clear() {
 
     tt_.clear();
     history_.clear();
+    captureHistory_.clear();
+    continuation_.clear();
     counterMoves_.clear();
     for (Killers& k : killers_) k.clear();
 }
@@ -74,6 +107,59 @@ Move Search<Eval>::counter_move(int ply) const {
     return counterMoves_(prev.movedPiece, prev.currentMove.to_sq());
 }
 
+// The continuation-history rows in scope at this ply: one, two and four plies
+// back. Four rather than three because the move two before the opponent's
+// reply is often the one that set up the current structure, and it carries
+// more information than the intervening ply does.
+template <EvalPolicy Eval>
+ContinuationRows Search<Eval>::continuation_rows(int ply) {
+    ContinuationRows rows;
+    int slot = 0;
+
+    for (int back : {1, 2, 4}) {
+        if (ply >= back) {
+            const Stack& prev = stack_[ply - back];
+            if (prev.currentMove.is_ok() && prev.movedPiece != NO_PIECE)
+                rows.rows[slot] = &continuation_(prev.movedPiece, prev.currentMove.to_sq());
+        }
+        ++slot;
+    }
+
+    return rows;
+}
+
+template <EvalPolicy Eval>
+void Search<Eval>::update_continuation(int ply, Piece pc, Square to, int bonus) {
+    if (pc == NO_PIECE) return;
+
+    for (int back : {1, 2, 4}) {
+        if (ply < back) break;
+
+        const Stack& prev = stack_[ply - back];
+        if (prev.currentMove.is_ok() && prev.movedPiece != NO_PIECE)
+            continuation_(prev.movedPiece, prev.currentMove.to_sq())(pc, to) << bonus;
+    }
+}
+
+template <EvalPolicy Eval>
+void Search<Eval>::update_capture_stats(const Position& pos, Move best, const Move* tried,
+                                        int triedCount, int depth) {
+    const int bonus = history_bonus(depth);
+
+    auto captured_type = [&pos](Move m) {
+        return m.type_of() == EN_PASSANT ? PAWN : type_of(pos.piece_on(m.to_sq()));
+    };
+
+    if (pos.capture(best))
+        captureHistory_(pos.moved_piece(best), best.to_sq(), captured_type(best)) << bonus;
+
+    for (int i = 0; i < triedCount; ++i)
+        if (tried[i] != best)
+            captureHistory_(pos.moved_piece(tried[i]), tried[i].to_sq(),
+                            captured_type(tried[i]))
+                << -bonus;
+}
+
 template <EvalPolicy Eval>
 void Search<Eval>::update_quiet_stats(int ply, Move best, const Move* tried, int triedCount,
                                       int depth) {
@@ -82,6 +168,7 @@ void Search<Eval>::update_quiet_stats(int ply, Move best, const Move* tried, int
     const int bonus = history_bonus(depth);
 
     history_(us, best) << bonus;
+    update_continuation(ply, stack_[ply].movedPiece, best.to_sq(), bonus);
 
     // Everything tried before the cutoff move failed; saying so is most of
     // what makes the table useful.
@@ -156,7 +243,7 @@ Value Search<Eval>::qsearch(Position& pos, Value alpha, Value beta, int ply) {
 
     stack_[ply].staticEval = rawEval;
 
-    MovePicker mp(pos, tte.is_hit ? tte.move : Move::none(), history_);
+    MovePicker mp(pos, tte.is_hit ? tte.move : Move::none(), history_, captureHistory_);
 
     Move bestMove = Move::none();
     int legalMoves = 0;
@@ -258,20 +345,139 @@ Value Search<Eval>::negamax(Position& pos, Value alpha, Value beta, int depth, i
         rawEval = tte.is_hit && tte.eval != VALUE_NONE ? tte.eval : eval_.evaluate(pos);
     stack_[ply].staticEval = rawEval;
 
-    MovePicker mp(pos, ttMove, history_, killers_[ply], counter_move(ply));
+    // Is the static evaluation better than it was two plies ago -- that is,
+    // is this side's position trending the right way? A position that is
+    // improving deserves less aggressive pruning, because the reason to
+    // believe the static judgement is weaker when it keeps changing.
+    const bool improving = !inCheck && rawEval != VALUE_NONE && ply >= 2 &&
+                           stack_[ply - 2].staticEval != VALUE_NONE &&
+                           rawEval > stack_[ply - 2].staticEval;
+
+    // ---- pruning before the move loop ------------------------------------
+    //
+    // Everything here is forward pruning: the node returns without searching,
+    // on the strength of a static judgement. All of it is unsound in the
+    // sense that a position can always be the exception -- which is why none
+    // of it runs at a PV node or while in check, and why each has a depth
+    // limit past which the search is trusted over the guess.
+    if (!PvNode && !inCheck && rawEval != VALUE_NONE &&
+        std::abs(beta) < VALUE_MATE_IN_MAX_PLY) {
+        // Reverse futility. The position is so far above beta that a whole
+        // piece of slack would not bring it back down, so the opponent is
+        // very unlikely to be able to either.
+        if (depth <= params::rfp_max_depth &&
+            rawEval - params::rfp_margin * (depth - improving) >= beta)
+            return rawEval;
+
+        // Null-move pruning. Hand the opponent a free move; if the position
+        // survives that, it was too good to need searching.
+        //
+        // This is exactly wrong in zugzwang, where being obliged to move is
+        // the whole problem -- hence the non-pawn-material requirement, which
+        // excludes the pawn endings where zugzwang decides games, and the
+        // verification search at high depth.
+        if (depth >= params::nmp_min_depth && rawEval >= beta && ply >= nmpMinPly_ &&
+            pos.non_pawn_material(pos.side_to_move()) > VALUE_ZERO &&
+            (ply == 0 || stack_[ply - 1].currentMove != Move::null())) {
+            const int reduction = params::nmp_base_reduction +
+                                  depth / params::nmp_depth_divisor +
+                                  std::min(int(rawEval - beta) / params::nmp_eval_divisor,
+                                           params::nmp_max_eval_reduction);
+
+            stack_[ply].currentMove = Move::null();
+            stack_[ply].movedPiece = NO_PIECE;
+
+            eval_.on_null_move();
+            pos.do_null_move();
+            Value nullScore =
+                -negamax<NonPV>(pos, -beta, -beta + 1, depth - reduction, ply + 1);
+            pos.undo_null_move();
+            eval_.on_unmake_null();
+
+            if (stop_.load(std::memory_order_relaxed)) return VALUE_ZERO;
+
+            if (nullScore >= beta) {
+                // A mate score from a null-move search is not a real mate:
+                // the opponent was never allowed to defend against it.
+                if (nullScore >= VALUE_MATE_IN_MAX_PLY) nullScore = beta;
+
+                if (depth < params::nmp_verification_depth) return nullScore;
+
+                // Deep enough to be worth checking. Re-search this position
+                // at reduced depth with null moves disabled, so verification
+                // cannot reach the same conclusion by the same route.
+                nmpMinPly_ = ply + 3 * (depth - reduction) / 4;
+                const Value verified =
+                    negamax<NonPV>(pos, beta - 1, beta, depth - reduction, ply);
+                nmpMinPly_ = 0;
+
+                if (verified >= beta) return nullScore;
+            }
+        }
+    }
+
+    const ContinuationRows continuationRows = continuation_rows(ply);
+    MovePicker mp(pos, ttMove, history_, captureHistory_, continuationRows, killers_[ply],
+                  counter_move(ply));
 
     Move triedQuiets[MAX_TRIED_QUIETS];
     int triedQuietCount = 0;
+    Move triedCaptures[MAX_TRIED_QUIETS];
+    int triedCaptureCount = 0;
 
     Value best = -VALUE_INFINITE;
     Move bestMove = Move::none();
     int moveCount = 0;
 
-    for (Move m = mp.next_move(); m != Move::none(); m = mp.next_move()) {
+    bool skipQuiets = false;
+
+    for (Move m = mp.next_move(skipQuiets); m != Move::none(); m = mp.next_move(skipQuiets)) {
         if (!pos.legal(m)) continue;
 
         const bool isQuiet = mp.last_was_quiet();
         ++moveCount;
+
+        const bool givesCheck = pos.gives_check(m);
+
+        // ---- pruning inside the move loop --------------------------------
+        //
+        // Unlike reductions, none of this re-searches: a move pruned here is
+        // never looked at again. That is why it is confined to shallow depth,
+        // non-PV nodes, and positions where a mate is not already in hand.
+        if (!PvNode && !inCheck && best > VALUE_MATED_IN_MAX_PLY) {
+            if (isQuiet) {
+                // Late move pruning. Once this many quiet moves have been
+                // tried at shallow depth, stop asking the picker for more --
+                // `skipQuiets` tells it not to bother generating them.
+                if (depth <= params::lmp_max_depth &&
+                    moveCount >= (params::lmp_base + depth * depth) / (2 - improving))
+                    skipQuiets = true;
+
+                // Futility. The static evaluation plus a depth-scaled margin
+                // still does not reach alpha, so a quiet move will not either.
+                if (!givesCheck && depth <= params::futility_max_depth &&
+                    rawEval != VALUE_NONE && rawEval + params::futility_margin * depth <= alpha)
+                    skipQuiets = true;
+
+                if (skipQuiets) continue;
+
+                // A quiet move that simply hangs material.
+                if (depth <= params::see_quiet_max_depth &&
+                    !pos.see_ge(m, -params::see_quiet_margin * depth))
+                    continue;
+            } else if (depth <= params::see_noisy_max_depth &&
+                       !pos.see_ge(m, -params::see_noisy_margin * depth * depth)) {
+                // A capture that loses material, with no depth left to find
+                // the justification.
+                continue;
+            }
+        }
+
+        // Check extension. A forcing line is worth an extra ply -- but only
+        // when the checking move is not itself losing material, or the search
+        // spends its extensions on spite checks.
+        const int extension = givesCheck && pos.see_ge(m, VALUE_ZERO) ? 1 : 0;
+        const int newDepth = depth - 1 + extension;
 
         stack_[ply].currentMove = m;
         stack_[ply].movedPiece = pos.moved_piece(m);
@@ -283,20 +489,52 @@ Value Search<Eval>::negamax(Position& pos, Value alpha, Value beta, int depth, i
         if constexpr (PvNode) pvLength_[ply + 1] = ply + 1;
 
         eval_.on_make_move(pos, m);
-        pos.do_move(m);
+        pos.do_move(m, givesCheck);
 
-        // Principal variation search. The first move gets a full window; every
-        // other move is assumed to be worse and is tested with a null window,
-        // which is far cheaper. Only a move that beats that assumption is
-        // searched again properly.
+        // Principal variation search, with late move reductions.
+        //
+        // The first move gets a full window. Every other move is assumed to
+        // be worse and tested with a null window, which is far cheaper -- and
+        // moves late in a well-ordered list are additionally searched
+        // *shallower*, on the same assumption. A move that beats either
+        // assumption is re-searched properly, so the cost of being wrong is
+        // one extra search and the cost of being right is most of the tree.
         Value score;
         if (moveCount == 1) {
-            score = -negamax<NT>(pos, -beta, -alpha, depth - 1, ply + 1);
+            score = -negamax<NT>(pos, -beta, -alpha, newDepth, ply + 1);
         } else {
-            score = -negamax<NonPV>(pos, -(alpha + 1), -alpha, depth - 1, ply + 1);
+            int reduced = newDepth;
+
+            if (depth >= params::lmr_min_depth && moveCount >= params::lmr_min_move_count &&
+                isQuiet && !inCheck) {
+                int r = reduction(depth, moveCount);
+
+                // The principal variation is where accuracy matters most, so
+                // it is reduced less.
+                if constexpr (PvNode) --r;
+
+                // A move with good history has earned the benefit of the
+                // doubt; one with bad history has earned the opposite.
+                int hist = history_(pos.side_to_move(), m);
+                for (const PieceToHistory* row : continuationRows.rows)
+                    if (row) hist += (*row)(pos.moved_piece(m), m.to_sq());
+
+                r -= hist / params::lmr_history_divisor;
+
+                // Never reduce into quiescence directly -- that turns a
+                // reduction into a different kind of search.
+                reduced = std::clamp(newDepth - r, 1, newDepth);
+            }
+
+            score = -negamax<NonPV>(pos, -(alpha + 1), -alpha, reduced, ply + 1);
+
+            // The reduction said this move was not worth a full look, and it
+            // beat alpha anyway. Take the reduction back.
+            if (reduced < newDepth && score > alpha)
+                score = -negamax<NonPV>(pos, -(alpha + 1), -alpha, newDepth, ply + 1);
 
             if (PvNode && score > alpha && score < beta)
-                score = -negamax<PV>(pos, -beta, -alpha, depth - 1, ply + 1);
+                score = -negamax<PV>(pos, -beta, -alpha, newDepth, ply + 1);
         }
 
         pos.undo_move(m);
@@ -304,7 +542,11 @@ Value Search<Eval>::negamax(Position& pos, Value alpha, Value beta, int depth, i
 
         if (stop_.load(std::memory_order_relaxed)) return VALUE_ZERO;
 
-        if (isQuiet && triedQuietCount < MAX_TRIED_QUIETS) triedQuiets[triedQuietCount++] = m;
+        if (isQuiet) {
+            if (triedQuietCount < MAX_TRIED_QUIETS) triedQuiets[triedQuietCount++] = m;
+        } else if (triedCaptureCount < MAX_TRIED_QUIETS) {
+            triedCaptures[triedCaptureCount++] = m;
+        }
 
         if (score > best) {
             best = score;
@@ -316,8 +558,12 @@ Value Search<Eval>::negamax(Position& pos, Value alpha, Value beta, int depth, i
                 if constexpr (PvNode) update_pv(ply, m);
 
                 if (score >= beta) {
+                    // A move that refuted the node says the moves tried
+                    // before it did not, whichever kind they were.
                     if (isQuiet)
                         update_quiet_stats(ply, m, triedQuiets, triedQuietCount, depth);
+
+                    update_capture_stats(pos, m, triedCaptures, triedCaptureCount, depth);
                     break;
                 }
             }
@@ -399,6 +645,11 @@ Move Search<Eval>::search(const Position& position, const Limits& limits) {
     limits_ = limits;
     stop_.store(false, std::memory_order_relaxed);
     nodes_.store(0, std::memory_order_relaxed);
+    nmpMinPly_ = 0;
+
+    // Rebuilt per search rather than once, so that changing the tuning
+    // parameters through UCI takes effect without a restart.
+    init_reductions();
     time_.init(limits, position.side_to_move(), start);
     tt_.new_search();
 
