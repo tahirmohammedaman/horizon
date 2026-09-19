@@ -136,6 +136,39 @@ HORIZON_PARAM(see_quiet_margin, 60, 10, 200);
 HORIZON_PARAM(see_noisy_max_depth, 7, 0, 64);
 HORIZON_PARAM(see_noisy_margin, 25, 5, 120);
 
+// ---------------------------------------------------------------------------
+// Evaluation
+//
+// Scalar weights only. The tables -- piece-square, mobility curves -- are in
+// the evaluation's own headers and are fitted by Texel tuning in M9, because
+// a parameter sweep walking a 64-entry table one value at a time would spend
+// the whole project on it.
+//
+// Every term here is a middlegame/endgame pair, and the two are separate
+// parameters: "a bishop pair is worth more in an open endgame" is exactly the
+// kind of thing tuning should be allowed to discover or contradict.
+// ---------------------------------------------------------------------------
+
+// Two bishops cover both colour complexes, which is worth more than the sum
+// of two bishops -- and worth most in an endgame where there is room to use
+// them.
+HORIZON_PARAM(bishop_pair_mg, 25, 0, 100);
+HORIZON_PARAM(bishop_pair_eg, 50, 0, 150);
+
+// A rook on a file with no pawns at all, or with no friendly pawn.
+HORIZON_PARAM(rook_open_file_mg, 30, 0, 100);
+HORIZON_PARAM(rook_open_file_eg, 12, 0, 80);
+HORIZON_PARAM(rook_semi_open_file_mg, 14, 0, 60);
+HORIZON_PARAM(rook_semi_open_file_eg, 8, 0, 60);
+
+// A knight that cannot be driven off by a pawn, on a square defended by one
+// of ours. Scaled by how far up the board it is, which is where an outpost
+// is worth having.
+HORIZON_PARAM(knight_outpost_mg, 22, 0, 80);
+HORIZON_PARAM(knight_outpost_eg, 8, 0, 60);
+HORIZON_PARAM(bishop_outpost_mg, 12, 0, 80);
+HORIZON_PARAM(bishop_outpost_eg, 4, 0, 60);
+
 }  // namespace horizon::params
 
 #endif  // HORIZON_PARAMS_H

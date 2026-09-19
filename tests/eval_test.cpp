@@ -23,6 +23,9 @@
 #include "horizon/position.h"
 #include "horizon/score.h"
 
+#include "psqt.h"
+#include "terms.h"
+
 using namespace horizon;
 
 namespace {
@@ -161,18 +164,63 @@ TEST_CASE("eval - material dominates position") {
 }
 
 TEST_CASE("eval - the king wants different squares in each phase") {
-    // The clearest case for tapering, and a direct check that the phase is
-    // actually being used rather than one half being returned always.
+    // The clearest case for tapering there is, and the one term where the two
+    // halves of the score genuinely disagree rather than merely differ in
+    // size.
     //
-    // With queens and rooks on, a king in the centre is worse than a king
-    // tucked away. With nothing but kings and a pawn, it is better.
-    const Value middlegame_corner = eval_of("r2qk2r/pppppppp/8/8/8/8/PPPPPPPP/R2Q1RK1 w kq - 0 1");
-    const Value middlegame_centre = eval_of("r2qk2r/pppppppp/8/8/8/4K3/PPPPPPPP/R2Q3R w kq - 0 1");
-    CHECK(middlegame_corner > middlegame_centre);
+    // Asserted on the table rather than on two positions. Moving a king
+    // changes what every other piece can reach, so a whole-position
+    // comparison measures mobility at least as much as it measures the king's
+    // square -- which is how the first version of this test came to pass for
+    // the wrong reason and then fail when mobility was added.
+    const Score tucked = psqt::value(W_KING, SQ_G1);
+    const Score central = psqt::value(W_KING, SQ_E4);
 
-    const Value endgame_centre = eval_of("8/8/8/3k4/8/4K3/4P3/8 w - - 0 1");
-    const Value endgame_corner = eval_of("8/8/8/3k4/8/8/4P3/7K w - - 0 1");
-    CHECK(endgame_centre > endgame_corner);
+    CHECK(tucked.mg > central.mg);  // behind the pawns while the queens are on
+    CHECK(central.eg > tucked.eg);  // in the middle once they are off
+
+    // And the same for Black, mirrored, since that flip is generated rather
+    // than written out.
+    CHECK(psqt::value(B_KING, SQ_G8) == -tucked);
+    CHECK(psqt::value(B_KING, SQ_E5) == -central);
+}
+
+TEST_CASE("eval - mobility curves are monotone and start negative") {
+    // A piece with nowhere to go is a liability, not merely unhelpful. If any
+    // of these curves started at zero the evaluation would never prefer
+    // freeing a trapped piece to any other quiet move of equal value.
+    const auto check_curve = [](const Score* curve, int size, const char* name) {
+        CAPTURE(std::string(name));
+        CHECK(curve[0].mg < 0);
+        CHECK(curve[0].eg < 0);
+        CHECK(curve[size - 1].mg > 0);
+        CHECK(curve[size - 1].eg > 0);
+
+        for (int i = 1; i < size; ++i) {
+            CAPTURE(i);
+            CHECK(curve[i].mg >= curve[i - 1].mg);
+            CHECK(curve[i].eg >= curve[i - 1].eg);
+        }
+    };
+
+    check_curve(terms::KnightMobility, 9, "knight");
+    check_curve(terms::BishopMobility, 14, "bishop");
+    check_curve(terms::RookMobility, 15, "rook");
+    check_curve(terms::QueenMobility, 28, "queen");
+}
+
+TEST_CASE("eval - a mobility curve is never indexed past its end") {
+    // The index is a popcount of reachable squares, so the bound is a fact
+    // about the board rather than about the table -- but it is a fact the
+    // table's size depends on, and a queen on an empty board is one square
+    // from the end of its curve.
+    // Queen on d5 with an empty board reaches exactly 27 squares, which is
+    // the last entry of a 28-entry curve.
+    Position pos("8/7k/8/3Q4/8/8/8/K7 w - - 0 1");
+    ClassicEval eval;
+
+    // Does not crash, and the queen is doing well.
+    CHECK(eval.evaluate(pos) > 800);
 }
 
 TEST_CASE("eval - phase runs from all pieces to bare kings") {

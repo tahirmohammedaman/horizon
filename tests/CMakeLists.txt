@@ -23,6 +23,13 @@ add_executable(horizon_tests
 )
 
 target_link_libraries(horizon_tests PRIVATE horizon_core doctest::doctest)
+
+# The evaluation's own headers -- piece-square tables, term curves -- are not
+# part of the public interface, but they are exactly the thing worth asserting
+# on directly: a table is testable in a way that a blended position score is
+# not, because moving one piece to test it changes what every other piece can
+# reach.
+target_include_directories(horizon_tests PRIVATE ${CMAKE_SOURCE_DIR}/engine/src/eval/classic)
 horizon_apply_flags(horizon_tests)
 
 include(${doctest_SOURCE_DIR}/scripts/cmake/doctest.cmake)
