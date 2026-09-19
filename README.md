@@ -1,0 +1,104 @@
+# Horizon
+
+Two chess engines sharing one search core, built from scratch — no chess
+libraries for board representation, move generation, or rules logic.
+
+- **HorizonClassic** — handcrafted, tuned evaluation.
+- **HorizonNN** — NNUE network trained on distilled Stockfish evaluations and
+  successive generations of self-play.
+
+Same search, same move generator, same time management. The only difference is
+the evaluation function, which makes the comparison between them a controlled
+experiment rather than a vibe.
+
+> **Status:** early development. See the roadmap section below.
+
+---
+
+## Why this exists
+
+Most "I built a chess engine" projects stop at alpha-beta with piece-square
+tables. This one is trying to answer a narrower and more interesting question:
+
+**How much is a neural network evaluation actually worth, measured honestly?**
+
+Answering that properly requires the engine to be strong enough that the
+difference isn't noise, the search to be identical on both sides, and the
+benchmarking methodology to not quietly favour one of them. Most of the
+engineering here is in service of that.
+
+---
+
+## Architecture
+
+| Component | Stack |
+|---|---|
+| Engine core | C++20, bitboards with magic/PEXT runtime dispatch |
+| Search | PVS, transposition table, quiescence, modern pruning, Lazy SMP |
+| HorizonClassic | Tapered handcrafted eval, Texel + SPSA tuned |
+| HorizonNN | Perspective NNUE, king-bucketed inputs, int16 quantized, AVX-512/AVX2 dispatch |
+| Training | PyTorch, custom sparse trainer |
+| Backend | Python, FastAPI, Postgres |
+| Frontend | TypeScript, React, hand-rolled SVG board |
+| Testing | Self-hosted SPRT harness with pentanomial statistics |
+
+The engine speaks **UCI**, so it works with any standard chess GUI and any
+standard testing tool — and any other UCI engine can be plugged into the arena
+as a config entry.
+
+### One rules implementation
+
+The engine is the only component that knows the rules of chess. The backend,
+the frontend, and the test harness all ask it for legal moves and game status.
+Two independent rules implementations inevitably drift apart, and the resulting
+bugs are miserable to chase.
+
+---
+
+## Benchmarking methodology
+
+Comparing two engines whose evaluations run at different speeds is the
+interesting methodological problem here, so results are reported three ways:
+
+- **Equal wall-clock** — the headline. The only metric that answers "which
+  engine is stronger," and it correctly charges the network for its cost per
+  node.
+- **Equal nodes** — reproducible, used for regression testing.
+- **Equal depth** — an eval-quality diagnostic only. It systematically flatters
+  the network, so it is never reported as the headline result.
+
+Elo figures are always published with 95% confidence intervals and the NPS
+ratio between the engines.
+
+---
+
+## Roadmap
+
+- [x] Architecture and specification
+- [ ] Bitboards, move generation, perft verification
+- [ ] Search core
+- [ ] SPRT testing harness
+- [ ] HorizonClassic evaluation + tuning
+- [ ] Backend and web frontend
+- [ ] NNUE training pipeline and self-play data generation
+- [ ] HorizonNN
+- [ ] Results writeup
+
+---
+
+## Building
+
+Requires a C++20 compiler, CMake ≥ 3.20, and Ninja.
+
+```bash
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build
+./build/horizon bench
+```
+
+---
+
+## License
+
+TBD.

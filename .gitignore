@@ -1,0 +1,71 @@
+# --- project memory / planning (local only) ---
+CLAUDE.md
+docs/internal/
+*.plan.md
+NOTES.md
+SCRATCH.md
+
+# --- build ---
+build/
+build-*/
+cmake-build-*/
+out/
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+compile_commands.json
+.cache/
+
+# --- engine artifacts ---
+horizon
+horizon-*
+!horizon-*/
+*.pgn
+*.epd.out
+bench.txt
+
+# --- neural nets (20-50MB; distribute via GitHub Releases) ---
+nets/
+*.hnn
+*.nnue
+*.pt
+*.ckpt
+
+# --- training data (huge) ---
+data/
+*.jsonl
+*.jsonl.zst
+*.binpack
+*.bin
+!tests/**/*.bin
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- node / web ---
+node_modules/
+dist/
+.vite/
+*.local
+
+# --- deploy secrets ---
+deploy/.env
+deploy/*.secret
+*.pem
+
+# --- editors / os ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
