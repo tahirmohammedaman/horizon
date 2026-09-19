@@ -3,6 +3,7 @@
 #include <atomic>
 #include <iostream>
 #include <memory>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -49,6 +50,23 @@ const char* const BENCH_FENS[] = {
 // and depth 7 already costs seconds.
 constexpr int BENCH_DEPTH = 7;
 
+// Every write to the output stream goes through here.
+//
+// The search runs on its own thread and prints `info` lines and `bestmove`
+// while the main thread is reading the next command -- and the main thread
+// answers `isready` without waiting, which the protocol requires. Two threads
+// writing to one stream is undefined behaviour, and in practice it produces
+// duplicated or interleaved lines: a GUI reads a stale `bestmove` and plays a
+// move from an earlier position.
+//
+// Rare, timing-dependent, and it looks exactly like a search bug.
+std::mutex outputMutex;
+
+void write_line(std::ostream& out, const std::string& line) {
+    const std::lock_guard<std::mutex> lock(outputMutex);
+    out << line << std::endl;
+}
+
 // Everything a `go` needs, plus the thread running it.
 class Engine {
 public:
@@ -67,7 +85,7 @@ public:
 
         thread_ = std::thread([this, limits] {
             const Move best = search_->search(pos_, limits);
-            *out_ << "bestmove " << move_to_uci(best) << std::endl;
+            write_line(*out_, "bestmove " + move_to_uci(best));
         });
     }
 
@@ -97,7 +115,7 @@ private:
             for (Move m : si.pv) ss << ' ' << move_to_uci(m);
         }
 
-        *out_ << ss.str() << std::endl;
+        write_line(*out_, ss.str());
     }
 
     Position pos_{START_FEN};
@@ -126,7 +144,7 @@ void cmd_position(Engine& engine, std::istringstream& is, std::ostream& out) {
     try {
         engine.position().set(fen);
     } catch (const std::invalid_argument& e) {
-        out << "info string " << e.what() << std::endl;
+        write_line(out, std::string("info string ") + e.what());
         return;
     }
 
@@ -135,7 +153,7 @@ void cmd_position(Engine& engine, std::istringstream& is, std::ostream& out) {
     while (is >> token) {
         const Move m = uci_to_move(engine.position(), token);
         if (m == Move::none()) {
-            out << "info string illegal move in position command: " << token << std::endl;
+            write_line(out, "info string illegal move in position command: " + token);
             return;
         }
         engine.position().do_move(m);
@@ -181,7 +199,7 @@ void cmd_setoption(Engine& engine, std::istringstream& is, std::ostream& out) {
         try {
             engine.driver().set_hash_size(std::stoul(value));
         } catch (const std::exception&) {
-            out << "info string Hash needs a size in MB" << std::endl;
+            write_line(out, "info string Hash needs a size in MB");
         }
         return;
     }
@@ -201,7 +219,7 @@ void cmd_setoption(Engine& engine, std::istringstream& is, std::ostream& out) {
         // fall through to the unknown-option message
     }
 
-    out << "info string unknown option: " << name << std::endl;
+    write_line(out, "info string unknown option: " + name);
 }
 
 // Terminal-state detection, reported by the one component that is allowed to
@@ -222,12 +240,15 @@ void cmd_status(Engine& engine, std::ostream& out) {
     else if (pos.is_threefold_repetition())
         result = "draw-repetition";
 
-    out << "status"
-        << " sidetomove " << (pos.side_to_move() == WHITE ? "white" : "black")  //
-        << " legal " << legal                                                   //
-        << " check " << (pos.checkers() ? "true" : "false")                     //
-        << " result " << result                                                 //
-        << " fen " << pos.fen() << std::endl;
+    std::ostringstream ss;
+    ss << "status"
+       << " sidetomove " << (pos.side_to_move() == WHITE ? "white" : "black")  //
+       << " legal " << legal                                                   //
+       << " check " << (pos.checkers() ? "true" : "false")                     //
+       << " result " << result                                                 //
+       << " fen " << pos.fen();
+
+    write_line(out, ss.str());
 }
 
 void cmd_perft(Engine& engine, std::istringstream& is, std::ostream& out) {
@@ -237,15 +258,18 @@ void cmd_perft(Engine& engine, std::istringstream& is, std::ostream& out) {
     const auto start = search::now();
     const auto divided = perft_divide(engine.position(), depth);
 
+    std::ostringstream ss;
     std::uint64_t total = 0;
     for (const auto& d : divided) {
-        out << d.move << ": " << d.nodes << "\n";
+        ss << d.move << ": " << d.nodes << "\n";
         total += d.nodes;
     }
 
     const std::int64_t ms = search::elapsed_ms(start);
-    out << "\nnodes " << total << " time " << ms << " nps "
-        << (ms > 0 ? total * 1000 / std::uint64_t(ms) : total) << std::endl;
+    ss << "\nnodes " << total << " time " << ms << " nps "
+       << (ms > 0 ? total * 1000 / std::uint64_t(ms) : total);
+
+    write_line(out, ss.str());
 }
 
 }  // namespace
@@ -268,20 +292,22 @@ BenchResult bench(int depth, std::ostream& out) {
         const Move best = driver->search(pos, limits);
         result.nodes += driver->nodes();
 
-        out << "info string bench " << fen << " bestmove " << move_to_uci(best) << " nodes "
-            << driver->nodes() << "\n";
+        write_line(out, "info string bench " + std::string(fen) + " bestmove " +
+                            move_to_uci(best) + " nodes " + std::to_string(driver->nodes()));
     }
 
     result.elapsedMs = search::elapsed_ms(start);
 
-    out << "\n===========================\n"
-        << "Bench depth     : " << depth << "\n"
-        << "Total time (ms) : " << result.elapsedMs << "\n"
-        << "Nodes searched  : " << result.nodes << "\n"
-        << "Nodes/second    : "
-        << (result.elapsedMs > 0 ? result.nodes * 1000 / std::uint64_t(result.elapsedMs)
-                                 : result.nodes)
-        << std::endl;
+    std::ostringstream summary;
+    summary << "\n===========================\n"
+            << "Bench depth     : " << depth << "\n"
+            << "Total time (ms) : " << result.elapsedMs << "\n"
+            << "Nodes searched  : " << result.nodes << "\n"
+            << "Nodes/second    : "
+            << (result.elapsedMs > 0 ? result.nodes * 1000 / std::uint64_t(result.elapsedMs)
+                                     : result.nodes);
+
+    write_line(out, summary.str());
 
     return result;
 }
@@ -306,20 +332,22 @@ void loop(std::istream& in, std::ostream& out) {
         if (token == "stop") {
             engine.stop();
         } else if (token == "uci") {
-            out << "id name " << engine_id() << "\n"
-                << "id author Tahir Mohammedaman\n"
-                << "option name Hash type spin default 16 min 1 max 65536\n"
-                << "option name Threads type spin default 1 min 1 max 1024\n"
-                << "option name EvalMode type combo default Classic var Classic\n";
+            std::ostringstream ss;
+            ss << "id name " << engine_id() << "\n"
+               << "id author Tahir Mohammedaman\n"
+               << "option name Hash type spin default 16 min 1 max 65536\n"
+               << "option name Threads type spin default 1 min 1 max 1024\n"
+               << "option name EvalMode type combo default Classic var Classic\n";
 
             for (const params::Tunable& t : params::registry())
-                out << "option name " << t.name << " type spin default " << *t.value << " min "
-                    << t.min << " max " << t.max << "\n";
+                ss << "option name " << t.name << " type spin default " << *t.value << " min "
+                   << t.min << " max " << t.max << "\n";
 
-            out << "uciok" << std::endl;
+            ss << "uciok";
+            write_line(out, ss.str());
         } else if (token == "isready") {
             // Must answer even mid-search, so this deliberately does not wait.
-            out << "readyok" << std::endl;
+            write_line(out, "readyok");
         } else if (token == "ucinewgame") {
             engine.stop();
             engine.driver().clear();
@@ -333,10 +361,11 @@ void loop(std::istream& in, std::ostream& out) {
         } else if (token == "wait") {
             engine.wait();  // not UCI; lets scripts and tests synchronise
         } else if (token == "d") {
-            out << engine.position().pretty() << std::endl;
+            write_line(out, engine.position().pretty());
         } else if (token == "eval") {
-            out << "evaluation " << engine.driver().evaluate(engine.position()) << " cp"
-                << std::endl;
+            write_line(out, "evaluation " +
+                                std::to_string(engine.driver().evaluate(engine.position())) +
+                                " cp");
         } else if (token == "status") {
             cmd_status(engine, out);
         } else if (token == "perft") {
@@ -347,7 +376,7 @@ void loop(std::istream& in, std::ostream& out) {
             engine.stop();
             bench(depth, out);
         } else {
-            out << "info string unknown command: " << token << std::endl;
+            write_line(out, "info string unknown command: " + token);
         }
     }
 

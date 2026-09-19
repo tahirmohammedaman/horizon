@@ -13,7 +13,14 @@ it exists to detect.
 """
 
 from .elo import elo_with_interval
-from .engine import Engine
+from .engine import Engine, EngineDied, ProtocolError
 from .match import MatchResult, play_match
 
-__all__ = ["Engine", "MatchResult", "play_match", "elo_with_interval"]
+__all__ = [
+    "Engine",
+    "EngineDied",
+    "ProtocolError",
+    "MatchResult",
+    "play_match",
+    "elo_with_interval",
+]

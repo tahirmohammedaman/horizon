@@ -9,7 +9,18 @@ an engine thinks.
 from __future__ import annotations
 
 import subprocess
+from collections import deque
 from dataclasses import dataclass
+
+
+class ProtocolError(RuntimeError):
+    """The engine reported that it could not follow along.
+
+    An engine that rejects a move in a `position` command carries on with a
+    stale board and answers the next `go` for the wrong position, which shows
+    up much later as an inexplicable illegal move. Failing here instead names
+    the move that broke it.
+    """
 
 
 class EngineDied(RuntimeError):
@@ -53,6 +64,11 @@ class Engine:
         self.name = name or path
         self._moves: list[str] = []
 
+        # A rolling transcript of the last exchanges. When an engine returns
+        # something impossible, the conversation is what says whether it
+        # misunderstood the position or answered a different question.
+        self._log: deque[str] = deque(maxlen=60)
+
         self._p = subprocess.Popen(
             [path],
             stdin=subprocess.PIPE,
@@ -70,7 +86,11 @@ class Engine:
         self.isready()
 
     # -- protocol ----------------------------------------------------------
+    def transcript(self) -> str:
+        return "\n".join(f"    {line}" for line in self._log)
+
     def send(self, line: str) -> None:
+        self._log.append(f">> {line[:120]}")
         try:
             self._p.stdin.write(line + "\n")
             self._p.stdin.flush()
@@ -84,6 +104,16 @@ class Engine:
                 raise self._died()
 
             line = line.strip()
+            self._log.append(f"<< {line[:120]}")
+
+            if line.startswith("info string illegal move"):
+                raise ProtocolError(
+                    f"{self.name} ({self.path}) rejected a move it was told to play:\n"
+                    f"  {line}\n"
+                    f"  moves: {' '.join(self._moves)}\n"
+                    f"  transcript:\n{self.transcript()}"
+                )
+
             if line.startswith(prefix):
                 return line
 
@@ -110,7 +140,33 @@ class Engine:
     def best_move(self, moves: list[str], go: str) -> str:
         self.set_position(moves)
         self.send(go)
-        return self.expect("bestmove").split()[1]
+        best = self.expect("bestmove").split()[1]
+
+        # Synchronise before returning. One `go` must produce exactly one
+        # `bestmove`: if a second one is waiting, this driver is reading each
+        # answer one command late, and every move from here on belongs to a
+        # position two plies old. That failure is otherwise invisible until
+        # the stale move happens to be illegal, hundreds of games later.
+        self.send("isready")
+        while True:
+            line = self._p.stdout.readline()
+            if not line:
+                raise self._died()
+
+            line = line.strip()
+            self._log.append(f"<< {line[:120]}")
+
+            if line.startswith("readyok"):
+                return best
+
+            if line.startswith("bestmove"):
+                raise ProtocolError(
+                    f"{self.name} ({self.path}) sent two bestmove lines for one go\n"
+                    f"  first:  {best}\n"
+                    f"  second: {line}\n"
+                    f"  moves:  {' '.join(self._moves)}\n"
+                    f"  transcript:\n{self.transcript()}"
+                )
 
     def status(self, moves: list[str]) -> Status:
         self.set_position(moves)
@@ -144,6 +200,7 @@ class Engine:
                 raise self._died()
 
             line = line.strip()
+            self._log.append(f"<< {line[:120]}")
             if line.startswith("nodes "):
                 return out
             if line and ":" in line and not line.startswith("info"):

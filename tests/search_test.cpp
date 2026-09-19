@@ -42,7 +42,12 @@ struct GameOutcome {
 // Plays the engine against itself until the game is genuinely over. Every move
 // is checked against the legal move list before it is played, so an illegal
 // move fails here rather than silently corrupting the position.
-GameOutcome self_play(int depth, int maxPlies = 400) {
+// 700 plies is generous on purpose. A material-only evaluation scores any
+// non-drawn position at the tempo bonus and a repetition at zero, so the
+// engine has a positive incentive to avoid threefold repetition -- it will
+// shuffle for hundreds of plies rather than take the draw, and the game ends
+// on the fifty-move rule instead. That goes away in M7.
+GameOutcome self_play(int depth, int maxPlies = 700) {
     auto driver = search::make_search(search::EvalMode::Classic);
     Position pos(START_FEN);
 
@@ -124,9 +129,10 @@ TEST_CASE("search finds forced mates") {
         // Back-rank mate: the rook arrives and the pawns are the wall.
         {"6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", 1, "a1a8"},
 
-        // The king has to take the opposition first: 1.Kb6 Kb8 2.Rh8#.
-        // Rh8 immediately is not mate, because c6 does not cover a7.
-        {"k7/8/2K5/8/8/8/8/7R w - - 0 1", 2, "c6b6"},
+        // The king has to improve first; Rh8 immediately is not mate, because
+        // c6 does not cover a7. Both 1.Kb6 (Kb8 2.Rh8#) and 1.Kc7 (Ka7
+        // 2.Ra1#) mate in two, so only the score is asserted.
+        {"k7/8/2K5/8/8/8/8/7R w - - 0 1", 2, nullptr},
 
         // The same mate mirrored, so the score is reported for whichever side
         // is delivering it. Both 1...Kb3 and 1...Kc2 mate in two, so only the
@@ -281,6 +287,34 @@ TEST_CASE("UCI protocol") {
         const std::string out = run("frobnicate\nisready\nquit\n");
         CHECK(out.find("unknown command") != std::string::npos);
         CHECK(out.find("readyok") != std::string::npos);
+    }
+
+    SUBCASE("exactly one bestmove per go, with isready interleaved") {
+        // The search runs on its own thread while the main thread keeps
+        // reading commands, and `isready` must be answered without waiting --
+        // so two threads write to one stream. Unsynchronised, that produces
+        // duplicated lines rather than garbage: a GUI reads the extra
+        // `bestmove` as the answer to its *next* `go`, ends up one move
+        // behind for the rest of the game, and eventually plays a move that
+        // was legal two plies ago.
+        //
+        // Timing-dependent, so this cannot fail deterministically. What it
+        // can do is run the shape often enough to matter, and state the
+        // invariant so the next person changing the output path sees it.
+        std::string commands;
+        const int rounds = 40;
+        for (int i = 0; i < rounds; ++i)
+            commands += "position startpos\ngo nodes 4000\nisready\nwait\n";
+        commands += "quit\n";
+
+        const std::string out = run(commands);
+
+        int bestmoves = 0;
+        for (std::size_t at = out.find("bestmove"); at != std::string::npos;
+             at = out.find("bestmove", at + 1))
+            ++bestmoves;
+
+        CHECK(bestmoves == rounds);
     }
 
     SUBCASE("go movetime returns within a sane margin") {

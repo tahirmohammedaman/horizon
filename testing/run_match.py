@@ -34,6 +34,20 @@ def main() -> int:
         "--referee",
         help="engine used for legality and terminal state; defaults to engine A",
     )
+    parser.add_argument(
+        "--option-a",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
+        help="UCI option for engine A; repeatable",
+    )
+    parser.add_argument(
+        "--option-b",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
+        help="UCI option for engine B; repeatable",
+    )
     args = parser.parse_args()
 
     if args.movetime:
@@ -41,7 +55,18 @@ def main() -> int:
     else:
         go = f"go nodes {args.nodes or 20000}"
 
-    print(f"A = {args.engine_a}\nB = {args.engine_b}")
+    def parse_options(pairs):
+        out = {}
+        for pair in pairs:
+            name, _, value = pair.partition("=")
+            out[name] = value
+        return out
+
+    options_a = parse_options(args.option_a)
+    options_b = parse_options(args.option_b)
+
+    print(f"A = {args.engine_a}" + (f"  {options_a}" if options_a else ""))
+    print(f"B = {args.engine_b}" + (f"  {options_b}" if options_b else ""))
     print(f"{args.pairs} paired openings, '{go}' per move\n", flush=True)
 
     def progress(done: int, total: int, result) -> None:
@@ -61,6 +86,8 @@ def main() -> int:
         seed=args.seed,
         opening_plies=args.opening_plies,
         referee_path=args.referee,
+        options_a=options_a,
+        options_b=options_b,
         on_progress=progress,
     )
 

@@ -18,6 +18,12 @@ int main(int argc, char* argv[]) {
 
     std::ios_base::sync_with_stdio(false);
 
+    // Untie cin from cout. By default, reading a line flushes cout first --
+    // from the main thread, while the search thread is writing to it. That is
+    // a data race on every single command the engine reads, and its symptom
+    // is a duplicated output line rather than a crash.
+    std::cin.tie(nullptr);
+
     const std::vector<std::string> args(argv + 1, argv + argc);
 
     if (!args.empty()) {
