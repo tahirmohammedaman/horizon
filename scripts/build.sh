@@ -10,7 +10,17 @@ set -euo pipefail
 CONTAINER="${HORIZON_TOOLBOX:-horizon}"
 BUILD_TYPE="${1:-Release}"; shift || true
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BUILD_DIR="$ROOT/build/$BUILD_TYPE"
+
+# A variant build -- same build type, different options -- needs its own
+# directory, or it silently overwrites the binary something else is using.
+# Naming the directory after the *variant* while keeping a real build type is
+# what HORIZON_BUILD_DIR is for:
+#
+#   HORIZON_BUILD_DIR=tune scripts/build.sh Release -DHORIZON_TUNE=ON
+#
+# Passing the variant name as the build type instead gives an unoptimized
+# binary, because CMake has no flags for a type it does not know.
+BUILD_DIR="$ROOT/build/${HORIZON_BUILD_DIR:-$BUILD_TYPE}"
 
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 

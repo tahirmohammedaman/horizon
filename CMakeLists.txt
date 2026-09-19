@@ -10,10 +10,25 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+set(HORIZON_BUILD_TYPES Debug Release RelWithDebInfo Sanitize)
+
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
-    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS
-        Debug Release RelWithDebInfo Sanitize)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS ${HORIZON_BUILD_TYPES})
+endif()
+
+# An unrecognised build type is not a warning in CMake -- the flags variable
+# for it is simply empty, and you get an unoptimized binary that looks
+# entirely normal. A `tune` build made that way benched at 188 knps against
+# Release's 2190, and the only symptom was that measurements took eleven
+# times longer than they should have. Fail loudly instead.
+if(CMAKE_BUILD_TYPE AND NOT CMAKE_BUILD_TYPE IN_LIST HORIZON_BUILD_TYPES)
+    message(FATAL_ERROR
+        "Unknown CMAKE_BUILD_TYPE '${CMAKE_BUILD_TYPE}'. "
+        "Use one of: ${HORIZON_BUILD_TYPES}. "
+        "To build a variant into its own directory, set HORIZON_BUILD_DIR "
+        "instead -- for example: "
+        "HORIZON_BUILD_DIR=tune scripts/build.sh Release -DHORIZON_TUNE=ON")
 endif()
 
 option(HORIZON_TESTS  "Build the test suite"                        ON)
