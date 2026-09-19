@@ -49,6 +49,30 @@ constexpr Score QueenMobility[28] = {
     {17, 44},   {17, 44},   {18, 45},  {18, 45}, {19, 46}, {19, 46}, {20, 47},
 };
 
+// Passed pawns, indexed by the rank the pawn has reached from its own point
+// of view. The shape is the point: a passed pawn on the fourth is a small
+// advantage and one on the seventh is nearly a queen, so the curve has to be
+// steep rather than linear. The endgame half is much larger throughout,
+// because a passed pawn is a promise that only comes due once the pieces
+// that could blockade it are gone.
+constexpr Score PassedPawn[RANK_NB] = {
+    {0, 0},      // rank 1, where no pawn stands
+    {0, 0},      // rank 2, still at home
+    {5, 15},     //
+    {15, 35},    //
+    {35, 70},    //
+    {70, 120},   //
+    {130, 200},  // rank 7, one square away
+    {0, 0},      // rank 8, where it is no longer a pawn
+};
+
+// Connected pawns: defended by, or standing beside, another pawn. Doubled
+// for a phalanx, which is worth roughly twice a single supporter. Worth more
+// the further up the board, where a chain is a spearhead rather than a wall.
+constexpr Score Connected[RANK_NB] = {
+    {0, 0}, {5, 2}, {8, 3}, {10, 5}, {18, 12}, {30, 25}, {50, 45}, {0, 0},
+};
+
 }  // namespace horizon::terms
 
 #endif  // HORIZON_EVAL_TERMS_H

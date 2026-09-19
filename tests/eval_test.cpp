@@ -23,6 +23,7 @@
 #include "horizon/position.h"
 #include "horizon/score.h"
 
+#include "pawns.h"
 #include "psqt.h"
 #include "terms.h"
 
@@ -117,6 +118,15 @@ const char* Positions[] = {
     "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
     "8/5k2/8/8/8/8/2Q5/4K3 b - - 0 1",
     "rnb1kbnr/pp1ppppp/8/q1p5/8/2N5/PPPPPPPP/R1BQKBNR w KQkq - 2 3",
+
+    // Pawn structure specifically: doubled and isolated, a passed pawn, a
+    // backward pawn, and a chain. Every one of these terms is a place to
+    // apply a sign to the wrong colour.
+    "4k3/pp4pp/8/8/8/8/PPP3P1/4K3 w - - 0 1",
+    "4k3/8/8/3P4/8/8/8/4K3 w - - 0 1",
+    "4k3/1p6/8/1P6/8/8/8/4K3 w - - 0 1",
+    "4k3/p1p2p1p/8/8/8/8/PP4PP/4K3 b - - 0 1",
+    "4k3/2p5/1p6/p7/8/8/PPP5/4K3 w - - 0 1",
 };
 
 }  // namespace
@@ -221,6 +231,102 @@ TEST_CASE("eval - a mobility curve is never indexed past its end") {
 
     // Does not crash, and the queen is doing well.
     CHECK(eval.evaluate(pos) > 800);
+}
+
+TEST_CASE("eval - the pawn table returns what the computation would have") {
+    // A cache is only as good as the claim that it returns the same answer.
+    // This one is keyed on a hash, so the failure mode is not "slightly
+    // stale" -- it is a different position's pawn structure, scored with full
+    // confidence, for as long as that key stays in the table.
+    const char* fens[] = {
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "4k3/pp4pp/8/8/8/8/PPP3P1/4K3 w - - 0 1",
+        "4k3/8/8/3P4/8/8/8/4K3 w - - 0 1",
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+        "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+    };
+
+    pawns::Table table;
+
+    for (const char* fen : fens) {
+        CAPTURE(std::string(fen));
+        Position pos(fen);
+
+        // What the table says, on a miss and then on a hit.
+        const pawns::Entry miss = table.probe(pos);
+        const pawns::Entry hit = table.probe(pos);
+
+        // What it would have been without a table at all.
+        pawns::Entry fresh{};
+        fresh.score = pawns::evaluate_side(pos, WHITE, fresh) -
+                      pawns::evaluate_side(pos, BLACK, fresh);
+
+        CHECK(miss.score == fresh.score);
+        CHECK(hit.score == fresh.score);
+        CHECK(hit.passed[WHITE] == fresh.passed[WHITE]);
+        CHECK(hit.passed[BLACK] == fresh.passed[BLACK]);
+    }
+}
+
+TEST_CASE("eval - the same pawns score the same behind different pieces") {
+    // The property the table depends on, stated directly: the pawn score is a
+    // function of the pawns. If any term here reached for a piece, the cache
+    // would be returning an answer computed for a different position -- and
+    // the position it was computed for would be one the search had already
+    // moved on from.
+    pawns::Table table;
+
+    Position a("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+    Position b("1nbqkbn1/pppppppp/8/8/8/8/PPPPPPPP/1NBQKBN1 w - - 0 1");
+
+    REQUIRE(a.pawn_key() == b.pawn_key());
+    CHECK(table.probe(a).score == table.probe(b).score);
+}
+
+TEST_CASE("eval - passed pawns are found and are worth more further up") {
+    pawns::Table table;
+
+    // A white pawn on d5 with no black pawn able to stop it.
+    Position near("4k3/8/8/3P4/8/8/8/4K3 w - - 0 1");
+    CHECK(table.probe(near).passed[WHITE] == square_bb(SQ_D5));
+    CHECK(table.probe(near).passed[BLACK] == 0);
+
+    // The same pawn two ranks further on is worth more, in both phases.
+    // Black king off the promotion diagonal, or the pawn would be giving check.
+    Position far("7k/3P4/8/8/8/8/8/4K3 w - - 0 1");
+    CHECK(table.probe(far).passed[WHITE] == square_bb(SQ_D7));
+    CHECK(table.probe(far).score.eg > table.probe(near).score.eg);
+
+    // Blocked by an enemy pawn in front, it is not passed at all.
+    Position blocked("4k3/8/3p4/3P4/8/8/8/4K3 w - - 0 1");
+    CHECK(table.probe(blocked).passed[WHITE] == 0);
+
+    // Nor when an enemy pawn on an adjacent file can still challenge it.
+    Position challenged("4k3/8/2p5/3P4/8/8/8/4K3 w - - 0 1");
+    CHECK(table.probe(challenged).passed[WHITE] == 0);
+
+    // But one that is already past that pawn is passed.
+    Position beyond("4k3/8/8/3P4/2p5/8/8/4K3 w - - 0 1");
+    CHECK(table.probe(beyond).passed[WHITE] == square_bb(SQ_D5));
+}
+
+TEST_CASE("eval - the classic pawn weaknesses cost something") {
+    const auto white_score = [](const char* fen) {
+        Position pos(fen);
+        pawns::Table table;
+        return table.probe(pos).score;
+    };
+
+    // Three pawns abreast, against the same three with one doubled and the
+    // file beside it empty. Same material, worse structure.
+    const Score healthy = white_score("4k3/8/8/8/8/8/PPP5/4K3 w - - 0 1");
+    const Score doubled = white_score("4k3/8/8/8/8/P7/P1P5/4K3 w - - 0 1");
+    CHECK(doubled.mg < healthy.mg);
+
+    // An isolated pawn, with no friendly pawn on either neighbouring file.
+    const Score isolated = white_score("4k3/8/8/8/8/8/P1P5/4K3 w - - 0 1");
+    const Score connected = white_score("4k3/8/8/8/8/8/PP6/4K3 w - - 0 1");
+    CHECK(isolated.eg < connected.eg);
 }
 
 TEST_CASE("eval - phase runs from all pieces to bare kings") {

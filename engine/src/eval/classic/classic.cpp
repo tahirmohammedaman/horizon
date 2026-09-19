@@ -5,6 +5,7 @@
 #include "horizon/params.h"
 #include "horizon/score.h"
 
+#include "pawns.h"
 #include "psqt.h"
 #include "terms.h"
 
@@ -18,14 +19,14 @@ namespace {
 // slightly badly in a way no assertion catches.
 class Evaluation {
 public:
-    explicit Evaluation(const Position& pos) : pos_(pos) {
+    Evaluation(const Position& pos, const pawns::Entry& pawns) : pos_(pos), pawns_(pawns) {
         for (Color c : {WHITE, BLACK}) {
             pawnAttacks_[c] = pawn_attacks_bb(c, pos.pieces(c, PAWN));
         }
     }
 
     Value value() {
-        Score score = piece_squares();
+        Score score = piece_squares() + pawns_.score;
 
         for (Color c : {WHITE, BLACK}) {
             const Score side = pieces<KNIGHT>(c) + pieces<BISHOP>(c) + pieces<ROOK>(c) +
@@ -151,6 +152,7 @@ private:
     }
 
     const Position& pos_;
+    const pawns::Entry& pawns_;
     Bitboard pawnAttacks_[COLOR_NB]{};
 };
 
@@ -163,8 +165,17 @@ Value material(const Position& pos) {
 
 }  // namespace
 
+struct ClassicEval::State {
+    pawns::Table pawnTable;
+};
+
+ClassicEval::ClassicEval() : state_(std::make_unique<State>()) {}
+ClassicEval::~ClassicEval() = default;
+ClassicEval::ClassicEval(ClassicEval&&) noexcept = default;
+ClassicEval& ClassicEval::operator=(ClassicEval&&) noexcept = default;
+
 Value ClassicEval::evaluate(const Position& pos) const {
-    const Value white = material(pos) + Evaluation(pos).value();
+    const Value white = material(pos) + Evaluation(pos, state_->pawnTable.probe(pos)).value();
     const Value score = pos.side_to_move() == WHITE ? white : -white;
 
     return score + params::tempo;

@@ -14,6 +14,7 @@
 #define HORIZON_EVAL_H
 
 #include <concepts>
+#include <memory>
 
 #include "horizon/position.h"
 #include "horizon/types.h"
@@ -39,6 +40,11 @@ concept EvalPolicy = requires(E e, const Position& pos, Move m) {
 // matters more than making the engine look good this early.
 class ClassicEval {
 public:
+    ClassicEval();
+    ~ClassicEval();
+    ClassicEval(ClassicEval&&) noexcept;
+    ClassicEval& operator=(ClassicEval&&) noexcept;
+
     // All four hooks are empty by design; see the note above.
     void on_make_move(const Position&, Move) {}
     void on_unmake_move() {}
@@ -47,6 +53,16 @@ public:
     void reset(const Position&) {}
 
     Value evaluate(const Position& pos) const;
+
+private:
+    // The pawn hash table, held behind a pointer so that this header does not
+    // drag the evaluation's internals into everything that searches, and so
+    // that a ClassicEval stays cheap to hold by value. `mutable` because a
+    // cache is not part of the evaluation's logical state: `evaluate` is
+    // const in the sense that matters, which is that it does not change the
+    // answer.
+    struct State;
+    mutable std::unique_ptr<State> state_;
 };
 
 static_assert(EvalPolicy<ClassicEval>);

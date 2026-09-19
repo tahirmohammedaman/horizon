@@ -169,6 +169,16 @@ HORIZON_PARAM(knight_outpost_eg, 8, 0, 60);
 HORIZON_PARAM(bishop_outpost_mg, 12, 0, 80);
 HORIZON_PARAM(bishop_outpost_eg, 4, 0, 60);
 
+// Pawn structure. The three classic weaknesses, each a middlegame/endgame
+// pair -- an isolated pawn is a minor inconvenience with pieces on and a
+// long-term loss without them, and the tuner should be free to say so.
+HORIZON_PARAM(pawn_isolated_mg, 12, 0, 60);
+HORIZON_PARAM(pawn_isolated_eg, 18, 0, 80);
+HORIZON_PARAM(pawn_doubled_mg, 10, 0, 60);
+HORIZON_PARAM(pawn_doubled_eg, 25, 0, 80);
+HORIZON_PARAM(pawn_backward_mg, 12, 0, 60);
+HORIZON_PARAM(pawn_backward_eg, 10, 0, 60);
+
 }  // namespace horizon::params
 
 #endif  // HORIZON_PARAMS_H
