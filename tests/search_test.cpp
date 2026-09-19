@@ -124,39 +124,74 @@ TEST_CASE("search finds forced mates") {
     struct MateCase {
         const char* fen;
         int mateIn;  // in moves
+        int depth;   // what it takes to see it
         const char* best;
     };
 
+    // The depth each mate needs is measured, not assumed. A mate in N is
+    // 2N-1 plies deep, but this engine prunes hard enough that a shallow
+    // search can miss one entirely -- so asserting 2N would be asserting a
+    // property the engine does not have.
     const MateCase cases[] = {
         // Back-rank mate: the rook arrives and the pawns are the wall.
-        {"6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", 1, "a1a8"},
+        {"6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", 1, 2, "a1a8"},
+
+        // The same, mirrored, to catch anything that only works for White.
+        {"r5k1/8/8/8/8/8/5PPP/6K1 b - - 0 1", 1, 2, "a8a1"},
 
         // The king has to improve first; Rh8 immediately is not mate, because
         // c6 does not cover a7. Both 1.Kb6 (Kb8 2.Rh8#) and 1.Kc7 (Ka7
         // 2.Ra1#) mate in two, so only the score is asserted.
-        {"k7/8/2K5/8/8/8/8/7R w - - 0 1", 2, nullptr},
+        {"k7/8/2K5/8/8/8/8/7R w - - 0 1", 2, 3, nullptr},
 
         // The same mate mirrored, so the score is reported for whichever side
-        // is delivering it. Both 1...Kb3 and 1...Kc2 mate in two, so only the
-        // score is asserted.
-        {"7r/8/8/8/8/2k5/8/K7 b - - 0 1", 2, nullptr},
+        // is delivering it.
+        {"7r/8/8/8/8/2k5/8/K7 b - - 0 1", 2, 3, nullptr},
     };
 
     auto driver = search::make_search(search::EvalMode::Classic);
 
     for (const MateCase& c : cases) {
         CAPTURE(std::string(c.fen));
+        CAPTURE(c.depth);
 
         search::SearchInfo last;
         driver->set_info_handler([&last](const search::SearchInfo& si) { last = si; });
 
         Position pos(c.fen);
-        const Move m = driver->search(pos, depth_limit(2 * c.mateIn));
+        const Move m = driver->search(pos, depth_limit(c.depth));
 
         CHECK(last.mate);
         CHECK(last.score == c.mateIn);
         if (c.best) CHECK(move_to_uci(m) == std::string(c.best));
     }
+}
+
+TEST_CASE("search completes the depth it was asked for, mate or not") {
+    // The search used to stop the moment any mate score appeared, on the
+    // reasoning that a forced mate cannot be improved on. It can: a shorter
+    // one is better, and the pruning that makes the search fast is exactly
+    // what can leave a mate in 2 hidden behind a mate in 3 for several
+    // iterations.
+    //
+    // Both win, so this is worth almost no Elo. It is worth having because a
+    // `go depth 12` that quietly stopped at 2 makes every measurement taken
+    // at a fixed depth mean something other than what it says -- and fixed
+    // depth is how the bench signature and half the regression tests work.
+    //
+    // Stopping early is still right when the engine is managing its own
+    // clock: the game is won and the time is worth more later.
+    auto driver = search::make_search(search::EvalMode::Classic);
+
+    search::SearchInfo last;
+    driver->set_info_handler([&last](const search::SearchInfo& si) { last = si; });
+
+    Position pos("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1");
+
+    driver->search(pos, depth_limit(12));
+    CHECK(last.mate);
+    CHECK(last.score == 1);
+    CHECK(last.depth == 12);  // not 1, where the mate first appears
 }
 
 TEST_CASE("search detects a position with no moves") {

@@ -744,8 +744,18 @@ Move Search<Eval>::search(const Position& position, const Limits& limits) {
             info_(si);
         }
 
-        // A forced mate is not going to be improved on by searching deeper.
-        if (std::abs(score) >= VALUE_MATE_IN_MAX_PLY) break;
+        // A forced mate ends the search when the engine is managing its own
+        // clock: the game is won, and the time is worth more later.
+        //
+        // But an explicit `go depth` or `go nodes` asked for a specific amount
+        // of work, and stopping short of it hides shorter mates. The pruning
+        // that makes the search fast can leave a mate in 2 sitting behind a
+        // mate in 3 for several iterations -- measured at one position where
+        // the mate in 3 appears at depth 5 and is not improved until depth 11.
+        // Either one wins, so this is worth very little Elo; it is worth
+        // having because "go depth 20" meaning twenty is the difference
+        // between a search that can be reasoned about and one that cannot.
+        if (std::abs(score) >= VALUE_MATE_IN_MAX_PLY && !limits_.depth && !limits_.nodes) break;
 
         if (limits_.nodes && nodes_.load(std::memory_order_relaxed) >= limits_.nodes) break;
 
