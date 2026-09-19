@@ -20,9 +20,10 @@ compile_commands.json
 .cache/
 
 # --- engine artifacts ---
-horizon
-horizon-*
-!horizon-*/
+# Anchored to the repo root: an unanchored `horizon` would also match the
+# engine/include/horizon/ source directory.
+/horizon
+/horizon-*
 *.pgn
 *.epd.out
 bench.txt
@@ -69,3 +70,6 @@ deploy/*.secret
 .idea/
 *.swp
 .DS_Store
+
+# stray toolbox state when run with the project as cwd
+toolbox/

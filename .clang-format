@@ -1,0 +1,21 @@
+---
+Language: Cpp
+BasedOnStyle: Google
+ColumnLimit: 96
+IndentWidth: 4
+AccessModifierOffset: -4
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortCaseLabelsOnASingleLine: false
+DerivePointerAlignment: false
+PointerAlignment: Left
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex:    '^<doctest/'
+    Priority: 1
+  - Regex:    '^<'
+    Priority: 2
+  - Regex:    '^"horizon/'
+    Priority: 3
+  - Regex:    '.*'
+    Priority: 4
