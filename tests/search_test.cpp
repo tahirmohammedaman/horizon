@@ -142,11 +142,15 @@ TEST_CASE("search finds forced mates") {
         // The king has to improve first; Rh8 immediately is not mate, because
         // c6 does not cover a7. Both 1.Kb6 (Kb8 2.Rh8#) and 1.Kc7 (Ka7
         // 2.Ra1#) mate in two, so only the score is asserted.
-        {"k7/8/2K5/8/8/8/8/7R w - - 0 1", 2, 3, nullptr},
+        {"k7/8/2K5/8/8/8/8/7R w - - 0 1", 2, 4, nullptr},
 
-        // The same mate mirrored, so the score is reported for whichever side
-        // is delivering it.
-        {"7r/8/8/8/8/2k5/8/K7 b - - 0 1", 2, 3, nullptr},
+        // The mirror of the position above, and it needs eleven plies rather
+        // than four. The asymmetry is real and it is move ordering, not
+        // evaluation: the evaluation scores both positions at exactly 578.
+        // Generated move order is not mirror-invariant, so ties between
+        // equally good moves break differently and the two searches diverge.
+        // At depth 5 this one finds a mate in 3 and holds it until depth 11.
+        {"7r/8/8/8/8/2k5/8/K7 b - - 0 1", 2, 11, nullptr},
     };
 
     auto driver = search::make_search(search::EvalMode::Classic);

@@ -1,0 +1,195 @@
+// The handcrafted evaluation.
+//
+// An evaluation is the hardest part of an engine to test, because almost
+// nothing about it is *wrong* in a way an assertion can name -- a term that
+// is worth 12 when it should be worth 30 produces an engine that plays a
+// little worse, and no test will ever say so. That is what the SPRT harness
+// is for.
+//
+// What can be tested is the structure around the terms, and the structure is
+// where the bugs that cost whole games live: a table read upside down, a sign
+// applied twice, a phase that walks outside its range. The central test here
+// is mirror symmetry, and it earns its place -- of the ways to get a
+// piece-square table wrong, nearly all of them break it.
+
+#include <doctest/doctest.h>
+
+#include <cctype>
+#include <string>
+#include <vector>
+
+#include "horizon/eval.h"
+#include "horizon/params.h"
+#include "horizon/position.h"
+#include "horizon/score.h"
+
+using namespace horizon;
+
+namespace {
+
+Value eval_of(const std::string& fen) {
+    Position pos(fen);
+    ClassicEval eval;
+    return eval.evaluate(pos);
+}
+
+// Flip a FEN about the middle of the board and swap the colours, textually.
+//
+// Done on the string rather than with the engine's own square mirroring on
+// purpose: a test that mirrors a position using the same `relative_square`
+// the evaluation uses would agree with the evaluation about which way up the
+// board is even when both are wrong.
+std::string mirror(const std::string& fen) {
+    std::vector<std::string> fields;
+    std::size_t start = 0;
+    for (std::size_t i = 0; i <= fen.size(); ++i) {
+        if (i == fen.size() || fen[i] == ' ') {
+            if (i > start) fields.push_back(fen.substr(start, i - start));
+            start = i + 1;
+        }
+    }
+    REQUIRE(fields.size() >= 4);
+
+    const auto swap_case = [](char c) {
+        return char(std::islower(c) ? std::toupper(c) : std::tolower(c));
+    };
+
+    // Ranks are listed 8 to 1, so reversing the rank list flips the board.
+    std::vector<std::string> ranks;
+    start = 0;
+    for (std::size_t i = 0; i <= fields[0].size(); ++i) {
+        if (i == fields[0].size() || fields[0][i] == '/') {
+            ranks.push_back(fields[0].substr(start, i - start));
+            start = i + 1;
+        }
+    }
+
+    std::string board;
+    for (auto it = ranks.rbegin(); it != ranks.rend(); ++it) {
+        if (!board.empty()) board += '/';
+        for (char c : *it) board += swap_case(c);
+    }
+
+    const std::string side = fields[1] == "w" ? "b" : "w";
+
+    // Castling rights swap colour, and then have to be put back into the
+    // canonical KQkq order -- "kqKQ" describes the same position, but a FEN
+    // that round-trips is worth more than one that merely parses.
+    std::string castling;
+    if (fields[2] != "-") {
+        for (char want : std::string("KQkq")) {
+            if (fields[2].find(swap_case(want)) != std::string::npos) castling += want;
+        }
+    }
+    if (castling.empty()) castling = "-";
+
+    // An en passant square flips rank with everything else: only ranks 3 and
+    // 6 can ever hold one.
+    std::string ep = fields[3];
+    if (ep != "-" && ep.size() == 2) ep[1] = ep[1] == '3' ? '6' : '3';
+
+    std::string out = board + " " + side + " " + castling + " " + ep;
+    for (std::size_t i = 4; i < fields.size(); ++i) out += " " + fields[i];
+    return out;
+}
+
+void check_symmetric(const char* fen) {
+    CAPTURE(std::string(fen));
+    const std::string other = mirror(fen);
+    CAPTURE(other);
+
+    // Both are read from the side to move's point of view, and the mirrored
+    // position is the same position with the players swapped -- so the same
+    // player is on move in both, looking at the same thing.
+    CHECK(eval_of(fen) == eval_of(other));
+}
+
+const char* Positions[] = {
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 4 4",
+    "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+    "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+    "8/8/8/4k3/8/3K4/8/8 w - - 0 1",
+    "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+    "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+    "8/5k2/8/8/8/8/2Q5/4K3 b - - 0 1",
+    "rnb1kbnr/pp1ppppp/8/q1p5/8/2N5/PPPPPPPP/R1BQKBNR w KQkq - 2 3",
+};
+
+}  // namespace
+
+TEST_CASE("eval - the mirror helper actually mirrors") {
+    // Without this, the symmetry test below would pass just as happily if
+    // `mirror` returned its argument -- which is the most likely way for it
+    // to be wrong, and would silently retire the most valuable test here.
+    const std::string fen = "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 4 4";
+    const std::string flipped = mirror(fen);
+
+    CHECK(flipped != fen);
+    CHECK(flipped == "rnbqk2r/pppp1ppp/5n2/2b1p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 4 4");
+    CHECK(mirror(flipped) == fen);
+}
+
+TEST_CASE("eval - a mirrored position evaluates identically") {
+    // The single most valuable evaluation test. A piece-square table read
+    // upside down, a black table that was not negated, a term measured from
+    // the wrong colour's point of view -- all of them break this and almost
+    // nothing else catches any of them.
+    for (const char* fen : Positions) {
+        check_symmetric(fen);
+    }
+}
+
+TEST_CASE("eval - the starting position is level") {
+    // Whatever the tables say, they must say it symmetrically. The only
+    // thing left is the tempo bonus, which is the side to move's by
+    // definition.
+    Position pos("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+    ClassicEval eval;
+    CHECK(eval.evaluate(pos) == params::tempo);
+}
+
+TEST_CASE("eval - material dominates position") {
+    // A piece is worth more than any arrangement of pieces. If a positional
+    // term ever outweighs a knight, it is a bug in the term's scale, and the
+    // search will happily give away material to collect it.
+    const Value queen_down = eval_of("rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+    CHECK(queen_down > 800);
+
+    const Value piece_up = eval_of("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKB1R b KQkq - 0 1");
+    CHECK(piece_up > 250);
+}
+
+TEST_CASE("eval - the king wants different squares in each phase") {
+    // The clearest case for tapering, and a direct check that the phase is
+    // actually being used rather than one half being returned always.
+    //
+    // With queens and rooks on, a king in the centre is worse than a king
+    // tucked away. With nothing but kings and a pawn, it is better.
+    const Value middlegame_corner = eval_of("r2qk2r/pppppppp/8/8/8/8/PPPPPPPP/R2Q1RK1 w kq - 0 1");
+    const Value middlegame_centre = eval_of("r2qk2r/pppppppp/8/8/8/4K3/PPPPPPPP/R2Q3R w kq - 0 1");
+    CHECK(middlegame_corner > middlegame_centre);
+
+    const Value endgame_centre = eval_of("8/8/8/3k4/8/4K3/4P3/8 w - - 0 1");
+    const Value endgame_corner = eval_of("8/8/8/3k4/8/8/4P3/7K w - - 0 1");
+    CHECK(endgame_centre > endgame_corner);
+}
+
+TEST_CASE("eval - phase runs from all pieces to bare kings") {
+    // Out-of-range phases are the kind of thing that only happens in a real
+    // game, in an endgame nobody was looking at, after a promotion.
+    CHECK(interpolate(Score{100, 200}, PHASE_MIDGAME) == 100);
+    CHECK(interpolate(Score{100, 200}, 0) == 200);
+    CHECK(interpolate(Score{100, 200}, PHASE_MIDGAME / 2) == 150);
+
+    // Three queens a side is legal. Clamping, not extrapolating.
+    CHECK(interpolate(Score{100, 200}, 99) == 100);
+    CHECK(interpolate(Score{100, 200}, -5) == 200);
+}
+
+TEST_CASE("eval - promotion beyond the initial material does not break the phase") {
+    // Nine queens is a legal position and the search will reach odder ones.
+    const Value score = eval_of("QQQQQQQQ/QQQQQQQk/8/8/8/8/8/K7 b - - 0 1");
+    CHECK(score < -1000);
+    check_symmetric("QQQQQQQQ/QQQQQQQk/8/8/8/8/8/K7 b - - 0 1");
+}

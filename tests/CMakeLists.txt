@@ -17,6 +17,7 @@ add_executable(horizon_tests
     perft_test.cpp
     search_test.cpp
     see_test.cpp
+    eval_test.cpp
     tt_test.cpp
     movepick_test.cpp
 )
