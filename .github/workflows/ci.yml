@@ -64,8 +64,8 @@ jobs:
       # non-deterministic got into the search.
       - name: Bench
         run: |
-          ./build/horizon bench 6 | tee bench.txt
-          grep -q "Nodes searched  : 11279114" bench.txt
+          ./build/horizon bench | tee bench.txt
+          grep -q "Nodes searched  : 11602123" bench.txt
 
       - name: Perft
         run: |

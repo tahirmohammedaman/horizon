@@ -90,7 +90,7 @@ private:
         ss << "info depth " << si.depth << " seldepth " << si.seldepth << " score "
            << (si.mate ? "mate " : "cp ") << si.score << " nodes " << si.nodes << " nps "
            << (si.elapsedMs > 0 ? si.nodes * 1000 / std::uint64_t(si.elapsedMs) : si.nodes)
-           << " time " << si.elapsedMs;
+           << " hashfull " << si.hashfull << " time " << si.elapsedMs;
 
         if (!si.pv.empty()) {
             ss << " pv";
@@ -177,10 +177,18 @@ void cmd_setoption(Engine& engine, std::istringstream& is, std::ostream& out) {
     while (is >> token && token != "value") name += (name.empty() ? "" : " ") + token;
     while (is >> token) value += (value.empty() ? "" : " ") + token;
 
-    // Hash and Threads are accepted and ignored: the transposition table
-    // arrives in M4 and Lazy SMP in M5. Rejecting them would make the engine
-    // fail to load in a GUI for no reason.
-    if (name == "Hash" || name == "Threads" || name == "Ponder") return;
+    if (name == "Hash") {
+        try {
+            engine.driver().set_hash_size(std::stoul(value));
+        } catch (const std::exception&) {
+            out << "info string Hash needs a size in MB" << std::endl;
+        }
+        return;
+    }
+
+    // Threads is accepted and ignored until Lazy SMP lands in M5. Rejecting it
+    // would make the engine fail to load in a GUI for no reason.
+    if (name == "Threads" || name == "Ponder") return;
 
     if (name == "Clear" || name == "Clear Hash") {
         engine.driver().clear();
@@ -194,6 +202,32 @@ void cmd_setoption(Engine& engine, std::istringstream& is, std::ostream& out) {
     }
 
     out << "info string unknown option: " << name << std::endl;
+}
+
+// Terminal-state detection, reported by the one component that is allowed to
+// know the rules (D5). The backend, the frontend and the test harness all ask
+// this rather than deciding for themselves, so there is exactly one
+// implementation and it is the perft-verified one.
+void cmd_status(Engine& engine, std::ostream& out) {
+    const Position& pos = engine.position();
+    const std::size_t legal = MoveList<LEGAL>(pos).size();
+
+    const char* result = "none";
+    if (legal == 0)
+        result = pos.checkers() ? "checkmate" : "stalemate";
+    else if (pos.rule50_count() >= 100)
+        result = "draw-fifty";
+    else if (pos.is_insufficient_material())
+        result = "draw-material";
+    else if (pos.has_repeated())
+        result = "draw-repetition";
+
+    out << "status"
+        << " sidetomove " << (pos.side_to_move() == WHITE ? "white" : "black")  //
+        << " legal " << legal                                                   //
+        << " check " << (pos.checkers() ? "true" : "false")                     //
+        << " result " << result                                                 //
+        << " fen " << pos.fen() << std::endl;
 }
 
 void cmd_perft(Engine& engine, std::istringstream& is, std::ostream& out) {
@@ -228,6 +262,8 @@ BenchResult bench(int depth, std::ostream& out) {
         search::Limits limits;
         limits.depth = depth;
 
+        // A fresh table per position: carrying one over would make the node
+        // count depend on the order the positions are listed in.
         driver->clear();
         const Move best = driver->search(pos, limits);
         result.nodes += driver->nodes();
@@ -301,6 +337,8 @@ void loop(std::istream& in, std::ostream& out) {
         } else if (token == "eval") {
             out << "evaluation " << engine.driver().evaluate(engine.position()) << " cp"
                 << std::endl;
+        } else if (token == "status") {
+            cmd_status(engine, out);
         } else if (token == "perft") {
             cmd_perft(engine, is, out);
         } else if (token == "bench") {

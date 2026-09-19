@@ -407,3 +407,50 @@ TEST_CASE("pseudo_legal accepts exactly the generated moves") {
         }
     }
 }
+
+TEST_CASE("nothing outside the legal move list survives pseudo_legal and legal") {
+    // The invariant the search depends on: a move that arrives from outside
+    // the generator -- a transposition-table entry, a killer, a counter-move --
+    // must be accepted only if the generator would have produced it.
+    //
+    // This is exhaustive rather than sampled. There are only 65,536 possible
+    // 16-bit encodings, so every one of them is tried against every position,
+    // which is the difference between "we did not find a hole" and "there is
+    // no hole in these positions".
+    PRNG rng(20260919ULL);
+
+    int positionsChecked = 0;
+
+    for (const char* fen : POSITIONS) {
+        for (int game = 0; game < 12; ++game) {
+            Position pos(fen);
+
+            for (int ply = 0; ply < 10; ++ply) {
+                const MoveList<LEGAL> legal(pos);
+                if (legal.size() == 0) break;
+
+                ++positionsChecked;
+
+                for (std::uint32_t raw = 0; raw <= 0xFFFF; ++raw) {
+                    const Move m = Move(std::uint16_t(raw));
+                    if (!m.is_ok() || !pos.pseudo_legal(m)) continue;
+
+                    const bool generated = legal.contains(m);
+                    const bool accepted = pos.legal(m);
+
+                    if (accepted != generated) {
+                        FAIL_CHECK("position " << pos.fen() << " move " << move_to_uci(m, true)
+                                               << " raw " << raw << " type " << (raw >> 14)
+                                               << ": legal()=" << accepted
+                                               << " generated=" << generated);
+                        return;
+                    }
+                }
+
+                pos.do_move(legal.begin()[rng.rand<std::uint64_t>() % legal.size()].move);
+            }
+        }
+    }
+
+    CHECK(positionsChecked > 500);
+}

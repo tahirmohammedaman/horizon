@@ -2,9 +2,21 @@
 
 #include <algorithm>
 
+#include "horizon/params.h"
 #include "horizon/search.h"
 
 namespace horizon::search {
+
+bool TimeManager::soft_expired(bool unstable) const {
+    if (unlimited_) return false;
+
+    std::int64_t limit = soft_;
+    if (unstable) limit += limit * params::instability_extension_pct / 100;
+
+    // Never past the hard limit: that budget is what stops the engine losing
+    // on time, and it is not negotiable.
+    return elapsed() >= std::min(limit, hard_);
+}
 
 void TimeManager::init(const Limits& limits, Color us, TimePoint start) {
     start_ = start;

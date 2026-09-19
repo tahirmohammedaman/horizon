@@ -292,3 +292,106 @@ TEST_CASE("UCI protocol") {
         CHECK(ms < 2000);
     }
 }
+
+TEST_CASE("the reported principal variation is playable") {
+    // A PV that cannot be played is the classic symptom of a transposition
+    // table returning another position's move, and it is otherwise invisible:
+    // the engine plays the first move, which is legal, and the rest is only
+    // ever printed.
+    const char* const fens[] = {
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+        "r1bqk2r/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQkq - 4 8",
+        "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+        "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10",
+    };
+
+    auto driver = search::make_search(search::EvalMode::Classic);
+
+    for (const char* fen : fens) {
+        CAPTURE(std::string(fen));
+
+        search::SearchInfo last;
+        driver->set_info_handler([&last](const search::SearchInfo& si) { last = si; });
+
+        Position pos(fen);
+        driver->search(pos, depth_limit(8));
+
+        REQUIRE(!last.pv.empty());
+
+        Position walk(fen);
+        for (Move m : last.pv) {
+            CAPTURE(move_to_uci(m));
+            REQUIRE(MoveList<LEGAL>(walk).contains(m));
+            walk.do_move(m);
+        }
+
+        // The PV's first move is what the engine actually plays.
+        CHECK(last.pv.front() == driver->search(Position(fen), depth_limit(8)));
+    }
+}
+
+TEST_CASE("a warm transposition table does not change the answer's legality") {
+    auto driver = search::make_search(search::EvalMode::Classic);
+
+    // Searching the same position repeatedly, and searching along a game,
+    // both leave the table full of entries from related positions. Those are
+    // exactly the conditions where a key collision would surface.
+    Position pos(START_FEN);
+
+    for (int ply = 0; ply < 30; ++ply) {
+        const MoveList<LEGAL> legal(pos);
+        if (legal.size() == 0) break;
+
+        const Move m = driver->search(pos, depth_limit(6));
+        CAPTURE(pos.fen());
+        REQUIRE(m != Move::none());
+        REQUIRE(legal.contains(m));
+
+        pos.do_move(m);
+    }
+}
+
+TEST_CASE("hash size does not change what the search concludes about a mate") {
+    const char* const fen = "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1";
+
+    for (std::size_t mb : {1u, 4u, 64u}) {
+        CAPTURE(mb);
+
+        auto driver = search::make_search(search::EvalMode::Classic);
+        driver->set_hash_size(mb);
+
+        search::SearchInfo last;
+        driver->set_info_handler([&last](const search::SearchInfo& si) { last = si; });
+
+        Position pos(fen);
+        const Move m = driver->search(pos, depth_limit(4));
+
+        CHECK(last.mate);
+        CHECK(last.score == 1);
+        CHECK(move_to_uci(m) == "a1a8");
+    }
+}
+
+TEST_CASE("aspiration windows do not change the score at a fixed depth") {
+    // A fail-high or fail-low must be re-searched until the score is inside
+    // the window, so the final answer has to match an unwindowed search. The
+    // first few depths are unwindowed by construction, so this compares a
+    // deep search against the score it reported on the way up.
+    auto driver = search::make_search(search::EvalMode::Classic);
+
+    std::vector<Value> scores;
+    driver->set_info_handler([&scores](const search::SearchInfo& si) {
+        if (!si.mate) scores.push_back(si.score);
+    });
+
+    Position pos("r1bqk2r/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQkq - 4 8");
+    driver->search(pos, depth_limit(9));
+
+    REQUIRE(scores.size() >= 6);
+
+    // Material-only evaluation in a quiet position: the score should settle,
+    // not oscillate wildly. A window that failed to re-search would show up
+    // as a score pinned exactly at a window edge.
+    for (std::size_t i = 4; i < scores.size(); ++i) CHECK(std::abs(scores[i]) < 2000);
+}

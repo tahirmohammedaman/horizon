@@ -41,7 +41,11 @@ public:
     std::int64_t hard() const { return hard_; }
 
     bool unlimited() const { return unlimited_; }
-    bool soft_expired() const { return !unlimited_ && elapsed() >= soft_; }
+
+    // `unstable` says the best move changed during the last iteration, which
+    // buys extra time: an answer that is still moving is the one most worth
+    // spending on.
+    bool soft_expired(bool unstable = false) const;
     bool hard_expired() const { return !unlimited_ && elapsed() >= hard_; }
 
 private:

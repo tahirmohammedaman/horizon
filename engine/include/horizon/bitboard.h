@@ -148,6 +148,13 @@ inline Square msb(Bitboard b) {
     return Square(63 ^ std::countl_zero(b));
 }
 
+// The least significant bit, still as a bitboard. Used where the square index
+// is not wanted -- clearing one attacker out of an occupancy, for instance.
+constexpr Bitboard least_significant_square_bb(Bitboard b) {
+    assert(b);
+    return b & -b;
+}
+
 inline Square pop_lsb(Bitboard& b) {
     assert(b);
     const Square s = lsb(b);

@@ -138,6 +138,14 @@ public:
     // still owes a legal() call.
     bool pseudo_legal(Move m) const;
     bool gives_check(Move m) const;
+
+    // Static exchange evaluation: is the material gained by playing `m`, after
+    // the whole sequence of recaptures on that square, at least `threshold`?
+    //
+    // Returns a bool rather than a value because every caller is asking a
+    // yes/no question, and stopping as soon as the answer is decided is
+    // materially cheaper than computing the exact swap-off score.
+    bool see_ge(Move m, Value threshold = VALUE_ZERO) const;
     bool capture(Move m) const;
     // Capture or queen promotion -- the qsearch notion of a "noisy" move.
     bool capture_stage(Move m) const;

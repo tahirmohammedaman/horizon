@@ -62,6 +62,17 @@ HORIZON_PARAM(tempo, 20, 0, 60);
 // after allowing for this much positional slack.
 HORIZON_PARAM(qsearch_delta_margin, 200, 0, 800);
 
+// Aspiration windows. Too narrow and every iteration pays for a re-search;
+// too wide and the window stops pruning anything. The first few iterations are
+// too cheap and too volatile to be worth windowing at all.
+HORIZON_PARAM(aspiration_delta, 25, 5, 200);
+HORIZON_PARAM(aspiration_min_depth, 4, 2, 10);
+
+// The soft time limit is stretched by this percentage when the best move
+// changed during the last iteration -- an unstable answer is worth more time
+// than a settled one.
+HORIZON_PARAM(instability_extension_pct, 40, 0, 150);
+
 }  // namespace horizon::params
 
 #endif  // HORIZON_PARAMS_H

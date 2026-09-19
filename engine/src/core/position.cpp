@@ -439,7 +439,9 @@ bool Position::gives_check(Move m) const {
         // king was standing.
         //
         // The checkSquares table cannot see that, because it was built while
-        // the king was still there.
+        // the king was still there. Missing it means the opponent is never
+        // told it is in check, generates ordinary moves instead of evasions,
+        // and leaves its king to be captured.
         default: {
             const bool kingSide = to > from;
             const Square rto = relative_square(sideToMove_, kingSide ? SQ_F1 : SQ_D1);
@@ -452,6 +454,88 @@ bool Position::gives_check(Move m) const {
             return attacks_bb<ROOK>(rto, occupied) & square<KING>(~sideToMove_);
         }
     }
+}
+
+// Walks the exchange on `m`'s destination square, always recapturing with the
+// least valuable attacker, and stops the moment the answer can no longer
+// change. `res` tracks whose turn it would be to be disappointed.
+//
+// X-rays are handled by re-querying the sliders after each capture: removing a
+// pawn from the square can reveal a bishop behind it that is now part of the
+// same exchange.
+bool Position::see_ge(Move m, Value threshold) const {
+    assert(m.is_ok());
+
+    // Castling captures nothing. En passant and promotions change the material
+    // balance in ways this loop does not model, and both are rare enough that
+    // treating them as exactly break-even costs nothing measurable.
+    if (m.type_of() != NORMAL) return VALUE_ZERO >= threshold;
+
+    const Square from = m.from_sq();
+    const Square to = m.to_sq();
+
+    // `swap` is what the side to move stands to gain, from the point of view
+    // of whoever is currently deciding whether to continue the exchange. It
+    // alternates sign implicitly by being subtracted each time.
+    int swap = PieceValue[piece_on(to)] - threshold;
+    if (swap < 0) return false;
+
+    // Even losing the moving piece outright still clears the threshold.
+    swap = PieceValue[piece_on(from)] - swap;
+    if (swap <= 0) return true;
+
+    Bitboard occupied = (pieces() ^ from) | to;
+    Color stm = sideToMove_;
+    Bitboard attackers = attackers_to(to, occupied);
+    Bitboard stmAttackers, bb;
+    int res = 1;
+
+    while (true) {
+        stm = ~stm;
+        attackers &= occupied;
+
+        if (!(stmAttackers = attackers & pieces(stm))) break;
+
+        // A piece pinned against its own king cannot join the exchange, as
+        // long as the pinner is still on the board to do the pinning.
+        if (pinners(~stm) & occupied) {
+            stmAttackers &= ~blockers_for_king(stm);
+            if (!stmAttackers) break;
+        }
+
+        res ^= 1;
+
+        // Least valuable attacker first; a capture that already loses the
+        // argument ends it.
+        if ((bb = stmAttackers & pieces(PAWN))) {
+            if ((swap = PawnValue - swap) < res) break;
+            occupied ^= least_significant_square_bb(bb);
+            attackers |= attacks_bb<BISHOP>(to, occupied) & pieces(BISHOP, QUEEN);
+        } else if ((bb = stmAttackers & pieces(KNIGHT))) {
+            if ((swap = KnightValue - swap) < res) break;
+            occupied ^= least_significant_square_bb(bb);
+        } else if ((bb = stmAttackers & pieces(BISHOP))) {
+            if ((swap = BishopValue - swap) < res) break;
+            occupied ^= least_significant_square_bb(bb);
+            attackers |= attacks_bb<BISHOP>(to, occupied) & pieces(BISHOP, QUEEN);
+        } else if ((bb = stmAttackers & pieces(ROOK))) {
+            if ((swap = RookValue - swap) < res) break;
+            occupied ^= least_significant_square_bb(bb);
+            attackers |= attacks_bb<ROOK>(to, occupied) & pieces(ROOK, QUEEN);
+        } else if ((bb = stmAttackers & pieces(QUEEN))) {
+            if ((swap = QueenValue - swap) < res) break;
+            occupied ^= least_significant_square_bb(bb);
+            attackers |= (attacks_bb<BISHOP>(to, occupied) & pieces(BISHOP, QUEEN)) |
+                         (attacks_bb<ROOK>(to, occupied) & pieces(ROOK, QUEEN));
+        } else {
+            // The king cannot capture into an square the opponent still
+            // attacks, so if they have anything left, the side that just
+            // moved wins the exchange by default.
+            return (attackers & ~pieces(stm)) ? bool(res ^ 1) : bool(res);
+        }
+    }
+
+    return bool(res);
 }
 
 // ---------------------------------------------------------------------------
@@ -557,7 +641,10 @@ void Position::do_move(Move m, bool givesCheck) {
     // silent and fatal: the opponent is told it is not in check, generates
     // ordinary moves instead of evasions, and loses its king a ply later.
     //
-    // So debug builds check every single move.
+    // So debug builds check every single move. This is not paranoia; it is
+    // the assertion that would have caught the castling-discovers-check bug
+    // the first time any test castled into a back-rank check, instead of
+    // after 1500 games.
     assert(s.checkersBB == (attackers_to(square<KING>(them)) & pieces(us)));
 
     sideToMove_ = them;
@@ -674,6 +761,7 @@ void Position::undo_null_move() {
 
 bool Position::is_draw(int ply) const {
     if (st().rule50 > 99 && (!checkers() || MoveList<LEGAL>(*this).size())) return true;
+    if (is_insufficient_material()) return true;
 
     // Inside the search tree a single repetition is enough; from the root, the
     // position must have occurred twice before.

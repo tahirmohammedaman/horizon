@@ -38,6 +38,8 @@ add_library(horizon_core STATIC
     engine/src/eval/classic/classic.cpp
     engine/src/search/params.cpp
     engine/src/search/timeman.cpp
+    engine/src/search/tt.cpp
+    engine/src/search/movepick.cpp
     engine/src/search/search.cpp
     engine/src/uci/uci.cpp
 )
