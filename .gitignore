@@ -43,6 +43,14 @@ data/
 *.bin
 !tests/**/*.bin
 
+# --- test harness state ---
+# The job store is local scratch: queued tests, claimed work, the pair log.
+# Opening books are tracked, because a result is only reproducible if the
+# positions it was measured on are.
+testing/*.db
+testing/*.db-wal
+testing/*.db-shm
+
 # --- python ---
 __pycache__/
 *.py[cod]

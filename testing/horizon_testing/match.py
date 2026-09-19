@@ -1,26 +1,26 @@
-"""Paired-opening match between two UCI engines.
+"""Paired-opening games between two UCI engines.
 
 Each opening is played twice with colours reversed. That cancels opening bias
-and roughly halves the games needed for the same confidence, which is the
-single cheapest statistical improvement available.
+and, more importantly, makes the *pair* the unit of observation: a pair scores
+0, 1/2, 1, 3/2 or 2 points, and the pentanomial distribution over those five
+outcomes has materially less variance than treating the two games as
+independent. See `sprt.py`.
 
 A third engine process acts as referee. It supplies the legal moves after
-every ply and the terminal state of every position, and it generates the
-openings. Nothing here decides a chess question for itself -- which is what
-makes "no illegal moves in N games" a result this runner measures rather than
-assumes, and what let it catch an engine playing into a check it had not been
-told about.
+every ply and the terminal state of every position. Nothing here decides a
+chess question for itself -- which is what makes "no illegal moves in N games"
+a result this runner measures rather than assumes, and what let it catch an
+engine playing into a check it had not been told about.
 """
 
 from __future__ import annotations
 
-import random
 import time
 from collections import Counter
 from dataclasses import dataclass, field
 
-from .elo import Elo, elo_with_interval
 from .engine import Engine, EngineDied, ProtocolError
+from .sprt import EloInterval, Pentanomial
 
 MAX_PLIES = 400
 
@@ -58,61 +58,25 @@ class IllegalMove(RuntimeError):
 
 
 @dataclass
-class MatchResult:
-    wins: int = 0
-    losses: int = 0
-    draws: int = 0
+class PairResult:
+    """One opening played twice, scored from A's point of view.
+
+    `points` is A's total over the two games and is what feeds the
+    pentanomial. A pair where either game failed is not scored at all --
+    half a pair is not an observation, and quietly counting it as a draw
+    would bias the result towards whichever engine did not crash.
+    """
+
+    points: float = 0.0
+    games: int = 0
+    endings: Counter = field(default_factory=Counter)
+    failures: list[str] = field(default_factory=list)
     illegal: int = 0
     crashes: int = 0
-    endings: Counter = field(default_factory=Counter)
-    seconds: float = 0.0
 
     @property
-    def games(self) -> int:
-        return self.wins + self.losses + self.draws
-
-    @property
-    def elo(self) -> Elo | None:
-        return elo_with_interval(self.wins, self.losses, self.draws)
-
-    def summary(self, a: str = "A", b: str = "B") -> str:
-        lines = [
-            f"{self.games} games in {self.seconds:.0f}s",
-            f"{a} +{self.wins} ={self.draws} -{self.losses}"
-            + (f"   {100 * (self.wins + 0.5 * self.draws) / self.games:.1f}%" if self.games else ""),
-            f"endings: {dict(self.endings)}",
-            f"illegal moves: {self.illegal}   crashes: {self.crashes}",
-        ]
-        if self.elo:
-            lines.append(f"Elo({a} - {b}) = {self.elo}")
-        return "\n".join(lines)
-
-
-def make_openings(referee: Engine, count: int, plies: int = 6, seed: int = 0) -> list[list[str]]:
-    """Random legal opening sequences, walked by the referee.
-
-    Random rather than a curated book, because a balanced book is its own
-    project and randomness is unbiased between two engines. M6 wants real
-    books; the interface will not change.
-    """
-    rng = random.Random(seed)
-    books: list[list[str]] = []
-    seen: set[tuple[str, ...]] = set()
-
-    while len(books) < count:
-        moves: list[str] = []
-        for _ in range(plies):
-            legal = referee.legal_moves(moves)
-            if not legal:
-                break
-            moves.append(rng.choice(legal))
-        else:
-            key = tuple(moves)
-            if key not in seen:
-                seen.add(key)
-                books.append(moves)
-
-    return books
+    def complete(self) -> bool:
+        return self.games == 2 and not self.failures
 
 
 def play_game(white: Engine, black: Engine, opening: list[str], referee: Engine, go: str):
@@ -152,19 +116,108 @@ def play_game(white: Engine, black: Engine, opening: list[str], referee: Engine,
     return "1/2-1/2", "move limit"
 
 
+def play_pair(a: Engine, b: Engine, opening: list[str], referee: Engine, go: str) -> PairResult:
+    """Play one opening twice, A with white then A with black."""
+    pair = PairResult()
+
+    for swapped in (False, True):
+        white, black = (b, a) if swapped else (a, b)
+
+        try:
+            outcome, reason = play_game(white, black, opening, referee, go)
+        except (IllegalMove, ProtocolError) as e:
+            pair.failures.append(str(e))
+            pair.illegal += 1
+            continue
+        except EngineDied as e:
+            # A crash is a finding, not a harness failure. Record it and let
+            # it propagate: every later game would use a dead process.
+            pair.failures.append(str(e))
+            pair.crashes += 1
+            raise
+
+        pair.games += 1
+        pair.endings[reason] += 1
+
+        if outcome == "1/2-1/2":
+            pair.points += 0.5
+        elif (outcome == "1-0") != swapped:
+            pair.points += 1.0
+
+    return pair
+
+
+@dataclass
+class MatchResult:
+    penta: Pentanomial = field(default_factory=Pentanomial)
+    illegal: int = 0
+    crashes: int = 0
+    discarded: int = 0
+    endings: Counter = field(default_factory=Counter)
+    seconds: float = 0.0
+
+    @property
+    def pairs(self) -> int:
+        return self.penta.pairs
+
+    @property
+    def games(self) -> int:
+        return self.penta.games
+
+    @property
+    def elo(self) -> EloInterval | None:
+        return self.penta.elo()
+
+    @property
+    def clean(self) -> bool:
+        """No illegal move, no crash. False is a bug in an engine, always."""
+        return self.illegal == 0 and self.crashes == 0
+
+    def add(self, pair: PairResult) -> None:
+        self.illegal += pair.illegal
+        self.crashes += pair.crashes
+        self.endings.update(pair.endings)
+
+        if pair.complete:
+            self.penta.add(pair.points)
+        else:
+            self.discarded += 1
+
+    def merge(self, other: "MatchResult") -> None:
+        self.penta.merge(other.penta)
+        self.illegal += other.illegal
+        self.crashes += other.crashes
+        self.discarded += other.discarded
+        self.endings.update(other.endings)
+        self.seconds = max(self.seconds, other.seconds)
+
+    def summary(self, a: str = "A", b: str = "B") -> str:
+        wins, losses, draws = self.penta.trinomial()
+        lines = [
+            f"{self.games} games ({self.pairs} pairs) in {self.seconds:.0f}s",
+            f"{a} +{wins} ={draws} -{losses}"
+            + (f"   {100 * self.penta.score:.1f}%" if self.games else ""),
+            f"pentanomial: {self.penta}",
+            f"endings: {dict(self.endings)}",
+            f"illegal moves: {self.illegal}   crashes: {self.crashes}"
+            + (f"   discarded pairs: {self.discarded}" if self.discarded else ""),
+        ]
+        if self.elo:
+            lines.append(f"Elo({a} - {b}) = {self.elo}")
+        return "\n".join(lines)
+
+
 def play_match(
     engine_a: str,
     engine_b: str,
-    pairs: int,
+    openings: list[list[str]],
     go: str = "go nodes 20000",
-    seed: int = 0,
-    opening_plies: int = 6,
     referee_path: str | None = None,
     options_a: dict[str, str] | None = None,
     options_b: dict[str, str] | None = None,
-    on_progress=None,
+    on_pair=None,
 ) -> MatchResult:
-    """`pairs` openings, each played twice with colours reversed.
+    """Play every opening in `openings` as a pair, in this process.
 
     `go` is passed to both engines verbatim, so the caller chooses equal nodes
     (reproducible, for per-patch A/Bs) or equal wall clock (the headline
@@ -179,6 +232,9 @@ def play_match(
     itself -- same binary, same commit, one option changed -- which is a far
     cleaner experiment than building two engines and hoping nothing else
     differed.
+
+    For anything long enough to care about, use `pool.run_pairs`: this runs
+    one game at a time on one core.
     """
     referee = Engine(referee_path or engine_a, name="referee")
     a = Engine(engine_a, name="A", options=options_a)
@@ -188,42 +244,15 @@ def play_match(
     started = time.time()
 
     try:
-        openings = make_openings(referee, pairs, opening_plies, seed)
-
         for index, opening in enumerate(openings):
-            for swapped in (False, True):
-                white, black = (b, a) if swapped else (a, b)
-
-                try:
-                    outcome, reason = play_game(white, black, opening, referee, go)
-                except IllegalMove as e:
-                    print(e)
-                    result.illegal += 1
-                    continue
-                except ProtocolError as e:
-                    print(e)
-                    result.illegal += 1
-                    continue
-                except EngineDied as e:
-                    # A crash is a finding, not a harness failure. Report it
-                    # loudly and stop: every later game would use a dead
-                    # process.
-                    print(e)
-                    result.crashes += 1
-                    raise
-
-                result.endings[reason] += 1
-
-                if outcome == "1/2-1/2":
-                    result.draws += 1
-                elif (outcome == "1-0") != swapped:
-                    result.wins += 1
-                else:
-                    result.losses += 1
+            pair = play_pair(a, b, opening, referee, go)
+            for failure in pair.failures:
+                print(failure)
+            result.add(pair)
 
             result.seconds = time.time() - started
-            if on_progress:
-                on_progress(index + 1, len(openings), result)
+            if on_pair:
+                on_pair(index + 1, len(openings), result)
     finally:
         result.seconds = time.time() - started
         for engine in (a, b, referee):

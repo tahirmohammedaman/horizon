@@ -1,26 +1,51 @@
-"""Horizon's testing harness.
+"""Horizon's testing harness -- the Elo engine room.
 
-What exists today is the part M4 needed: a UCI driver, a paired-opening match
-runner, and Elo with a confidence interval. The scheduler, the worker pool,
-the Postgres tables and the sequential probability ratio test itself are M6.
+Nothing in this package implements chess rules (D21). Legal moves, terminal
+state and the opening book all come from a referee engine process. Two
+independent rules implementations drift apart, and a harness that decided
+chess questions for itself could not be trusted to report that an engine had
+played an illegal move -- which is one of the things it exists to detect.
 
-The design rule that matters here is that **nothing in this package implements
-chess rules**. Legal moves, terminal state and opening positions all come from
-a referee engine process. Two independent rules implementations drift apart,
-and a harness that decided game results for itself could not be trusted to
-report that an engine had played an illegal move -- which is one of the things
-it exists to detect.
+The layers, innermost first:
+
+- `engine`   a synchronous UCI driver, engine-agnostic
+- `match`    one opening played twice, scored as a pair
+- `pool`     pairs across cores, streaming, stoppable
+- `sprt`     pentanomial scoring and the sequential test
+- `book`     balanced opening books, screened by the engine itself
+- `store`    the queue: tests, claimed work, the pair log
+- `worker`   claims pairs, plays them, decides the test
 """
 
-from .elo import elo_with_interval
-from .engine import Engine, EngineDied, ProtocolError
-from .match import MatchResult, play_match
+from . import book, store, worker
+from .engine import Analysis, Engine, EngineDied, ProtocolError, Status
+from .match import IllegalMove, MatchResult, PairResult, play_game, play_match, play_pair
+from .pool import PoolConfig, iter_pairs, run_pairs
+from .sprt import EloInterval, Pentanomial, Sprt, SprtStatus
+from .store import Store, Test
 
 __all__ = [
+    "Analysis",
     "Engine",
     "EngineDied",
-    "ProtocolError",
+    "EloInterval",
+    "IllegalMove",
     "MatchResult",
+    "PairResult",
+    "Pentanomial",
+    "PoolConfig",
+    "ProtocolError",
+    "Sprt",
+    "SprtStatus",
+    "Status",
+    "Store",
+    "Test",
+    "book",
+    "store",
+    "worker",
+    "iter_pairs",
+    "play_game",
     "play_match",
-    "elo_with_interval",
+    "play_pair",
+    "run_pairs",
 ]

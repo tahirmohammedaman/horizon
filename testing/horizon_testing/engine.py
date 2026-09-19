@@ -44,6 +44,20 @@ class EngineDied(RuntimeError):
 
 
 @dataclass(frozen=True)
+class Analysis:
+    """A completed search: the move, and what the engine thought of it."""
+
+    best: str
+    score: int | None  # centipawns, from the side to move's point of view
+    mate: int | None  # moves to mate, signed; set instead of `score`
+    depth: int
+
+    @property
+    def decisive(self) -> bool:
+        return self.mate is not None
+
+
+@dataclass(frozen=True)
 class Status:
     """The engine's own view of the position; see the `status` UCI extension."""
 
@@ -59,9 +73,23 @@ class Status:
 
 
 class Engine:
-    def __init__(self, path: str, name: str | None = None, options: dict[str, str] | None = None):
-        self.path = path
-        self.name = name or path
+    """A UCI engine process.
+
+    `command` is a path, or a path with arguments as a list. Arguments are
+    supported because engines that need them exist -- a network file, a
+    thread count, a mode -- and because the harness's own tests drive a
+    deliberately broken engine that takes its failure mode that way.
+    """
+
+    def __init__(
+        self,
+        command: str | list[str],
+        name: str | None = None,
+        options: dict[str, str] | None = None,
+    ):
+        self.command = [command] if isinstance(command, str) else list(command)
+        self.path = " ".join(self.command)
+        self.name = name or self.path
         self._moves: list[str] = []
 
         # A rolling transcript of the last exchanges. When an engine returns
@@ -70,7 +98,7 @@ class Engine:
         self._log: deque[str] = deque(maxlen=60)
 
         self._p = subprocess.Popen(
-            [path],
+            self.command,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -99,21 +127,7 @@ class Engine:
 
     def expect(self, prefix: str) -> str:
         while True:
-            line = self._p.stdout.readline()
-            if not line:
-                raise self._died()
-
-            line = line.strip()
-            self._log.append(f"<< {line[:120]}")
-
-            if line.startswith("info string illegal move"):
-                raise ProtocolError(
-                    f"{self.name} ({self.path}) rejected a move it was told to play:\n"
-                    f"  {line}\n"
-                    f"  moves: {' '.join(self._moves)}\n"
-                    f"  transcript:\n{self.transcript()}"
-                )
-
+            line = self._readline()
             if line.startswith(prefix):
                 return line
 
@@ -131,6 +145,17 @@ class Engine:
             self._p.wait(timeout=timeout)
         except (EngineDied, subprocess.TimeoutExpired):
             self._p.kill()
+        finally:
+            # Close the pipes explicitly. A worker process that exits with
+            # them open prints a ResourceWarning from the interpreter's own
+            # shutdown, which is noise in a log whose whole value is that
+            # anything unusual in it means something.
+            for stream in (self._p.stdin, self._p.stdout):
+                try:
+                    if stream is not None:
+                        stream.close()
+                except Exception:  # noqa: BLE001 - shutdown is best effort
+                    pass
 
     # -- commands ----------------------------------------------------------
     def set_position(self, moves: list[str]) -> None:
@@ -138,9 +163,39 @@ class Engine:
         self.send("position startpos" + (" moves " + " ".join(moves) if moves else ""))
 
     def best_move(self, moves: list[str], go: str) -> str:
+        return self.analyse(moves, go).best
+
+    def analyse(self, moves: list[str], go: str) -> "Analysis":
+        """Search a position and return the move together with its score.
+
+        The score comes from the last `info` line before `bestmove`, which is
+        the completed iteration's. Only the book builder needs it, but it is
+        the same round trip either way.
+        """
         self.set_position(moves)
         self.send(go)
-        best = self.expect("bestmove").split()[1]
+
+        score: int | None = None
+        mate: int | None = None
+        depth = 0
+
+        while True:
+            line = self._readline()
+
+            if line.startswith("info ") and " score " in line:
+                fields = line.split()
+                kind = fields[fields.index("score") + 1]
+                value = int(fields[fields.index("score") + 2])
+                if kind == "mate":
+                    mate, score = value, None
+                else:
+                    score, mate = value, None
+                if "depth" in fields:
+                    depth = int(fields[fields.index("depth") + 1])
+
+            elif line.startswith("bestmove"):
+                best = line.split()[1]
+                break
 
         # Synchronise before returning. One `go` must produce exactly one
         # `bestmove`: if a second one is waiting, this driver is reading each
@@ -149,15 +204,10 @@ class Engine:
         # the stale move happens to be illegal, hundreds of games later.
         self.send("isready")
         while True:
-            line = self._p.stdout.readline()
-            if not line:
-                raise self._died()
-
-            line = line.strip()
-            self._log.append(f"<< {line[:120]}")
+            line = self._readline()
 
             if line.startswith("readyok"):
-                return best
+                return Analysis(best=best, score=score, mate=mate, depth=depth)
 
             if line.startswith("bestmove"):
                 raise ProtocolError(
@@ -167,6 +217,27 @@ class Engine:
                     f"  moves:  {' '.join(self._moves)}\n"
                     f"  transcript:\n{self.transcript()}"
                 )
+
+    def _readline(self) -> str:
+        """One line from the engine, logged, with the two protocol failures
+        that are worth naming raised as themselves rather than reported as a
+        mysterious illegal move much later."""
+        line = self._p.stdout.readline()
+        if not line:
+            raise self._died()
+
+        line = line.strip()
+        self._log.append(f"<< {line[:120]}")
+
+        if line.startswith("info string illegal move"):
+            raise ProtocolError(
+                f"{self.name} ({self.path}) rejected a move it was told to play:\n"
+                f"  {line}\n"
+                f"  moves: {' '.join(self._moves)}\n"
+                f"  transcript:\n{self.transcript()}"
+            )
+
+        return line
 
     def status(self, moves: list[str]) -> Status:
         self.set_position(moves)
@@ -195,12 +266,7 @@ class Engine:
 
         out: list[str] = []
         while True:
-            line = self._p.stdout.readline()
-            if not line:
-                raise self._died()
-
-            line = line.strip()
-            self._log.append(f"<< {line[:120]}")
+            line = self._readline()
             if line.startswith("nodes "):
                 return out
             if line and ":" in line and not line.startswith("info"):
