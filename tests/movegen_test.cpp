@@ -306,6 +306,12 @@ const char* const POSITIONS[] = {
     "2K2r2/4P3/8/8/8/8/8/3k4 w - - 0 1",
     "8/8/2k5/5q2/5n2/8/5K2/8 b - - 0 1",
     "4k3/1P6/8/8/8/8/K7/8 w - - 0 1",
+    // Castling that gives check along the back rank, through the square the
+    // king vacated. The reference generator decides legality by making the
+    // move and asking whether the king is attacked, so it sees this without
+    // consulting checkSquares at all.
+    "7p/8/8/8/8/8/8/1k2K2R w K - 0 1",
+    "p7/8/8/8/8/8/8/R3K1k1 w Q - 0 1",
 };
 
 }  // namespace

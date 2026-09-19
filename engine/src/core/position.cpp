@@ -432,11 +432,24 @@ bool Position::gives_check(Move m) const {
                    (attacks_bb<BISHOP>(ksq, b) & pieces(sideToMove_, QUEEN, BISHOP));
         }
 
-        // Only the rook can give check after castling, and it lands on a
-        // square the checkSquares table was not built for.
+        // Castling. The check can only come from the rook, but it has to be
+        // tested against the occupancy the move produces, not the one before
+        // it: the king vacates its square as part of the same move, and a
+        // rook check along the back rank can run straight through where the
+        // king was standing.
+        //
+        // The checkSquares table cannot see that, because it was built while
+        // the king was still there.
         default: {
-            const Square rto = relative_square(sideToMove_, to > from ? SQ_F1 : SQ_D1);
-            return check_squares(ROOK) & rto;
+            const bool kingSide = to > from;
+            const Square rto = relative_square(sideToMove_, kingSide ? SQ_F1 : SQ_D1);
+            const Square kto = relative_square(sideToMove_, kingSide ? SQ_G1 : SQ_C1);
+
+            // `from` is the king's square and `to` the rook's; both are
+            // vacated, and both destinations become occupied.
+            const Bitboard occupied = ((pieces() ^ from ^ to) | rto) | kto;
+
+            return attacks_bb<ROOK>(rto, occupied) & square<KING>(~sideToMove_);
         }
     }
 }
@@ -538,6 +551,14 @@ void Position::do_move(Move m, bool givesCheck) {
     s.capturedPiece = captured;
     s.key = k;
     s.checkersBB = givesCheck ? attackers_to(square<KING>(them)) & pieces(us) : Bitboard(0);
+
+    // `givesCheck` comes from the caller, and do_move cannot tell a wrong
+    // answer from a right one -- it simply believes it. A false negative is
+    // silent and fatal: the opponent is told it is not in check, generates
+    // ordinary moves instead of evasions, and loses its king a ply later.
+    //
+    // So debug builds check every single move.
+    assert(s.checkersBB == (attackers_to(square<KING>(them)) & pieces(us)));
 
     sideToMove_ = them;
     set_check_info();

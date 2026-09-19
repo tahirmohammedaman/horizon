@@ -32,6 +32,10 @@ const char* const FENS[] = {
     "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10",
     "8/8/1k6/2b5/2pP4/8/5K2/8 b - d3 0 1",
     "4k3/8/8/8/8/8/8/4K2R w K - 0 1",
+    // Castling that checks along the back rank, through the vacated king
+    // square. See the dedicated cases below for why this is here.
+    "7p/8/8/8/8/8/8/1k2K2R w K - 0 1",
+    "p7/8/8/8/8/8/8/R3K1k1 w Q - 0 1",
 };
 
 // Everything do_move maintains incrementally, recomputed the slow way.
@@ -213,6 +217,59 @@ TEST_CASE("castling rights are lost by the right moves") {
         pos.undo_move(m);
         CHECK(Snapshot(pos) == before);
     }
+}
+
+TEST_CASE("castling gives check through the square the king vacated") {
+    // White castles: the king leaves e1 and the rook lands on f1, checking
+    // the black king on b1 along the back rank -- through e1, which the same
+    // move emptied.
+    //
+    // The checkSquares table is built before the move, while the king is
+    // still on e1 blocking that ray, so it cannot see this. Getting it wrong
+    // does not produce a wrong score: do_move believes the caller's
+    // givesCheck flag, so the opponent is told it is not in check, generates
+    // ordinary moves instead of evasions, and leaves its king to be captured.
+    //
+    // Every published perft position has the enemy king on the far rank,
+    // where a castling rook can only check down a file -- which checkSquares
+    // computes correctly. That is why perft did not catch this.
+    Position pos("7p/8/8/8/8/8/8/1k2K2R w K - 0 1");
+
+    const Move castle = uci_to_move(pos, "e1g1");
+    REQUIRE(castle != Move::none());
+    REQUIRE(castle.type_of() == CASTLING);
+
+    CHECK(pos.gives_check(castle));
+
+    pos.do_move(castle);
+    CHECK(pos.checkers() != 0);
+    CHECK(pos.piece_on(SQ_F1) == W_ROOK);
+    CHECK(pos.piece_on(SQ_G1) == W_KING);
+
+    // Black has a pawn as well as the king, so the consequence is visible:
+    // told it was not in check, it would happily push the pawn and leave the
+    // king to be taken. Every generated move must answer the check.
+    for (const ExtMove& em : MoveList<LEGAL>(pos)) {
+        Position after(pos);
+        after.do_move(em.move);
+        CAPTURE(move_to_uci(em.move));
+        CHECK(after.pos_is_ok());
+    }
+    CHECK(MoveList<LEGAL>(pos).size() == 3);  // Ka2, Kb2, Kc2; the pawn cannot help
+}
+
+TEST_CASE("queenside castling gives check the same way") {
+    // The mirror image: the rook lands on d1 and checks along the back rank,
+    // through e1.
+    Position pos("p7/8/8/8/8/8/8/R3K1k1 w Q - 0 1");
+
+    const Move castle = uci_to_move(pos, "e1c1");
+    REQUIRE(castle.type_of() == CASTLING);
+
+    CHECK(pos.gives_check(castle));
+
+    pos.do_move(castle);
+    CHECK(pos.checkers() != 0);
 }
 
 TEST_CASE("gives_check agrees with actually making the move") {
