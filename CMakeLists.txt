@@ -31,6 +31,10 @@ add_library(horizon_core STATIC
     engine/src/core/bitboard.cpp
     engine/src/core/attacks.cpp
     engine/src/core/zobrist.cpp
+    engine/src/core/position.cpp
+    engine/src/core/movegen.cpp
+    engine/src/core/notation.cpp
+    engine/src/core/perft.cpp
 )
 
 target_include_directories(horizon_core PUBLIC engine/include)

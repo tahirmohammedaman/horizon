@@ -52,19 +52,22 @@ namespace attacks {
 void init();
 }
 
-// Sliding attacks for a given occupancy.
+// Attacks for a given occupancy. The knight and king ignore `occupied`; they
+// accept it so that generic code templated on piece type does not need to
+// special-case them.
 template <PieceType Pt>
 inline Bitboard attacks_bb(Square s, Bitboard occupied) {
-    static_assert(Pt == BISHOP || Pt == ROOK || Pt == QUEEN,
-                  "attacks_bb(square, occupancy) is only for sliding pieces");
+    static_assert(Pt != PAWN, "pawn attacks are colour-dependent; use pawn_attacks_bb");
     assert(is_ok(s));
 
     if constexpr (Pt == BISHOP)
         return BishopMagics[s].attacks_for(occupied);
     else if constexpr (Pt == ROOK)
         return RookMagics[s].attacks_for(occupied);
-    else
+    else if constexpr (Pt == QUEEN)
         return BishopMagics[s].attacks_for(occupied) | RookMagics[s].attacks_for(occupied);
+    else
+        return PseudoAttacks[Pt][s];
 }
 
 // Attacks on an empty board, for the non-sliding pieces.

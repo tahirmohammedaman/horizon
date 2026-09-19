@@ -168,6 +168,11 @@ constexpr CastlingRights castling_rights(Color c) {
     return c == WHITE ? WHITE_CASTLING : BLACK_CASTLING;
 }
 
+// `c & KING_SIDE` narrows a side-of-the-board mask to one colour's right.
+constexpr CastlingRights operator&(Color c, CastlingRights cr) {
+    return CastlingRights(castling_rights(c) & cr);
+}
+
 // ---------------------------------------------------------------------------
 // Values
 // ---------------------------------------------------------------------------
@@ -182,6 +187,21 @@ constexpr Value VALUE_MATED_IN_MAX_PLY = -VALUE_MATE_IN_MAX_PLY;
 
 constexpr Value mate_in(int ply) { return VALUE_MATE - ply; }
 constexpr Value mated_in(int ply) { return ply - VALUE_MATE; }
+
+// Material values used by the *position* layer -- game-phase counting,
+// non-pawn material, SEE. HorizonClassic's tapered evaluation keeps its own
+// tables; these are the single scale everything else agrees on.
+constexpr Value PawnValue = 100;
+constexpr Value KnightValue = 320;
+constexpr Value BishopValue = 330;
+constexpr Value RookValue = 500;
+constexpr Value QueenValue = 950;
+
+// Indexed by Piece, so PieceValue[captured] works without a type_of().
+constexpr Value PieceValue[PIECE_NB] = {VALUE_ZERO, PawnValue,  KnightValue, BishopValue,
+                                        RookValue,  QueenValue, VALUE_ZERO,  VALUE_ZERO,
+                                        VALUE_ZERO, PawnValue,  KnightValue, BishopValue,
+                                        RookValue,  QueenValue, VALUE_ZERO,  VALUE_ZERO};
 
 // ---------------------------------------------------------------------------
 // Move

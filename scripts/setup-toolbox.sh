@@ -22,6 +22,7 @@ fi
 echo ">>> installing build dependencies"
 toolbox run -c "$CONTAINER" sudo dnf install -y \
     gcc-c++ clang lld cmake ninja-build make git \
+    libasan libubsan \
     python3-devel python3-pip \
     zstd libzstd-devel \
     libpq-devel \
