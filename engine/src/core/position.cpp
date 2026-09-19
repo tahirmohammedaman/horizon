@@ -768,6 +768,10 @@ bool Position::is_draw(int ply) const {
     return st().repetition && st().repetition < ply;
 }
 
+// `repetition` is negative when the earlier occurrence this position matched
+// was itself a repetition -- so a negative value means at least three.
+bool Position::is_threefold_repetition() const { return st().repetition < 0; }
+
 bool Position::has_repeated() const {
     std::size_t idx = stateIdx_;
     int end = std::min(st().rule50, st().pliesFromNull);

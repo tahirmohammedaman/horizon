@@ -219,7 +219,7 @@ void cmd_status(Engine& engine, std::ostream& out) {
         result = "draw-fifty";
     else if (pos.is_insufficient_material())
         result = "draw-material";
-    else if (pos.has_repeated())
+    else if (pos.is_threefold_repetition())
         result = "draw-repetition";
 
     out << "status"

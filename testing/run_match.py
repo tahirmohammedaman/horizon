@@ -30,6 +30,10 @@ def main() -> int:
     parser.add_argument("--movetime", type=int, help="fixed milliseconds per move")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--opening-plies", type=int, default=6)
+    parser.add_argument(
+        "--referee",
+        help="engine used for legality and terminal state; defaults to engine A",
+    )
     args = parser.parse_args()
 
     if args.movetime:
@@ -56,6 +60,7 @@ def main() -> int:
         go=go,
         seed=args.seed,
         opening_plies=args.opening_plies,
+        referee_path=args.referee,
         on_progress=progress,
     )
 

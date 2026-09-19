@@ -130,6 +130,7 @@ def play_match(
     go: str = "go nodes 20000",
     seed: int = 0,
     opening_plies: int = 6,
+    referee_path: str | None = None,
     on_progress=None,
 ) -> MatchResult:
     """`pairs` openings, each played twice with colours reversed.
@@ -137,8 +138,12 @@ def play_match(
     `go` is passed to both engines verbatim, so the caller chooses equal nodes
     (reproducible, for per-patch A/Bs) or equal wall clock (the headline
     metric, and what the rest of the world measures).
+
+    `referee_path` defaults to engine A. Name it explicitly when testing older
+    binaries: the referee decides when games end, so it should be the build
+    whose rules you trust, not whichever engine happens to be player A.
     """
-    referee = Engine(engine_a, name="referee")
+    referee = Engine(referee_path or engine_a, name="referee")
     a = Engine(engine_a, name="A")
     b = Engine(engine_b, name="B")
 

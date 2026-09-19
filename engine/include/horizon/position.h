@@ -161,6 +161,14 @@ public:
     // Two-fold within the search tree counts as a draw, which is standard and
     // costs nothing in strength; `ply` is the distance from the root.
     bool is_draw(int ply) const;
+
+    // True once the position has occurred three times, which is the drawing
+    // rule. Distinct from has_repeated(), which fires on the second
+    // occurrence -- that is what the *search* wants, because a line that can
+    // be repeated once can usually be repeated again, but it is not a draw
+    // yet and a game must not be adjudicated on it.
+    bool is_threefold_repetition() const;
+
     bool has_repeated() const;
     bool is_insufficient_material() const;
 

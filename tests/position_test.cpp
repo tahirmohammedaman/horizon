@@ -413,3 +413,25 @@ TEST_CASE("a rejected FEN leaves the position untouched") {
     // And the position is still usable afterwards.
     CHECK(MoveList<LEGAL>(pos).size() == 48);  // Kiwipete
 }
+
+TEST_CASE("repetition: twofold is not a draw, threefold is") {
+    // The search treats a single repetition as a draw, because a line that
+    // can be repeated once can usually be repeated again and searching it
+    // twice is wasted. The *rules* need three occurrences, and adjudicating a
+    // game on two would end it a move early.
+    Position pos("4k3/8/8/8/8/8/8/R3K3 w - - 0 1");
+
+    const char* const shuffle[] = {"a1a2", "e8e7", "a2a1", "e7e8"};
+
+    // First cycle: the starting position occurs for the second time.
+    for (const char* mv : shuffle) pos.do_move(uci_to_move(pos, mv));
+    CHECK(pos.has_repeated());
+    CHECK_FALSE(pos.is_threefold_repetition());
+    CHECK(pos.is_draw(8));        // inside the tree, one repetition is enough
+    CHECK_FALSE(pos.is_draw(0));  // at the root it is not
+
+    // Second cycle: now it has occurred three times.
+    for (const char* mv : shuffle) pos.do_move(uci_to_move(pos, mv));
+    CHECK(pos.is_threefold_repetition());
+    CHECK(pos.is_draw(0));
+}
