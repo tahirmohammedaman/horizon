@@ -1,0 +1,294 @@
+// Search, evaluation and the UCI layer.
+//
+// The M3 gate is "plays a legal game to completion against itself", so that is
+// the first test here. The rest are the properties the search has to keep as
+// the transposition table, pruning and reductions arrive: it always returns a
+// legal move, it finds forced mates, it respects its limits, and `bench` is
+// reproducible -- because the whole value of the node signature is that a
+// changed number means a changed search and nothing else.
+
+#include "horizon/search.h"
+
+#include <doctest/doctest.h>
+
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "horizon/eval.h"
+#include "horizon/movegen.h"
+#include "horizon/notation.h"
+#include "horizon/position.h"
+#include "horizon/uci.h"
+
+using namespace horizon;
+
+namespace {
+
+search::Limits depth_limit(int depth) {
+    search::Limits limits;
+    limits.depth = depth;
+    return limits;
+}
+
+enum class GameResult { WhiteWins, BlackWins, Draw };
+
+struct GameOutcome {
+    GameResult result;
+    int plies;
+    std::string reason;
+};
+
+// Plays the engine against itself until the game is genuinely over. Every move
+// is checked against the legal move list before it is played, so an illegal
+// move fails here rather than silently corrupting the position.
+GameOutcome self_play(int depth, int maxPlies = 400) {
+    auto driver = search::make_search(search::EvalMode::Classic);
+    Position pos(START_FEN);
+
+    for (int ply = 0; ply < maxPlies; ++ply) {
+        const MoveList<LEGAL> legal(pos);
+
+        if (legal.size() == 0) {
+            if (pos.checkers())
+                return {
+                    pos.side_to_move() == WHITE ? GameResult::BlackWins : GameResult::WhiteWins,
+                    ply, "checkmate"};
+            return {GameResult::Draw, ply, "stalemate"};
+        }
+
+        if (pos.rule50_count() >= 100) return {GameResult::Draw, ply, "fifty-move rule"};
+        if (pos.has_repeated() && pos.is_draw(0)) return {GameResult::Draw, ply, "repetition"};
+        if (pos.is_insufficient_material())
+            return {GameResult::Draw, ply, "insufficient material"};
+
+        const Move m = driver->search(pos, depth_limit(depth));
+
+        REQUIRE(m != Move::none());
+        CAPTURE(pos.fen());
+        CAPTURE(move_to_uci(m));
+        REQUIRE(legal.contains(m));
+
+        pos.do_move(m);
+    }
+
+    return {GameResult::Draw, maxPlies, "move limit reached"};
+}
+
+}  // namespace
+
+TEST_CASE("the engine plays a legal game to completion against itself") {
+    const GameOutcome outcome = self_play(4);
+
+    CAPTURE(outcome.reason);
+    CAPTURE(outcome.plies);
+
+    // A material-only evaluation has no reason to make progress once material
+    // is level, so a draw by repetition or the fifty-move rule is the expected
+    // ending. What matters is that the game *ends*, legally.
+    CHECK(outcome.reason != "move limit reached");
+    CHECK(outcome.plies > 0);
+}
+
+TEST_CASE("search returns a legal move from every kind of position") {
+    const char* const fens[] = {
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+        "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+        "4k3/8/8/8/8/8/8/4K2R w K - 0 1",
+        "4k3/8/8/8/8/8/4R3/4K3 b - - 0 1",      // black is in check, with escapes
+        "4k3/1P6/8/8/8/8/K7/8 w - - 0 1",       // promotion available
+        "8/8/1k6/2b5/2pP4/8/5K2/8 b - d3 0 1",  // en passant available
+    };
+
+    auto driver = search::make_search(search::EvalMode::Classic);
+
+    for (const char* fen : fens) {
+        CAPTURE(std::string(fen));
+        Position pos(fen);
+
+        const Move m = driver->search(pos, depth_limit(4));
+        REQUIRE(m != Move::none());
+        CHECK(MoveList<LEGAL>(pos).contains(m));
+    }
+}
+
+TEST_CASE("search finds forced mates") {
+    struct MateCase {
+        const char* fen;
+        int mateIn;  // in moves
+        const char* best;
+    };
+
+    const MateCase cases[] = {
+        // Back-rank mate: the rook arrives and the pawns are the wall.
+        {"6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", 1, "a1a8"},
+
+        // The king has to take the opposition first: 1.Kb6 Kb8 2.Rh8#.
+        // Rh8 immediately is not mate, because c6 does not cover a7.
+        {"k7/8/2K5/8/8/8/8/7R w - - 0 1", 2, "c6b6"},
+
+        // The same mate mirrored, so the score is reported for whichever side
+        // is delivering it. Both 1...Kb3 and 1...Kc2 mate in two, so only the
+        // score is asserted.
+        {"7r/8/8/8/8/2k5/8/K7 b - - 0 1", 2, nullptr},
+    };
+
+    auto driver = search::make_search(search::EvalMode::Classic);
+
+    for (const MateCase& c : cases) {
+        CAPTURE(std::string(c.fen));
+
+        search::SearchInfo last;
+        driver->set_info_handler([&last](const search::SearchInfo& si) { last = si; });
+
+        Position pos(c.fen);
+        const Move m = driver->search(pos, depth_limit(2 * c.mateIn));
+
+        CHECK(last.mate);
+        CHECK(last.score == c.mateIn);
+        if (c.best) CHECK(move_to_uci(m) == std::string(c.best));
+    }
+}
+
+TEST_CASE("search detects a position with no moves") {
+    auto driver = search::make_search(search::EvalMode::Classic);
+
+    // Checkmate and stalemate both have no move to return.
+    Position mated("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1");
+    CHECK(MoveList<LEGAL>(mated).size() == 0);
+    CHECK(driver->search(mated, depth_limit(3)) == Move::none());
+
+    Position stalemate("7k/5Q2/5K2/8/8/8/8/8 b - - 0 1");
+    CHECK(MoveList<LEGAL>(stalemate).size() == 0);
+    CHECK(driver->search(stalemate, depth_limit(3)) == Move::none());
+}
+
+TEST_CASE("search respects its node limit") {
+    auto driver = search::make_search(search::EvalMode::Classic);
+    Position pos("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
+
+    search::Limits limits;
+    limits.nodes = 50000;
+
+    const Move m = driver->search(pos, limits);
+    CHECK(m != Move::none());
+
+    // The check is on a node-count schedule, so overshoot is expected; orders
+    // of magnitude of overshoot are not.
+    CHECK(driver->nodes() >= 50000);
+    CHECK(driver->nodes() < 50000 * 4);
+}
+
+TEST_CASE("search is deterministic at a fixed depth") {
+    auto driver = search::make_search(search::EvalMode::Classic);
+    Position pos("r1bqk2r/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQkq - 4 8");
+
+    driver->clear();
+    const Move first = driver->search(pos, depth_limit(6));
+    const std::uint64_t firstNodes = driver->nodes();
+
+    driver->clear();
+    const Move second = driver->search(pos, depth_limit(6));
+
+    CHECK(first == second);
+    CHECK(driver->nodes() == firstNodes);
+}
+
+TEST_CASE("bench is reproducible") {
+    std::ostringstream sink;
+
+    const uci::BenchResult a = uci::bench(4, sink);
+    const uci::BenchResult b = uci::bench(4, sink);
+
+    CHECK(a.nodes > 0);
+    CHECK(a.nodes == b.nodes);
+}
+
+TEST_CASE("material evaluation") {
+    ClassicEval eval;
+
+    // Equal material: only the tempo bonus remains, and it belongs to whoever
+    // is to move -- so the evaluation is not symmetric, by design.
+    CHECK(eval.evaluate(Position(START_FEN)) > 0);
+
+    // A rook up, from the side that has it.
+    const Position rookUp("4k3/8/8/8/8/8/8/R3K3 w - - 0 1");
+    CHECK(eval.evaluate(rookUp) > RookValue - 100);
+
+    const Position rookDown("r3k3/8/8/8/8/8/8/4K3 w - - 0 1");
+    CHECK(eval.evaluate(rookDown) < -RookValue + 100);
+}
+
+TEST_CASE("UCI protocol") {
+    auto run = [](const std::string& commands) {
+        std::istringstream in(commands);
+        std::ostringstream out;
+        uci::loop(in, out);
+        return out.str();
+    };
+
+    SUBCASE("identifies itself and terminates") {
+        const std::string out = run("uci\nquit\n");
+        CHECK(out.find("id name Horizon") != std::string::npos);
+        CHECK(out.find("uciok") != std::string::npos);
+        CHECK(out.find("option name Hash") != std::string::npos);
+    }
+
+    SUBCASE("isready") { CHECK(run("isready\nquit\n").find("readyok") != std::string::npos); }
+
+    SUBCASE("position and go produce a legal bestmove") {
+        const std::string out =
+            run("position startpos moves e2e4 e7e5\ngo depth 4\nwait\nquit\n");
+
+        const std::size_t at = out.find("bestmove ");
+        REQUIRE(at != std::string::npos);
+
+        const std::string move = out.substr(at + 9, 4);
+        Position pos(START_FEN);
+        pos.do_move(uci_to_move(pos, "e2e4"));
+        pos.do_move(uci_to_move(pos, "e7e5"));
+
+        CAPTURE(move);
+        CHECK(uci_to_move(pos, move) != Move::none());
+    }
+
+    SUBCASE("position fen") {
+        const std::string fen =
+            "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
+        const std::string out = run("position fen " + fen + "\nd\nquit\n");
+        CHECK(out.find(fen) != std::string::npos);
+    }
+
+    SUBCASE("perft") {
+        const std::string out = run("position startpos\nperft 4\nquit\n");
+        CHECK(out.find("nodes 197281") != std::string::npos);
+    }
+
+    SUBCASE("an illegal move in a position command is refused, not played") {
+        const std::string out = run("position startpos moves e2e5\nd\nquit\n");
+        CHECK(out.find("illegal move") != std::string::npos);
+        CHECK(out.find(START_FEN) != std::string::npos);
+    }
+
+    SUBCASE("a malformed FEN is refused, not accepted half-parsed") {
+        const std::string out = run("position fen total nonsense here\nd\nquit\n");
+        CHECK(out.find("bad FEN") != std::string::npos);
+        CHECK(out.find(START_FEN) != std::string::npos);
+    }
+
+    SUBCASE("unknown commands do not stop the loop") {
+        const std::string out = run("frobnicate\nisready\nquit\n");
+        CHECK(out.find("unknown command") != std::string::npos);
+        CHECK(out.find("readyok") != std::string::npos);
+    }
+
+    SUBCASE("go movetime returns within a sane margin") {
+        const auto start = search::now();
+        const std::string out = run("position startpos\ngo movetime 200\nwait\nquit\n");
+        const std::int64_t ms = search::elapsed_ms(start);
+
+        CHECK(out.find("bestmove") != std::string::npos);
+        CHECK(ms < 2000);
+    }
+}

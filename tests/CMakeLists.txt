@@ -15,6 +15,7 @@ add_executable(horizon_tests
     position_test.cpp
     movegen_test.cpp
     perft_test.cpp
+    search_test.cpp
 )
 
 target_link_libraries(horizon_tests PRIVATE horizon_core doctest::doctest)

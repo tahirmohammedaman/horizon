@@ -63,8 +63,12 @@ public:
     explicit Position(const std::string& fen) { set(fen); }
 
     // ---- setup -----------------------------------------------------------
-    // Throws std::invalid_argument on a malformed FEN. Resets the state stack,
-    // so the resulting position has no move history.
+    // Throws std::invalid_argument on a malformed FEN, leaving this position
+    // untouched -- the parse happens on a temporary and is committed only once
+    // it has succeeded. Without that, a rejected FEN from a GUI would leave
+    // the engine holding a board with no kings on it.
+    //
+    // Resets the state stack, so the result has no move history.
     Position& set(const std::string& fen);
     std::string fen() const;
 
@@ -159,6 +163,12 @@ public:
     std::string pretty() const;
 
 private:
+    // Leaves every field default-constructed; only set() may use it, and only
+    // as the target of a parse.
+    struct Empty {};
+    explicit Position(Empty) {}
+
+    void parse_fen(const std::string& fen);
     void set_castling_right(Color c, Square rfrom);
     void set_state();
     void set_check_info();

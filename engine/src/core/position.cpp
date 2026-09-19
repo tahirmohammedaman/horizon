@@ -5,6 +5,7 @@
 #include <cstring>
 #include <sstream>
 #include <stdexcept>
+#include <utility>
 
 #include "horizon/movegen.h"
 #include "horizon/zobrist.h"
@@ -34,6 +35,15 @@ Piece piece_from_char(char c) {
 // ---------------------------------------------------------------------------
 
 Position& Position::set(const std::string& fen) {
+    // Parsing mutates as it goes, so it happens somewhere discardable.
+    Position parsed{Empty{}};
+    parsed.parse_fen(fen);
+
+    *this = std::move(parsed);
+    return *this;
+}
+
+void Position::parse_fen(const std::string& fen) {
     std::memset(board_, 0, sizeof(board_));
     std::memset(byTypeBB_, 0, sizeof(byTypeBB_));
     std::memset(byColorBB_, 0, sizeof(byColorBB_));
@@ -135,7 +145,6 @@ Position& Position::set(const std::string& fen) {
         bad_fen(fen, "side not to move is in check");
 
     assert(pos_is_ok());
-    return *this;
 }
 
 void Position::set_castling_right(Color c, Square rfrom) {

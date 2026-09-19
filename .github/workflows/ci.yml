@@ -53,8 +53,24 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
+      # The `horizon` binary now starts a UCI loop when given no arguments,
+      # so a smoke test has to say `quit`.
       - name: Smoke
-        run: ./build/horizon
+        run: printf 'uci\nisready\nquit\n' | ./build/horizon
+
+      # The node count is the search's signature: it must be identical across
+      # compilers and across both sliding-attack backends, because none of
+      # those change which nodes get visited. A mismatch here means something
+      # non-deterministic got into the search.
+      - name: Bench
+        run: |
+          ./build/horizon bench 6 | tee bench.txt
+          grep -q "Nodes searched  : 11279114" bench.txt
+
+      - name: Perft
+        run: |
+          ./build/horizon perft 5 | tail -3
+          ./build/horizon perft 5 | grep -q "nodes 4865609"
 
   format:
     name: clang-format

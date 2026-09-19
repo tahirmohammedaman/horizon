@@ -342,3 +342,17 @@ TEST_CASE("UCI move strings round-trip") {
     CHECK(uci_to_move(pos, "e1e5") == Move::none());
     CHECK(uci_to_move(pos, "garbage") == Move::none());
 }
+
+TEST_CASE("a rejected FEN leaves the position untouched") {
+    Position pos("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
+    const Snapshot before(pos);
+
+    // Half of this parses before the error is found, so an in-place parse
+    // would leave the board in pieces -- literally.
+    CHECK_THROWS_AS(pos.set("rnbqkbnr/pppppppp/8/8 w KQkq - 0 1"), std::invalid_argument);
+    CHECK(Snapshot(pos) == before);
+    CHECK(pos.pos_is_ok());
+
+    // And the position is still usable afterwards.
+    CHECK(MoveList<LEGAL>(pos).size() == 48);  // Kiwipete
+}

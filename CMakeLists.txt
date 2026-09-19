@@ -35,7 +35,15 @@ add_library(horizon_core STATIC
     engine/src/core/movegen.cpp
     engine/src/core/notation.cpp
     engine/src/core/perft.cpp
+    engine/src/eval/classic/classic.cpp
+    engine/src/search/params.cpp
+    engine/src/search/timeman.cpp
+    engine/src/search/search.cpp
+    engine/src/uci/uci.cpp
 )
+
+find_package(Threads REQUIRED)
+target_link_libraries(horizon_core PUBLIC Threads::Threads)
 
 target_include_directories(horizon_core PUBLIC engine/include)
 horizon_apply_flags(horizon_core)

@@ -1,0 +1,130 @@
+// Search.
+//
+// M3 is the honest minimum: iterative deepening over a fail-soft alpha-beta,
+// a quiescence search so the leaf evaluation is not measured mid-capture, and
+// MVV-LVA ordering. There is no transposition table, no aspiration window, no
+// null move and no reductions -- those are M4 and M5, and each one is supposed
+// to arrive with a measurement attached.
+//
+// The eval is a template parameter (see eval.h). SearchDriver exists so the
+// UCI layer can hold one without knowing which evaluation it wraps; that costs
+// one indirect call per `go`, rather than one per node.
+
+#ifndef HORIZON_SEARCH_H
+#define HORIZON_SEARCH_H
+
+#include <atomic>
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "horizon/eval.h"
+#include "horizon/movegen.h"
+#include "horizon/position.h"
+#include "horizon/timeman.h"
+#include "horizon/types.h"
+
+namespace horizon::search {
+
+struct Limits {
+    std::int64_t time[COLOR_NB] = {0, 0};  // milliseconds left on the clock
+    std::int64_t inc[COLOR_NB] = {0, 0};
+    std::int64_t movetime = 0;
+    int movestogo = 0;
+    int depth = 0;
+    std::uint64_t nodes = 0;
+    bool infinite = false;
+
+    bool use_time_management() const { return time[WHITE] || time[BLACK] || movetime; }
+};
+
+// One `info` line's worth of state. Handed to a callback rather than printed,
+// so the search has no opinion about the UCI protocol and the test suite can
+// read it without parsing text.
+struct SearchInfo {
+    int depth = 0;
+    int seldepth = 0;
+    Value score = VALUE_ZERO;
+    bool mate = false;  // `score` is then a distance in moves, signed
+    std::uint64_t nodes = 0;
+    std::int64_t elapsedMs = 0;
+    std::vector<Move> pv;
+};
+
+using InfoHandler = std::function<void(const SearchInfo&)>;
+
+class SearchDriver {
+public:
+    virtual ~SearchDriver() = default;
+
+    // Runs to completion on the calling thread. `stop()` is the only thing
+    // another thread may call while it is running.
+    virtual Move search(const Position& pos, const Limits& limits) = 0;
+    virtual void stop() = 0;
+
+    virtual void clear() = 0;
+    virtual Value evaluate(const Position& pos) = 0;
+    virtual std::uint64_t nodes() const = 0;
+
+    void set_info_handler(InfoHandler h) { info_ = std::move(h); }
+
+protected:
+    InfoHandler info_;
+};
+
+template <EvalPolicy Eval>
+class Search final : public SearchDriver {
+public:
+    Move search(const Position& pos, const Limits& limits) override;
+    void stop() override { stop_.store(true, std::memory_order_relaxed); }
+
+    void clear() override;
+    Value evaluate(const Position& pos) override;
+    std::uint64_t nodes() const override { return nodes_.load(std::memory_order_relaxed); }
+
+private:
+    struct RootMove {
+        Move move;
+        Value score = -VALUE_INFINITE;
+        std::vector<Move> pv;
+    };
+
+    Value negamax(Position& pos, Value alpha, Value beta, int depth, int ply);
+    Value qsearch(Position& pos, Value alpha, Value beta, int ply);
+
+    // Sets stop_ once the hard time limit or the node cap is reached. Checked
+    // on a node-count schedule so the clock call does not dominate.
+    void check_limits();
+
+    void update_pv(int ply, Move m);
+    std::vector<Move> pv_from(int ply) const;
+
+    Eval eval_;
+    TimeManager time_;
+    Limits limits_;
+
+    std::atomic<bool> stop_{false};
+    std::atomic<std::uint64_t> nodes_{0};
+    int seldepth_ = 0;
+
+    // Triangular PV table: row `ply` holds the principal variation found from
+    // that ply onwards.
+    Move pvTable_[MAX_PLY + 1][MAX_PLY + 1] = {};
+    int pvLength_[MAX_PLY + 1] = {};
+
+    std::vector<RootMove> rootMoves_;
+};
+
+extern template class Search<ClassicEval>;
+
+// The evaluation the engine plays with. NNUE joins this in M11 and the choice
+// becomes a UCI option (D4).
+enum class EvalMode { Classic };
+
+std::unique_ptr<SearchDriver> make_search(EvalMode mode);
+
+}  // namespace horizon::search
+
+#endif  // HORIZON_SEARCH_H

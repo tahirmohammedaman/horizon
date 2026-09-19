@@ -1,0 +1,350 @@
+#include "horizon/uci.h"
+
+#include <atomic>
+#include <iostream>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "horizon/movegen.h"
+#include "horizon/notation.h"
+#include "horizon/params.h"
+#include "horizon/perft.h"
+#include "horizon/position.h"
+#include "horizon/search.h"
+#include "horizon/version.h"
+
+namespace horizon::uci {
+
+namespace {
+
+// The bench set. Fixed forever: the whole point of the node signature is that
+// it is comparable across commits, so changing these positions invalidates
+// every number in the git history. Chosen to span openings, middlegames,
+// tactics and endgames so that a change to one part of the search shows up.
+const char* const BENCH_FENS[] = {
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+    "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+    "4rrk1/pp1n3p/3q2pQ/2p1pb2/2PP4/2P3N1/P2B2PP/4RRK1 b - - 7 19",
+    "r1bq1rk1/pp2ppbp/2np2p1/2n5/2P1P3/2N1BP2/PP1QN1PP/R3KB1R b KQ - 3 10",
+    "r1bqk2r/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQkq - 4 8",
+    "2rq1rk1/pb1nbppp/1p2pn2/8/2BP4/2N1PN2/PP3PPP/R1BQ1RK1 w - - 2 12",
+    "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10",
+    "8/8/4k3/8/2p5/8/B2P2K1/8 w - - 0 1",
+    "8/2p5/8/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+    "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+    "8/5k2/8/8/8/8/3PPP2/4K3 w - - 0 1",
+    "r2q1rk1/1b2bppp/p2p1n2/1p2p3/4P3/1BN2N1P/PPP2PP1/R1BQR1K1 w - - 0 12",
+    "2r3k1/p3bp1p/2Bp2p1/8/1P2P3/2P5/6PP/3R2K1 w - - 0 24",
+    "1rb2rk1/p1q2ppp/2p1pn2/8/2BP4/2N1PQ2/PP3PPP/R4RK1 w - - 0 15",
+    "8/8/8/4k3/8/8/4P3/4K3 w - - 0 1",
+};
+
+// The depth is part of the signature, so it is quoted alongside the node
+// count. It rises as the search gets cheaper per node -- M3's search has no
+// transposition table and no pruning, so its branching factor is roughly 6.5
+// and depth 7 already costs seconds.
+constexpr int BENCH_DEPTH = 7;
+
+// Everything a `go` needs, plus the thread running it.
+class Engine {
+public:
+    Engine() : search_(search::make_search(search::EvalMode::Classic)) {}
+
+    ~Engine() { wait(); }
+
+    Position& position() { return pos_; }
+
+    void set_info_stream(std::ostream* out) { out_ = out; }
+
+    void go(const search::Limits& limits) {
+        wait();
+
+        search_->set_info_handler([this](const search::SearchInfo& si) { print_info(si); });
+
+        thread_ = std::thread([this, limits] {
+            const Move best = search_->search(pos_, limits);
+            *out_ << "bestmove " << move_to_uci(best) << std::endl;
+        });
+    }
+
+    void stop() {
+        search_->stop();
+        wait();
+    }
+
+    void wait() {
+        if (thread_.joinable()) thread_.join();
+    }
+
+    bool searching() const { return thread_.joinable(); }
+
+    search::SearchDriver& driver() { return *search_; }
+
+private:
+    void print_info(const search::SearchInfo& si) const {
+        std::ostringstream ss;
+        ss << "info depth " << si.depth << " seldepth " << si.seldepth << " score "
+           << (si.mate ? "mate " : "cp ") << si.score << " nodes " << si.nodes << " nps "
+           << (si.elapsedMs > 0 ? si.nodes * 1000 / std::uint64_t(si.elapsedMs) : si.nodes)
+           << " time " << si.elapsedMs;
+
+        if (!si.pv.empty()) {
+            ss << " pv";
+            for (Move m : si.pv) ss << ' ' << move_to_uci(m);
+        }
+
+        *out_ << ss.str() << std::endl;
+    }
+
+    Position pos_{START_FEN};
+    std::unique_ptr<search::SearchDriver> search_;
+    std::thread thread_;
+    std::ostream* out_ = &std::cout;
+};
+
+// ---------------------------------------------------------------------------
+// Command parsing
+// ---------------------------------------------------------------------------
+
+void cmd_position(Engine& engine, std::istringstream& is, std::ostream& out) {
+    std::string token, fen;
+    is >> token;
+
+    if (token == "startpos") {
+        fen = START_FEN;
+        is >> token;  // consume "moves" if present
+    } else if (token == "fen") {
+        while (is >> token && token != "moves") fen += token + " ";
+    } else {
+        return;
+    }
+
+    try {
+        engine.position().set(fen);
+    } catch (const std::invalid_argument& e) {
+        out << "info string " << e.what() << std::endl;
+        return;
+    }
+
+    if (token != "moves") return;
+
+    while (is >> token) {
+        const Move m = uci_to_move(engine.position(), token);
+        if (m == Move::none()) {
+            out << "info string illegal move in position command: " << token << std::endl;
+            return;
+        }
+        engine.position().do_move(m);
+    }
+}
+
+search::Limits parse_go(std::istringstream& is) {
+    search::Limits limits;
+    std::string token;
+
+    while (is >> token) {
+        if (token == "wtime")
+            is >> limits.time[WHITE];
+        else if (token == "btime")
+            is >> limits.time[BLACK];
+        else if (token == "winc")
+            is >> limits.inc[WHITE];
+        else if (token == "binc")
+            is >> limits.inc[BLACK];
+        else if (token == "movestogo")
+            is >> limits.movestogo;
+        else if (token == "depth")
+            is >> limits.depth;
+        else if (token == "nodes")
+            is >> limits.nodes;
+        else if (token == "movetime")
+            is >> limits.movetime;
+        else if (token == "infinite")
+            limits.infinite = true;
+    }
+
+    return limits;
+}
+
+void cmd_setoption(Engine& engine, std::istringstream& is, std::ostream& out) {
+    std::string token, name, value;
+
+    is >> token;  // "name"
+    while (is >> token && token != "value") name += (name.empty() ? "" : " ") + token;
+    while (is >> token) value += (value.empty() ? "" : " ") + token;
+
+    // Hash and Threads are accepted and ignored: the transposition table
+    // arrives in M4 and Lazy SMP in M5. Rejecting them would make the engine
+    // fail to load in a GUI for no reason.
+    if (name == "Hash" || name == "Threads" || name == "Ponder") return;
+
+    if (name == "Clear" || name == "Clear Hash") {
+        engine.driver().clear();
+        return;
+    }
+
+    try {
+        if (params::set(name, std::stoi(value))) return;
+    } catch (const std::exception&) {
+        // fall through to the unknown-option message
+    }
+
+    out << "info string unknown option: " << name << std::endl;
+}
+
+void cmd_perft(Engine& engine, std::istringstream& is, std::ostream& out) {
+    int depth = 1;
+    is >> depth;
+
+    const auto start = search::now();
+    const auto divided = perft_divide(engine.position(), depth);
+
+    std::uint64_t total = 0;
+    for (const auto& d : divided) {
+        out << d.move << ": " << d.nodes << "\n";
+        total += d.nodes;
+    }
+
+    const std::int64_t ms = search::elapsed_ms(start);
+    out << "\nnodes " << total << " time " << ms << " nps "
+        << (ms > 0 ? total * 1000 / std::uint64_t(ms) : total) << std::endl;
+}
+
+}  // namespace
+
+BenchResult bench(int depth, std::ostream& out) {
+    BenchResult result;
+    const auto start = search::now();
+
+    auto driver = search::make_search(search::EvalMode::Classic);
+
+    for (const char* fen : BENCH_FENS) {
+        Position pos(fen);
+
+        search::Limits limits;
+        limits.depth = depth;
+
+        driver->clear();
+        const Move best = driver->search(pos, limits);
+        result.nodes += driver->nodes();
+
+        out << "info string bench " << fen << " bestmove " << move_to_uci(best) << " nodes "
+            << driver->nodes() << "\n";
+    }
+
+    result.elapsedMs = search::elapsed_ms(start);
+
+    out << "\n===========================\n"
+        << "Bench depth     : " << depth << "\n"
+        << "Total time (ms) : " << result.elapsedMs << "\n"
+        << "Nodes searched  : " << result.nodes << "\n"
+        << "Nodes/second    : "
+        << (result.elapsedMs > 0 ? result.nodes * 1000 / std::uint64_t(result.elapsedMs)
+                                 : result.nodes)
+        << std::endl;
+
+    return result;
+}
+
+void loop(std::istream& in, std::ostream& out) {
+    Engine engine;
+    engine.set_info_stream(&out);
+
+    std::string line;
+    while (std::getline(in, line)) {
+        std::istringstream is(line);
+        std::string token;
+        is >> token;
+
+        if (token.empty()) continue;
+
+        if (token == "quit") {
+            engine.stop();
+            break;
+        }
+
+        if (token == "stop") {
+            engine.stop();
+        } else if (token == "uci") {
+            out << "id name " << engine_id() << "\n"
+                << "id author Tahir Mohammedaman\n"
+                << "option name Hash type spin default 16 min 1 max 65536\n"
+                << "option name Threads type spin default 1 min 1 max 1024\n"
+                << "option name EvalMode type combo default Classic var Classic\n";
+
+            for (const params::Tunable& t : params::registry())
+                out << "option name " << t.name << " type spin default " << *t.value << " min "
+                    << t.min << " max " << t.max << "\n";
+
+            out << "uciok" << std::endl;
+        } else if (token == "isready") {
+            // Must answer even mid-search, so this deliberately does not wait.
+            out << "readyok" << std::endl;
+        } else if (token == "ucinewgame") {
+            engine.stop();
+            engine.driver().clear();
+        } else if (token == "setoption") {
+            cmd_setoption(engine, is, out);
+        } else if (token == "position") {
+            engine.stop();
+            cmd_position(engine, is, out);
+        } else if (token == "go") {
+            engine.go(parse_go(is));
+        } else if (token == "wait") {
+            engine.wait();  // not UCI; lets scripts and tests synchronise
+        } else if (token == "d") {
+            out << engine.position().pretty() << std::endl;
+        } else if (token == "eval") {
+            out << "evaluation " << engine.driver().evaluate(engine.position()) << " cp"
+                << std::endl;
+        } else if (token == "perft") {
+            cmd_perft(engine, is, out);
+        } else if (token == "bench") {
+            int depth = BENCH_DEPTH;
+            is >> depth;
+            engine.stop();
+            bench(depth, out);
+        } else {
+            out << "info string unknown command: " << token << std::endl;
+        }
+    }
+
+    engine.stop();
+}
+
+int run_command(const std::vector<std::string>& args, std::ostream& out) {
+    if (args.empty()) return -1;
+
+    if (args[0] == "bench") {
+        int depth = BENCH_DEPTH;
+        if (args.size() > 1) depth = std::stoi(args[1]);
+        bench(depth, out);
+        return 0;
+    }
+
+    if (args[0] == "perft") {
+        const int depth = args.size() > 1 ? std::stoi(args[1]) : 1;
+
+        std::string fen = START_FEN;
+        if (args.size() > 2) {
+            fen.clear();
+            for (std::size_t i = 2; i < args.size(); ++i) fen += args[i] + " ";
+        }
+
+        Position pos(fen);
+        std::istringstream is(std::to_string(depth));
+
+        Engine engine;
+        engine.position() = pos;
+        cmd_perft(engine, is, out);
+        return 0;
+    }
+
+    return -1;
+}
+
+}  // namespace horizon::uci
