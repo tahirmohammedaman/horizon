@@ -12,13 +12,14 @@
 // is mirror symmetry, and it earns its place -- of the ways to get a
 // piece-square table wrong, nearly all of them break it.
 
+#include "horizon/eval.h"
+
 #include <doctest/doctest.h>
 
 #include <cctype>
 #include <string>
 #include <vector>
 
-#include "horizon/eval.h"
 #include "horizon/params.h"
 #include "horizon/position.h"
 #include "horizon/score.h"
@@ -177,7 +178,8 @@ TEST_CASE("eval - material dominates position") {
     // A piece is worth more than any arrangement of pieces. If a positional
     // term ever outweighs a knight, it is a bug in the term's scale, and the
     // search will happily give away material to collect it.
-    const Value queen_down = eval_of("rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+    const Value queen_down =
+        eval_of("rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
     CHECK(queen_down > 800);
 
     const Value piece_up = eval_of("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKB1R b KQkq - 0 1");
@@ -269,8 +271,8 @@ TEST_CASE("eval - the pawn table returns what the computation would have") {
 
         // What it would have been without a table at all.
         pawns::Entry fresh{};
-        fresh.score = pawns::evaluate_side(pos, WHITE, fresh) -
-                      pawns::evaluate_side(pos, BLACK, fresh);
+        fresh.score =
+            pawns::evaluate_side(pos, WHITE, fresh) - pawns::evaluate_side(pos, BLACK, fresh);
 
         CHECK(miss.score == fresh.score);
         CHECK(hit.score == fresh.score);
@@ -360,7 +362,7 @@ TEST_CASE("eval - shelter and storm apply only in the middlegame") {
     // score of zero -- the commonest position on the board, silently not
     // counted.
     CHECK(terms::Shelter[1].mg > 0);
-    CHECK(terms::Shelter[0].mg < 0);  // no pawn on the file at all is worst
+    CHECK(terms::Shelter[0].mg < 0);                     // no pawn on the file at all is worst
     CHECK(terms::Shelter[1].mg > terms::Shelter[4].mg);  // closer is better
 
     CHECK(terms::Storm[1].mg < 0);

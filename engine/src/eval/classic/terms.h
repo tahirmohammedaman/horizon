@@ -22,6 +22,9 @@
 
 namespace horizon::terms {
 
+// The curves are laid out by hand so that a table reads as a table.
+// clang-format off
+
 // Indexed by the count of reachable squares in the mobility area. Knights
 // reach at most 8, bishops and rooks 13 and 14, queens 27.
 //
@@ -136,6 +139,8 @@ HORIZON_WEIGHTS(Score, Storm) = {
     {0, 0},    // 7
 };
 HORIZON_REGISTER_WEIGHTS(Storm, 2);
+
+// clang-format on
 
 // The sizes are load-bearing: every one of these is indexed by a count or a
 // rank the caller has already bounded, so a table one entry short is an

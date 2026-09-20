@@ -317,9 +317,10 @@ TEST_CASE("UCI protocol") {
     }
 
     SUBCASE("moves reports castling, promotion and capture SAN") {
-        const std::string out = run(
-            "position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1\n"
-            "moves\nquit\n");
+        const std::string out =
+            run("position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - "
+                "0 1\n"
+                "moves\nquit\n");
 
         CHECK(out.find("e1g1:O-O") != std::string::npos);
         CHECK(out.find("e1c1:O-O-O") != std::string::npos);

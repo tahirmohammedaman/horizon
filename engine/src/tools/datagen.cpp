@@ -24,8 +24,6 @@
 // record. Text and a result is all Texel needs, and the two can converge when
 // there is a second consumer.
 
-#include "tools.h"
-
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -34,9 +32,9 @@
 #include <iostream>
 #include <mutex>
 #include <sstream>
-#include <utility>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "horizon/movegen.h"
@@ -44,6 +42,8 @@
 #include "horizon/position.h"
 #include "horizon/random.h"
 #include "horizon/search.h"
+
+#include "tools.h"
 
 namespace horizon::tools {
 
@@ -241,10 +241,10 @@ void play_games(const Options& opt, int worker, int games,
                                          : int(pending.size());
 
         for (int n = 0; n < keep; ++n) {
-            const std::size_t at =
-                keep == int(pending.size())
-                    ? std::size_t(n)
-                    : std::size_t(double(n) * double(pending.size() - 1) / double(keep - 1 ? keep - 1 : 1));
+            const std::size_t at = keep == int(pending.size())
+                                       ? std::size_t(n)
+                                       : std::size_t(double(n) * double(pending.size() - 1) /
+                                                     double(keep - 1 ? keep - 1 : 1));
             samples.push_back(Sample{pending[at].first, result, pending[at].second, id});
         }
 
@@ -269,17 +269,28 @@ bool parse(const std::vector<std::string>& args, Options& opt, std::ostream& out
         };
 
         bool ok = true;
-        if (a == "--games") ok = next(opt.games);
-        else if (a == "--nodes") ok = next(opt.nodes);
-        else if (a == "--threads") ok = next(opt.threads);
-        else if (a == "--opening-plies") ok = next(opt.openingPlies);
-        else if (a == "--max-plies") ok = next(opt.maxPlies);
-        else if (a == "--seed") ok = next(opt.seed);
-        else if (a == "--book") ok = next(opt.book);
-        else if (a == "--out") ok = next(opt.out);
-        else if (a == "--resign-score") ok = next(opt.resignScore);
-        else if (a == "--resign-plies") ok = next(opt.resignPlies);
-        else if (a == "--per-game") ok = next(opt.perGame);
+        if (a == "--games")
+            ok = next(opt.games);
+        else if (a == "--nodes")
+            ok = next(opt.nodes);
+        else if (a == "--threads")
+            ok = next(opt.threads);
+        else if (a == "--opening-plies")
+            ok = next(opt.openingPlies);
+        else if (a == "--max-plies")
+            ok = next(opt.maxPlies);
+        else if (a == "--seed")
+            ok = next(opt.seed);
+        else if (a == "--book")
+            ok = next(opt.book);
+        else if (a == "--out")
+            ok = next(opt.out);
+        else if (a == "--resign-score")
+            ok = next(opt.resignScore);
+        else if (a == "--resign-plies")
+            ok = next(opt.resignPlies);
+        else if (a == "--per-game")
+            ok = next(opt.perGame);
         else {
             out << "unknown option: " << a << "\n";
             return false;
@@ -322,9 +333,8 @@ int datagen(const std::vector<std::string>& args, std::ostream& out) {
         // The remainder goes to the first few threads, so `--games 10
         // --threads 4` plays ten games and not eight.
         const int share = opt.games / opt.threads + (t < opt.games % opt.threads ? 1 : 0);
-        workers.emplace_back([&, t, share] {
-            play_games(opt, t, share, book, perThread[t], stats);
-        });
+        workers.emplace_back(
+            [&, t, share] { play_games(opt, t, share, book, perThread[t], stats); });
     }
 
     for (std::thread& w : workers) w.join();
@@ -335,7 +345,8 @@ int datagen(const std::vector<std::string>& args, std::ostream& out) {
         return 1;
     }
 
-    file << "# Horizon self-play, " << opt.games << " games at " << opt.nodes << " nodes/move\n";
+    file << "# Horizon self-play, " << opt.games << " games at " << opt.nodes
+         << " nodes/move\n";
     file << "# <fen> ; <result> ; <search score> ; <game id>"
             "   (result and score from White's point of view)\n";
 

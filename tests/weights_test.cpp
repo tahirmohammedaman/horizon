@@ -11,6 +11,8 @@
 // is that it evaluates identically, and the bench node count is what says
 // so.
 
+#include "horizon/weights.h"
+
 #include <doctest/doctest.h>
 
 #include <string>
@@ -20,7 +22,6 @@
 #include "horizon/eval.h"
 #include "horizon/position.h"
 #include "horizon/random.h"
-#include "horizon/weights.h"
 
 #include "psqt.h"
 #include "terms.h"

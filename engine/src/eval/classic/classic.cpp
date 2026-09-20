@@ -1,9 +1,8 @@
-#include "horizon/eval.h"
-
 #include <algorithm>
 
 #include "horizon/attacks.h"
 #include "horizon/bitboard.h"
+#include "horizon/eval.h"
 #include "horizon/params.h"
 #include "horizon/score.h"
 
@@ -79,9 +78,7 @@ private:
     // Excluding pawn-attacked squares is the whole point. A queen "attacks"
     // a square a pawn covers in exactly the sense that it may never go there,
     // and counting those squares rewards pieces for pointing at a wall.
-    Bitboard mobility_area(Color c) const {
-        return ~(pos_.pieces(c) | pawnAttacks_[~c]);
-    }
+    Bitboard mobility_area(Color c) const { return ~(pos_.pieces(c) | pawnAttacks_[~c]); }
 
     template <PieceType Pt>
     Score pieces(Color c) {
@@ -184,8 +181,8 @@ private:
         // Squared, because two attackers are far more than twice one: an
         // attack that cannot be answered piece for piece is what a king
         // actually loses to.
-        const int units = kingAttackWeight_[them] +
-                          params::king_zone_weakness * kingZoneAttacks_[them];
+        const int units =
+            kingAttackWeight_[them] + params::king_zone_weakness * kingZoneAttacks_[them];
 
         int danger = units * units / params::king_danger_divisor;
         danger = std::min(danger, int(params::king_danger_max));
@@ -229,8 +226,8 @@ private:
         // which is undefined rather than zero -- and rank 8 is where the
         // black king starts, so this was wrong in the opening position and
         // nowhere else obvious. The symmetry test found it on the first run.
-        const Bitboard ahead = c == WHITE ? ~0ULL << (8 * r)
-                                          : (r >= 7 ? ~0ULL : (1ULL << (8 * (r + 1))) - 1);
+        const Bitboard ahead =
+            c == WHITE ? ~0ULL << (8 * r) : (r >= 7 ? ~0ULL : (1ULL << (8 * (r + 1))) - 1);
 
         candidates &= ahead;
         if (!candidates) return 0;
@@ -248,7 +245,7 @@ private:
     const Position& pos_;
     const pawns::Entry& pawns_;
     Bitboard pawnAttacks_[COLOR_NB]{};
-    Bitboard kingZone_[COLOR_NB]{};    // where an attack on the king lands
+    Bitboard kingZone_[COLOR_NB]{};     // where an attack on the king lands
     Bitboard kingAttacks_[COLOR_NB]{};  // the king's own square and its neighbours
 
     // Filled in as a side effect of the mobility loop.

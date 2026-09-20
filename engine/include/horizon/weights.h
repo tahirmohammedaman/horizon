@@ -77,9 +77,9 @@ struct Registrar {
 
 // Registration goes after the definition, because the array's size is only
 // known then. `stride` is the printed row width.
-#define HORIZON_REGISTER_WEIGHTS(name, stride)                                       \
-    inline const ::horizon::weights::Registrar name##_weight_registration_(          \
-        #name, reinterpret_cast<::horizon::Value*>(&(name)[0]),                      \
+#define HORIZON_REGISTER_WEIGHTS(name, stride)                              \
+    inline const ::horizon::weights::Registrar name##_weight_registration_( \
+        #name, reinterpret_cast<::horizon::Value*>(&(name)[0]),             \
         int(sizeof(name) / sizeof(::horizon::Value)), (stride))
 
 #else

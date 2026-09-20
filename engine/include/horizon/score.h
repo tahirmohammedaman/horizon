@@ -27,6 +27,7 @@ struct Score {
     constexpr Score() = default;
     constexpr Score(Value midgame, Value endgame) : mg(midgame), eg(endgame) {}
 
+    // clang-format off
     constexpr Score& operator+=(Score o) { mg += o.mg; eg += o.eg; return *this; }
     constexpr Score& operator-=(Score o) { mg -= o.mg; eg -= o.eg; return *this; }
 
@@ -37,6 +38,7 @@ struct Score {
     constexpr friend Score operator*(int n, Score a) { return a * n; }
 
     constexpr friend bool operator==(Score a, Score b) { return a.mg == b.mg && a.eg == b.eg; }
+    // clang-format on
 };
 
 // The phase of the game, from 24 (everything on the board) down to 0 (bare

@@ -79,8 +79,6 @@
 //    fit quietly overturning a design claim is the shape of mistake D30 and
 //    D31 are both about. If it is wrong it deserves its own measurement.
 
-#include "tools.h"
-
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -101,6 +99,8 @@
 #include "horizon/random.h"
 #include "horizon/score.h"
 #include "horizon/weights.h"
+
+#include "tools.h"
 
 namespace horizon::tools {
 
@@ -171,7 +171,7 @@ struct Slot {
 
 struct Model {
     std::vector<Slot> slots;
-    std::vector<double> theta;   // the live values, as doubles
+    std::vector<double> theta;  // the live values, as doubles
     std::vector<double> initial;
 };
 
@@ -225,7 +225,7 @@ struct Entry {
     double result = 0.5;
     double base = 0.0;  // eval at the initial weights, White's point of view
     bool validation = false;
-    std::vector<std::pair<std::uint16_t, float>> coeffs;
+    std::vector<std::pair<std::uint16_t, float> > coeffs;
 
     double eval(const std::vector<double>& theta, const std::vector<double>& initial) const {
         double sum = 0.0;
@@ -238,8 +238,9 @@ struct Entry {
 // optional, so an older file still reads -- without a game id there is no
 // honest validation split, and the tuner says so rather than inventing one.
 std::vector<std::string> read_fens(const std::string& path, std::vector<double>& results,
-                                   std::vector<double>& scores, std::vector<std::uint64_t>& games,
-                                   std::uint64_t limit, std::ostream& out) {
+                                   std::vector<double>& scores,
+                                   std::vector<std::uint64_t>& games, std::uint64_t limit,
+                                   std::ostream& out) {
     std::vector<std::string> fens;
     std::ifstream file(path);
 
@@ -359,8 +360,8 @@ double error(const std::vector<Entry>& data, const Model& model, double k, int t
             std::uint64_t n = 0;
             for (std::size_t i = t; i < data.size(); i += threads) {
                 if (data[i].validation != validation) continue;
-                const double d = sigmoid(k, data[i].eval(model.theta, model.initial)) -
-                                 data[i].target;
+                const double d =
+                    sigmoid(k, data[i].eval(model.theta, model.initial)) - data[i].target;
                 sum += d * d;
                 ++n;
             }
@@ -377,7 +378,8 @@ double error(const std::vector<Entry>& data, const Model& model, double k, int t
 // K sets how many centipawns a win is worth. Fitted first and then held: it
 // is a property of the data, and letting it move with the weights lets the
 // fit reduce the error by rescaling rather than by learning anything.
-double fit_k(const std::vector<Entry>& data, const Model& model, int threads, std::ostream& out) {
+double fit_k(const std::vector<Entry>& data, const Model& model, int threads,
+             std::ostream& out) {
     double lo = 0.2, hi = 4.0;
 
     for (int i = 0; i < 24; ++i) {
@@ -390,16 +392,16 @@ double fit_k(const std::vector<Entry>& data, const Model& model, int threads, st
     }
 
     const double k = (lo + hi) / 2.0;
-    out << "K = " << std::fixed << std::setprecision(4) << k
-        << "   (error " << std::setprecision(6) << error(data, model, k, threads, false)
-        << ")\n";
+    out << "K = " << std::fixed << std::setprecision(4) << k << "   (error "
+        << std::setprecision(6) << error(data, model, k, threads, false) << ")\n";
     return k;
 }
 
 // d E / d theta_j, accumulated over every position.
 void gradient(const std::vector<Entry>& data, const Model& model, double k, int threads,
               std::vector<double>& grad) {
-    std::vector<std::vector<double>> partial(threads, std::vector<double>(model.theta.size(), 0.0));
+    std::vector<std::vector<double> > partial(threads,
+                                              std::vector<double>(model.theta.size(), 0.0));
     std::vector<std::thread> workers;
 
     // The 1/24 is the division `Entry::eval` postpones; see the note there.
@@ -499,18 +501,30 @@ bool parse(const std::vector<std::string>& args, Options& opt, std::ostream& out
         };
 
         bool ok = true;
-        if (a == "--data") ok = next(opt.data);
-        else if (a == "--out") ok = next(opt.out);
-        else if (a == "--epochs") ok = next(opt.epochs);
-        else if (a == "--threads") ok = next(opt.threads);
-        else if (a == "--lr") ok = next(opt.lr);
-        else if (a == "--k") ok = next(opt.k);
-        else if (a == "--verify") ok = next(opt.verify);
-        else if (a == "--limit") ok = next(opt.limit);
-        else if (a == "--min-support") ok = next(opt.minSupport);
-        else if (a == "--holdout") ok = next(opt.holdout);
-        else if (a == "--lambda") ok = next(opt.lambda);
-        else if (a == "--tune-shelter-eg") opt.freezeShelterEg = false;
+        if (a == "--data")
+            ok = next(opt.data);
+        else if (a == "--out")
+            ok = next(opt.out);
+        else if (a == "--epochs")
+            ok = next(opt.epochs);
+        else if (a == "--threads")
+            ok = next(opt.threads);
+        else if (a == "--lr")
+            ok = next(opt.lr);
+        else if (a == "--k")
+            ok = next(opt.k);
+        else if (a == "--verify")
+            ok = next(opt.verify);
+        else if (a == "--limit")
+            ok = next(opt.limit);
+        else if (a == "--min-support")
+            ok = next(opt.minSupport);
+        else if (a == "--holdout")
+            ok = next(opt.holdout);
+        else if (a == "--lambda")
+            ok = next(opt.lambda);
+        else if (a == "--tune-shelter-eg")
+            opt.freezeShelterEg = false;
         else {
             out << "unknown option: " << a << "\n";
             return false;
@@ -711,7 +725,8 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
     // observations.
     const bool splitting = opt.holdout > 1 && distinct > 1;
     if (!splitting)
-        out << "no validation split (" << (distinct > 1 ? "disabled" : "no game ids in the data")
+        out << "no validation split ("
+            << (distinct > 1 ? "disabled" : "no game ids in the data")
             << "): the fit will run for every epoch asked for\n";
 
     // -- coefficients ------------------------------------------------------
@@ -743,15 +758,15 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
             // the targets, so using it here would define the target in terms
             // of itself.
             const bool haveScore = !std::isnan(scores[i]);
-            data[i].target = haveScore && opt.lambda > 0.0
-                                 ? opt.lambda * sigmoid(1.0, scores[i]) +
-                                       (1.0 - opt.lambda) * results[i]
-                                 : results[i];
+            data[i].target =
+                haveScore && opt.lambda > 0.0
+                    ? opt.lambda * sigmoid(1.0, scores[i]) + (1.0 - opt.lambda) * results[i]
+                    : results[i];
             // A hash of the game id, so the split does not depend on the
             // order games happen to appear in.
-            data[i].validation = splitting && (games[i] * 0x9E3779B97F4A7C15ULL >> 32) %
-                                                      std::uint64_t(opt.holdout) ==
-                                                  0;
+            data[i].validation =
+                splitting &&
+                (games[i] * 0x9E3779B97F4A7C15ULL >> 32) % std::uint64_t(opt.holdout) == 0;
             extract(eval, pos, model, data[i]);
         }
     }
@@ -856,8 +871,8 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
         for (std::size_t j = 0; j < model.theta.size(); ++j) {
             m[j] = beta1 * m[j] + (1.0 - beta1) * grad[j];
             v[j] = beta2 * v[j] + (1.0 - beta2) * grad[j] * grad[j];
-            model.theta[j] -= rate[j] * opt.lr * (m[j] / correction1) /
-                              (std::sqrt(v[j] / correction2) + eps);
+            model.theta[j] -=
+                rate[j] * opt.lr * (m[j] / correction1) / (std::sqrt(v[j] / correction2) + eps);
         }
 
         if (epoch % 10 != 0 && epoch != opt.epochs) continue;

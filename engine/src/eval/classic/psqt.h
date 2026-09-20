@@ -31,6 +31,8 @@ namespace horizon::psqt {
 
 namespace detail {
 
+// clang-format off
+
 // Written rank 8 first, file a first, so the literals below look like a
 // board. The bound is deliberately left off the declarations so the weight
 // registry can measure them; `static_assert`s at the end of the block put it
@@ -198,6 +200,8 @@ HORIZON_WEIGHTS(Value, KingEg) = {
    -50, -30, -30, -30, -30, -30, -30, -50,
 };
 HORIZON_REGISTER_WEIGHTS(KingEg, 8);
+
+// clang-format on
 
 // Every table is 64 entries, written out as eight rows of eight. The bound
 // is left off the declarations above so the weight registry can measure

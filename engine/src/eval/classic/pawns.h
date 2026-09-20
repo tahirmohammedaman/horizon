@@ -31,10 +31,10 @@ namespace horizon::pawns {
 
 struct Entry {
     Key key = 0;
-    Score score;                    // from White's point of view
+    Score score;  // from White's point of view
     Bitboard passed[COLOR_NB]{};
     Bitboard attacks[COLOR_NB]{};
-    Bitboard span[COLOR_NB]{};      // every square in front of a pawn, both files adjacent
+    Bitboard span[COLOR_NB]{};  // every square in front of a pawn, both files adjacent
 };
 
 // Every square strictly in front of `s` from `c`'s point of view, on the

@@ -9,6 +9,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # The search's signature. Quoted with its depth, because a node count is
+  # only comparable across commits that used the same one (D19), and changed
+  # here in the same commit that changes the search.
+  BENCH_DEPTH: 13
+  BENCH_NODES: 3185951
+
 jobs:
   build:
     name: ${{ matrix.compiler }} / ${{ matrix.build_type }} / pext=${{ matrix.pext }}
@@ -53,8 +60,8 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
-      # The `horizon` binary now starts a UCI loop when given no arguments,
-      # so a smoke test has to say `quit`.
+      # The `horizon` binary starts a UCI loop when given no arguments, so a
+      # smoke test has to say `quit`.
       - name: Smoke
         run: printf 'uci\nisready\nquit\n' | ./build/horizon
 
@@ -64,13 +71,114 @@ jobs:
       # non-deterministic got into the search.
       - name: Bench
         run: |
-          ./build/horizon bench | tee bench.txt
-          grep -q "Nodes searched  : 3554375" bench.txt
+          ./build/horizon bench "$BENCH_DEPTH" | tee bench.txt
+          grep -q "Nodes searched  : $BENCH_NODES" bench.txt
 
       - name: Perft
         run: |
           ./build/horizon perft 5 | tail -3
           ./build/horizon perft 5 | grep -q "nodes 4865609"
+
+  variants:
+    # The tuning builds. `HORIZON_TUNE` turns the search's constants into UCI
+    # options and `HORIZON_TEXEL` turns the evaluation's tables into mutable
+    # globals -- and both have their own tests, which the default build skips.
+    #
+    # They also have to bench identically to Release. A tuning build that
+    # evaluates differently from the one that plays would make every
+    # measurement taken with it a measurement of something else, which is
+    # precisely the mistake D27 cost a milestone to.
+    name: ${{ matrix.variant }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: tune
+            flags: -DHORIZON_TUNE=ON
+          - variant: texel
+            flags: -DHORIZON_TEXEL=ON
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Build
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DHORIZON_NATIVE=OFF ${{ matrix.flags }}
+          cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Bench matches Release
+        run: |
+          ./build/horizon bench "$BENCH_DEPTH" | tee bench.txt
+          grep -q "Nodes searched  : $BENCH_NODES" bench.txt
+
+  server:
+    name: backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      # Every backend test drives a real engine process, so the backend
+      # cannot be tested without one. That is the point: the claim under
+      # test is that the backend asks the engine rather than deciding
+      # anything itself, and a mock cannot falsify it.
+      - name: Build the engine
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DHORIZON_NATIVE=OFF -DHORIZON_TESTS=OFF
+          cmake --build build --parallel
+          mkdir -p build/Release
+          cp build/horizon build/Release/horizon
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -e "./server[dev]"
+
+      - name: Test
+        run: python -m pytest server/tests -q
+
+  harness:
+    name: test harness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The statistics only. `test_harness.py` needs engine processes and
+      # `--slow` simulates a thousand SPRTs, neither of which belongs on
+      # every push.
+      - name: Statistics
+        run: python testing/test_stats.py
+
+  web:
+    name: frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
 
   format:
     name: clang-format
