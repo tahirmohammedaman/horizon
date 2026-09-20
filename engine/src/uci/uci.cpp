@@ -17,6 +17,8 @@
 #include "horizon/search.h"
 #include "horizon/version.h"
 
+#include "../tools/tools.h"
+
 namespace horizon::uci {
 
 namespace {
@@ -419,6 +421,12 @@ int run_command(const std::vector<std::string>& args, std::ostream& out) {
         bench(depth, out);
         return 0;
     }
+
+    if (args[0] == "datagen")
+        return tools::datagen(std::vector<std::string>(args.begin() + 1, args.end()), out);
+
+    if (args[0] == "texel")
+        return tools::texel(std::vector<std::string>(args.begin() + 1, args.end()), out);
 
     if (args[0] == "perft") {
         const int depth = args.size() > 1 ? std::stoi(args[1]) : 1;

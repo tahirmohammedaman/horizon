@@ -15,13 +15,15 @@ The layers, innermost first:
 - `book`     balanced opening books, screened by the engine itself
 - `store`    the queue: tests, claimed work, the pair log
 - `worker`   claims pairs, plays them, decides the test
+- `spsa`     the search-parameter tuner, on top of all of it
 """
 
-from . import book, store, worker
+from . import book, spsa, store, worker
 from .engine import Analysis, Engine, EngineDied, ProtocolError, Status
 from .match import IllegalMove, MatchResult, PairResult, play_game, play_match, play_pair
 from .pool import PoolConfig, iter_pairs, run_pairs
 from .sprt import EloInterval, Pentanomial, Sprt, SprtStatus
+from .spsa import Parameter, Schedule, Tuner, read_parameters
 from .store import Store, Test
 
 __all__ = [
@@ -33,14 +35,19 @@ __all__ = [
     "MatchResult",
     "PairResult",
     "Pentanomial",
+    "Parameter",
     "PoolConfig",
     "ProtocolError",
+    "Schedule",
     "Sprt",
     "SprtStatus",
     "Status",
     "Store",
     "Test",
+    "Tuner",
     "book",
+    "read_parameters",
+    "spsa",
     "store",
     "worker",
     "iter_pairs",

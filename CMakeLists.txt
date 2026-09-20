@@ -35,6 +35,7 @@ option(HORIZON_TESTS  "Build the test suite"                        ON)
 option(HORIZON_NATIVE "Tune for the build machine (-march=native)"  ON)
 option(HORIZON_LTO    "Link-time optimization in Release builds"    ON)
 option(HORIZON_TUNE   "Expose search parameters as UCI options"     OFF)
+option(HORIZON_TEXEL  "Make the evaluation tables mutable, for Texel"  OFF)
 set(HORIZON_PEXT "AUTO" CACHE STRING "Use BMI2 PEXT for sliding attacks (ON/OFF/AUTO)")
 
 include(cmake/CompilerFlags.cmake)
@@ -51,11 +52,14 @@ add_library(horizon_core STATIC
     engine/src/core/notation.cpp
     engine/src/core/perft.cpp
     engine/src/eval/classic/classic.cpp
+    engine/src/eval/classic/weights.cpp
     engine/src/search/params.cpp
     engine/src/search/timeman.cpp
     engine/src/search/tt.cpp
     engine/src/search/movepick.cpp
     engine/src/search/search.cpp
+    engine/src/tools/datagen.cpp
+    engine/src/tools/texel.cpp
     engine/src/uci/uci.cpp
 )
 
@@ -89,4 +93,5 @@ message(STATUS "  native tune  : ${HORIZON_NATIVE}")
 message(STATUS "  PEXT sliders : ${HORIZON_PEXT_ENABLED} (requested: ${HORIZON_PEXT})")
 message(STATUS "  LTO          : ${HORIZON_LTO_ENABLED}")
 message(STATUS "  tests        : ${HORIZON_TESTS}")
+message(STATUS "  tune / texel : ${HORIZON_TUNE} / ${HORIZON_TEXEL}")
 message(STATUS "")

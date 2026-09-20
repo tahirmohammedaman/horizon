@@ -1,0 +1,718 @@
+// Texel tuning: fitting the evaluation's tables to the results of real games.
+//
+// The method is the usual one. Take a large set of quiet positions, each
+// labelled with the result of the game it came from, squash the evaluation
+// through a logistic and minimise
+//
+//     E(theta) = mean over positions of ( sigmoid(K * eval) - result )^2
+//
+// What is worth explaining is how the gradient is computed, because the
+// obvious way does not work and the way round it is also the verification.
+//
+// **The evaluation is linear in every weight this tunes.** Each term is a
+// table entry added some whole number of times, and the middlegame and
+// endgame halves are blended once at the end. So for any position,
+//
+//     eval(theta) = eval(theta0) + sum_i c_i * (theta_i - theta0_i)
+//
+// with coefficients c_i that do not depend on theta at all. Extract them
+// once and the fit never needs to look at a chessboard again -- which turns
+// a hundred epochs over a million positions from an afternoon into a minute.
+//
+// **The coefficients are extracted numerically, not by instrumenting the
+// evaluation.** Perturb one integer, evaluate, take the difference. That
+// needs no trace code threaded through every term -- which is the usual way
+// and is a second implementation of the evaluation that has to be kept in
+// step with the first.
+//
+// It does need care with the one division the evaluation performs, and the
+// care turned out to be subtler than it looks.
+//
+// `interpolate` divides the blended score by 24. So perturbing a middlegame
+// weight by 1 usually changes nothing at all -- the difference is phase/24,
+// and integer division throws it away. The obvious fix is to perturb by
+// exactly 24, on the reasoning that (a + 24p)/24 == a/24 + p.
+//
+// That reasoning is wrong, and wrong by exactly one centipawn. C++ integer
+// division truncates toward *zero*, not downward, so it is not invariant
+// under translation across zero: -50/24 is -2, and (-50 + 72)/24 is 0, not
+// -2 + 3. Every coefficient measured with a single step is therefore right
+// or one too small, unpredictably -- and a model built from forty of them
+// per position is off by ten centipawns, which is exactly what the first
+// run of `--verify` reported.
+//
+// (Truncation is the right behaviour for the evaluation: it makes
+// interpolate(-s) == -interpolate(s), which is what keeps the evaluation
+// symmetric between the colours. The rounding is the measurement's problem,
+// not the evaluation's.)
+//
+// So the step is 24 x SCALE, and the coefficient is the difference divided
+// by SCALE and rounded. The coefficient is a whole number -- it is a count
+// of pieces times a phase -- so dividing a value that is off by at most one
+// by eight and rounding recovers it exactly.
+//
+// What is left is a single truncation of a single division, worth at most
+// one centipawn on the whole evaluation, which is why `--verify` displaces
+// by whole multiples of 24 and allows exactly that and nothing more.
+//
+// **Linearity is checked, not assumed.** `--verify` takes random positions
+// and random displacements, and compares the real evaluation against the one
+// the coefficients predict. If a term is not linear in a weight -- king
+// safety is quadratic in its attack weights, which is exactly why those live
+// in `params.h` for SPSA instead -- this says so with a number rather than
+// letting the fit quietly converge on a model of something else.
+//
+// What is not tuned here, and why:
+//
+//  - **King attack weights** are squared before they reach the score. Not
+//    linear, so not Texel's; SPSA walks them.
+//  - **The material values** in `types.h` are also SEE's notion of what a
+//    piece is worth and are maintained incrementally by the position. They
+//    are not purely an evaluation weight, so moving them is a search change
+//    as well as an evaluation one. The piece-square tables can absorb a
+//    material adjustment anyway -- adding a constant to all 64 squares of a
+//    table is exactly that -- so the tuner reports each table's mean as the
+//    material change it implies.
+//  - **The endgame halves of the shelter and storm tables**, which are held
+//    at zero. That is a design claim (there is nothing to be sheltered from
+//    once the queens are off) with a test asserting it, and a least-squares
+//    fit quietly overturning a design claim is the shape of mistake D30 and
+//    D31 are both about. If it is wrong it deserves its own measurement.
+
+#include "tools.h"
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <numeric>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "horizon/eval.h"
+#include "horizon/position.h"
+#include "horizon/random.h"
+#include "horizon/score.h"
+#include "horizon/weights.h"
+
+namespace horizon::tools {
+
+#ifndef HORIZON_TEXEL
+
+int texel(const std::vector<std::string>&, std::ostream& out) {
+    out << "This build has fixed evaluation tables, so there is nothing to tune.\n"
+        << "Configure one that does not:\n\n"
+        << "  HORIZON_BUILD_DIR=texel scripts/build.sh Release -DHORIZON_TEXEL=ON\n";
+    return 2;
+}
+
+#else
+
+namespace {
+
+// A perturbation of one weight, big enough that the truncation in
+// `interpolate` divides out of the answer. See the note at the top.
+constexpr int SCALE = 8;
+constexpr int STEP = PHASE_MIDGAME * SCALE;
+
+// One truncation of one division by 24, and nothing else. Displacements in
+// the verification are whole multiples of 24, so there is no second source
+// of rounding to argue about and anything past a centipawn is real.
+constexpr double TOLERANCE = 1.0;
+
+// A displacement the model must predict to within TOLERANCE. Multiples of
+// 24, so the predicted change is a whole number of centipawns.
+int displacement(PRNG& rng) {
+    return PHASE_MIDGAME * (int(rng.rand<std::uint64_t>() % 21) - 10);
+}
+
+struct Options {
+    std::string data;
+    std::string out;
+    int epochs = 300;
+    int threads = 1;
+    double lr = 1.0;
+    double k = 0.0;  // 0 means fit it
+    int verify = 0;
+    std::uint64_t limit = 0;  // 0 means all
+    bool freezeShelterEg = true;
+};
+
+// ---------------------------------------------------------------------------
+// The parameter vector
+// ---------------------------------------------------------------------------
+
+// One tunable integer: which registered table it belongs to and where.
+struct Slot {
+    int table;
+    int index;
+};
+
+struct Model {
+    std::vector<Slot> slots;
+    std::vector<double> theta;   // the live values, as doubles
+    std::vector<double> initial;
+};
+
+bool frozen(const weights::Table& table, int index, const Options& opt) {
+    // Shelter and storm are Score pairs; odd indices are the endgame half.
+    if (!opt.freezeShelterEg) return false;
+    if (table.name != "Shelter" && table.name != "Storm") return false;
+    return index % 2 == 1;
+}
+
+Model build_model(const Options& opt) {
+    Model model;
+    const auto& registry = weights::registry();
+
+    for (int t = 0; t < int(registry.size()); ++t)
+        for (int i = 0; i < registry[t].count; ++i) {
+            if (frozen(registry[t], i, opt)) continue;
+            model.slots.push_back(Slot{t, i});
+            model.theta.push_back(double(registry[t].values[i]));
+        }
+
+    model.initial = model.theta;
+    return model;
+}
+
+// Write the (rounded) parameter vector back into the evaluation's tables.
+void apply(const Model& model) {
+    auto& registry = weights::registry();
+    for (std::size_t p = 0; p < model.slots.size(); ++p) {
+        const Slot& slot = model.slots[p];
+        registry[slot.table].values[slot.index] = Value(std::lround(model.theta[p]));
+    }
+    weights::rebuild();
+}
+
+// ---------------------------------------------------------------------------
+// The data
+// ---------------------------------------------------------------------------
+
+// One position, reduced to the only thing the fit needs: what the
+// evaluation was, and how it moves.
+//
+// The stored number is how much the evaluation's *numerator* moves per unit
+// of the weight -- a count of pieces times a phase, so a whole number,
+// exactly representable in a float. The division by 24 happens once, at the
+// end, exactly as the evaluation does it.
+struct Entry {
+    double result = 0.5;
+    double base = 0.0;  // eval at the initial weights, White's point of view
+    std::vector<std::pair<std::uint16_t, float>> coeffs;
+
+    double eval(const std::vector<double>& theta, const std::vector<double>& initial) const {
+        double sum = 0.0;
+        for (const auto& [index, raw] : coeffs) sum += raw * (theta[index] - initial[index]);
+        return base + sum / PHASE_MIDGAME;
+    }
+};
+
+std::vector<std::string> read_fens(const std::string& path, std::vector<double>& results,
+                                   std::uint64_t limit, std::ostream& out) {
+    std::vector<std::string> fens;
+    std::ifstream file(path);
+
+    if (!file) {
+        out << "could not open " << path << "\n";
+        return fens;
+    }
+
+    std::string line;
+    int malformed = 0;
+
+    while (std::getline(file, line)) {
+        if (line.empty() || line[0] == '#') continue;
+
+        const std::size_t sep = line.rfind(';');
+        if (sep == std::string::npos) {
+            ++malformed;
+            continue;
+        }
+
+        double result = -1.0;
+        std::istringstream(line.substr(sep + 1)) >> result;
+        if (result < 0.0 || result > 1.0) {
+            ++malformed;
+            continue;
+        }
+
+        std::string fen = line.substr(0, sep);
+        while (!fen.empty() && fen.back() == ' ') fen.pop_back();
+
+        fens.push_back(std::move(fen));
+        results.push_back(result);
+
+        if (limit && fens.size() >= limit) break;
+    }
+
+    if (malformed) out << "skipped " << malformed << " malformed lines\n";
+    return fens;
+}
+
+// White's point of view, always. `evaluate` answers from the side to move's,
+// which would make the fit's notion of "who is winning" depend on whose turn
+// it is.
+double eval_white(ClassicEval& eval, const Position& pos) {
+    const Value value = eval.evaluate(pos);
+    return double(pos.side_to_move() == WHITE ? value : -value);
+}
+
+// One position's coefficients, by perturbing every tunable integer in turn.
+void extract(ClassicEval& eval, const Position& pos, const Model& model, Entry& entry) {
+    auto& registry = weights::registry();
+
+    entry.base = eval_white(eval, pos);
+
+    for (std::size_t p = 0; p < model.slots.size(); ++p) {
+        const Slot& slot = model.slots[p];
+        Value& cell = registry[slot.table].values[slot.index];
+
+        const Value saved = cell;
+        cell = Value(saved + STEP);
+        weights::rebuild(registry[slot.table], slot.index);
+
+        const double moved = eval_white(eval, pos);
+
+        cell = saved;
+        weights::rebuild(registry[slot.table], slot.index);
+
+        // Divide the scaling back out and round: the coefficient is a count
+        // of pieces times a phase, so it is a whole number, and rounding
+        // recovers it exactly from a measurement that is off by at most one.
+        const double raw = std::llround((moved - entry.base) / double(SCALE));
+        if (raw != 0.0) entry.coeffs.emplace_back(std::uint16_t(p), float(raw));
+    }
+
+    entry.coeffs.shrink_to_fit();
+}
+
+// ---------------------------------------------------------------------------
+// The fit
+// ---------------------------------------------------------------------------
+
+double sigmoid(double k, double eval) { return 1.0 / (1.0 + std::exp(-k * eval / 400.0)); }
+
+double error(const std::vector<Entry>& data, const Model& model, double k, int threads) {
+    std::vector<double> partial(threads, 0.0);
+    std::vector<std::thread> workers;
+
+    for (int t = 0; t < threads; ++t)
+        workers.emplace_back([&, t] {
+            double sum = 0.0;
+            for (std::size_t i = t; i < data.size(); i += threads) {
+                const double d = sigmoid(k, data[i].eval(model.theta, model.initial)) -
+                                 data[i].result;
+                sum += d * d;
+            }
+            partial[t] = sum;
+        });
+
+    for (std::thread& w : workers) w.join();
+    return std::accumulate(partial.begin(), partial.end(), 0.0) / double(data.size());
+}
+
+// K sets how many centipawns a win is worth. Fitted first and then held: it
+// is a property of the data, and letting it move with the weights lets the
+// fit reduce the error by rescaling rather than by learning anything.
+double fit_k(const std::vector<Entry>& data, const Model& model, int threads, std::ostream& out) {
+    double lo = 0.2, hi = 4.0;
+
+    for (int i = 0; i < 24; ++i) {
+        const double a = lo + (hi - lo) / 3.0;
+        const double b = hi - (hi - lo) / 3.0;
+        if (error(data, model, a, threads) < error(data, model, b, threads))
+            hi = b;
+        else
+            lo = a;
+    }
+
+    const double k = (lo + hi) / 2.0;
+    out << "K = " << std::fixed << std::setprecision(4) << k
+        << "   (error " << std::setprecision(6) << error(data, model, k, threads) << ")\n";
+    return k;
+}
+
+// d E / d theta_j, accumulated over every position.
+void gradient(const std::vector<Entry>& data, const Model& model, double k, int threads,
+              std::vector<double>& grad) {
+    std::vector<std::vector<double>> partial(threads, std::vector<double>(model.theta.size(), 0.0));
+    std::vector<std::thread> workers;
+
+    // The 1/24 is the division `Entry::eval` postpones; see the note there.
+    const double scale = 2.0 * k / (400.0 * PHASE_MIDGAME * double(data.size()));
+
+    for (int t = 0; t < threads; ++t)
+        workers.emplace_back([&, t] {
+            std::vector<double>& mine = partial[t];
+            for (std::size_t i = t; i < data.size(); i += threads) {
+                const Entry& entry = data[i];
+                const double s = sigmoid(k, entry.eval(model.theta, model.initial));
+                // d/dx of (sigmoid(x) - r)^2, with the constant factors
+                // pulled out into `scale`.
+                const double outer = (s - entry.result) * s * (1.0 - s);
+                for (const auto& [index, raw] : entry.coeffs) mine[index] += outer * raw;
+            }
+        });
+
+    for (std::thread& w : workers) w.join();
+
+    std::fill(grad.begin(), grad.end(), 0.0);
+    for (const auto& mine : partial)
+        for (std::size_t j = 0; j < grad.size(); ++j) grad[j] += scale * mine[j];
+}
+
+// ---------------------------------------------------------------------------
+// Output
+// ---------------------------------------------------------------------------
+
+void print_table(std::ostream& os, const weights::Table& table) {
+    os << "// " << table.name << "\n";
+
+    const bool pairs = table.stride == 2;
+    const int perRow = pairs ? 8 : table.stride;  // eight Scores, or eight ints
+
+    for (int i = 0; i < table.count;) {
+        os << "   ";
+        for (int n = 0; n < perRow && i < table.count; ++n) {
+            if (pairs) {
+                os << " {" << std::setw(4) << table.values[i] << ","  //
+                   << std::setw(4) << table.values[i + 1] << "},";
+                i += 2;
+            } else {
+                os << std::setw(5) << table.values[i] << ",";
+                i += 1;
+            }
+        }
+        os << "\n";
+    }
+    os << "\n";
+}
+
+void report(std::ostream& os, const Model& model) {
+    const auto& registry = weights::registry();
+
+    os << "// Fitted by `horizon texel`. Paste into the evaluation's headers,\n"
+       << "// rebuild, and SPRT it -- a fitted table is a patch like any other.\n\n";
+
+    for (const weights::Table& table : registry) print_table(os, table);
+
+    // Each piece-square table's mean is the material adjustment the fit
+    // wanted but could not ask for, since the material values are not
+    // tunable here. Worth printing: a table that has drifted 30 centipawns
+    // off centre is the fit saying a piece is worth 30 more than it is told.
+    os << "// Implied material adjustments (the mean of each piece-square table,\n"
+       << "// which the fit can only express by moving all 64 squares together):\n";
+
+    for (const weights::Table& table : registry) {
+        if (table.stride != 8) continue;
+        const double mean =
+            std::accumulate(table.values, table.values + table.count, 0.0) / table.count;
+        os << "//   " << std::setw(10) << table.name << "  " << std::fixed
+           << std::setprecision(1) << std::setw(7) << mean << "\n";
+    }
+
+    int moved = 0;
+    for (std::size_t p = 0; p < model.theta.size(); ++p)
+        if (std::lround(model.theta[p]) != std::lround(model.initial[p])) ++moved;
+
+    os << "//\n// " << moved << " of " << model.theta.size() << " weights moved.\n";
+}
+
+// ---------------------------------------------------------------------------
+
+bool parse(const std::vector<std::string>& args, Options& opt, std::ostream& out) {
+    for (std::size_t i = 0; i < args.size(); ++i) {
+        const std::string& a = args[i];
+        auto next = [&](auto& field) {
+            if (i + 1 >= args.size()) return false;
+            std::istringstream(args[++i]) >> field;
+            return true;
+        };
+
+        bool ok = true;
+        if (a == "--data") ok = next(opt.data);
+        else if (a == "--out") ok = next(opt.out);
+        else if (a == "--epochs") ok = next(opt.epochs);
+        else if (a == "--threads") ok = next(opt.threads);
+        else if (a == "--lr") ok = next(opt.lr);
+        else if (a == "--k") ok = next(opt.k);
+        else if (a == "--verify") ok = next(opt.verify);
+        else if (a == "--limit") ok = next(opt.limit);
+        else if (a == "--tune-shelter-eg") opt.freezeShelterEg = false;
+        else {
+            out << "unknown option: " << a << "\n";
+            return false;
+        }
+
+        if (!ok) {
+            out << a << " needs a value\n";
+            return false;
+        }
+    }
+
+    opt.threads = std::max(1, opt.threads);
+    return true;
+}
+
+// Does the linear model actually describe the evaluation? Random positions,
+// random displacements, the real evaluation against the predicted one.
+//
+// This is the test that the whole method rests on, and it is cheap. Without
+// it a nonlinear term would simply be fitted badly, and the only symptom
+// would be a tuned evaluation that fails its SPRT for no visible reason.
+int verify(const std::vector<std::string>& fens, Model& model, int samples, std::ostream& out) {
+    ClassicEval eval;
+    PRNG rng(20260920ULL);
+
+    double worst = 0.0;
+    double total = 0.0;
+    int checked = 0;
+
+    for (int n = 0; n < samples && !fens.empty(); ++n) {
+        Position pos(fens[rng.rand<std::uint64_t>() % fens.size()]);
+
+        Entry entry;
+        extract(eval, pos, model, entry);
+
+        std::vector<double> moved = model.theta;
+        for (double& value : moved) value += displacement(rng);
+
+        const double predicted = entry.eval(moved, model.initial);
+
+        const std::vector<double> saved = model.theta;
+        model.theta = moved;
+        apply(model);
+        const double actual = eval_white(eval, pos);
+        model.theta = saved;
+        apply(model);
+
+        const double diff = std::abs(actual - predicted);
+        worst = std::max(worst, diff);
+        total += diff;
+        ++checked;
+    }
+
+    out << "linearity: " << checked << " positions, mean error " << std::fixed
+        << std::setprecision(3) << (checked ? total / checked : 0.0) << " cp, worst " << worst
+        << " cp\n";
+
+    if (worst <= TOLERANCE) {
+        out << "  linear to within the one truncation the evaluation performs.\n";
+        return 0;
+    }
+
+    out << "  NOT linear. Isolating...\n";
+
+    // First by table, then by weight. A table that is fine on its own and
+    // wrong in company points at an interaction -- a cap, a clamp, a
+    // comparison -- rather than at a nonlinear term.
+    {
+        const auto& registry = weights::registry();
+        for (int t = 0; t < int(registry.size()); ++t) {
+            double tableWorst = 0.0;
+
+            for (int n = 0; n < samples && !fens.empty(); ++n) {
+                Position pos(fens[rng.rand<std::uint64_t>() % fens.size()]);
+
+                Entry entry;
+                extract(eval, pos, model, entry);
+
+                std::vector<double> moved = model.theta;
+                for (std::size_t p = 0; p < model.slots.size(); ++p)
+                    if (model.slots[p].table == t) moved[p] += displacement(rng);
+
+                const double predicted = entry.eval(moved, model.initial);
+
+                const std::vector<double> saved = model.theta;
+                model.theta = moved;
+                apply(model);
+                const double actual = eval_white(eval, pos);
+                model.theta = saved;
+                apply(model);
+
+                tableWorst = std::max(tableWorst, std::abs(actual - predicted));
+            }
+
+            if (tableWorst > TOLERANCE)
+                out << "  table " << registry[t].name << ": worst " << tableWorst << " cp\n";
+        }
+    }
+
+    // Displacing every weight at once says there is a problem; displacing
+    // one at a time says which. Worth the second pass: "the evaluation is
+    // not linear" is not actionable and "QueenMobility[7].eg is not" is.
+    const auto& registry = weights::registry();
+    std::vector<double> offence(model.theta.size(), 0.0);
+
+    for (int n = 0; n < samples && !fens.empty(); ++n) {
+        Position pos(fens[rng.rand<std::uint64_t>() % fens.size()]);
+
+        Entry entry;
+        extract(eval, pos, model, entry);
+
+        for (const auto& [index, raw] : entry.coeffs) {
+            const double delta = 4 * PHASE_MIDGAME;
+
+            std::vector<double> moved = model.theta;
+            moved[index] += delta;
+
+            const double predicted = entry.base + raw * delta / PHASE_MIDGAME;
+
+            const std::vector<double> saved = model.theta;
+            model.theta = moved;
+            apply(model);
+            const double actual = eval_white(eval, pos);
+            model.theta = saved;
+            apply(model);
+
+            offence[index] = std::max(offence[index], std::abs(actual - predicted));
+        }
+    }
+
+    std::vector<std::size_t> order(offence.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::sort(order.begin(), order.end(),
+              [&](std::size_t a, std::size_t b) { return offence[a] > offence[b]; });
+
+    for (std::size_t n = 0; n < order.size() && n < 12; ++n) {
+        const std::size_t p = order[n];
+        if (offence[p] <= TOLERANCE) break;
+        const Slot& slot = model.slots[p];
+        out << "  " << registry[slot.table].name << "[" << slot.index << "]  worst "
+            << offence[p] << " cp\n";
+    }
+
+    out << "  A weight the evaluation is not linear in belongs in params.h, for SPSA.\n";
+    return 1;
+}
+
+}  // namespace
+
+int texel(const std::vector<std::string>& args, std::ostream& out) {
+    Options opt;
+    if (!parse(args, opt, out)) return 2;
+
+    if (opt.data.empty()) {
+        out << "usage: horizon texel --data <file.epd> [--out tuned.h] [--epochs N]\n"
+               "                     [--threads T] [--lr X] [--k K] [--verify N] [--limit N]\n";
+        return 2;
+    }
+
+    Model model = build_model(opt);
+    out << model.slots.size() << " tunable weights across " << weights::registry().size()
+        << " tables\n";
+
+    std::vector<double> results;
+    const std::vector<std::string> fens = read_fens(opt.data, results, opt.limit, out);
+    if (fens.empty()) {
+        out << "no positions\n";
+        return 1;
+    }
+    out << fens.size() << " positions from " << opt.data << "\n";
+
+    if (opt.verify > 0 && verify(fens, model, opt.verify, out) != 0) return 1;
+
+    // -- coefficients ------------------------------------------------------
+    out << "extracting coefficients..." << std::flush;
+    const auto started = std::chrono::steady_clock::now();
+
+    std::vector<Entry> data(fens.size());
+    {
+        // One evaluation object and one copy of the weights per thread will
+        // not do: the weights are global, and extraction perturbs them. So
+        // extraction is single-threaded per weight vector -- and instead the
+        // positions are split, with each thread restoring what it touched
+        // before the next reads it. That is only safe with one thread, so
+        // this loop is deliberately serial.
+        //
+        // It is the one slow step (minutes for a million positions) and it
+        // runs once, not once per epoch.
+        ClassicEval eval;
+        for (std::size_t i = 0; i < fens.size(); ++i) {
+            Position pos(fens[i]);
+            data[i].result = results[i];
+            extract(eval, pos, model, data[i]);
+        }
+    }
+
+    std::uint64_t nonzero = 0;
+    for (const Entry& e : data) nonzero += e.coeffs.size();
+
+    const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+                             std::chrono::steady_clock::now() - started)
+                             .count();
+    out << " " << elapsed / 1000.0 << "s, " << double(nonzero) / double(data.size())
+        << " live weights per position\n";
+
+    // -- the fit -----------------------------------------------------------
+    const double k = opt.k > 0.0 ? opt.k : fit_k(data, model, opt.threads, out);
+
+    // Adam. The scales here differ by orders of magnitude -- a passed pawn on
+    // the seventh is 200 and a knight's mobility step is 6 -- and plain
+    // gradient descent with one learning rate either crawls on the small ones
+    // or diverges on the large.
+    std::vector<double> grad(model.theta.size(), 0.0);
+    std::vector<double> m(model.theta.size(), 0.0);
+    std::vector<double> v(model.theta.size(), 0.0);
+    const double beta1 = 0.9, beta2 = 0.999, eps = 1e-8;
+
+    double best = error(data, model, k, opt.threads);
+    out << "epoch    0   error " << std::setprecision(6) << best << "\n";
+
+    for (int epoch = 1; epoch <= opt.epochs; ++epoch) {
+        gradient(data, model, k, opt.threads, grad);
+
+        const double correction1 = 1.0 - std::pow(beta1, epoch);
+        const double correction2 = 1.0 - std::pow(beta2, epoch);
+
+        for (std::size_t j = 0; j < model.theta.size(); ++j) {
+            m[j] = beta1 * m[j] + (1.0 - beta1) * grad[j];
+            v[j] = beta2 * v[j] + (1.0 - beta2) * grad[j] * grad[j];
+            model.theta[j] -= opt.lr * (m[j] / correction1) /
+                              (std::sqrt(v[j] / correction2) + eps);
+        }
+
+        if (epoch % 10 == 0 || epoch == opt.epochs) {
+            const double e = error(data, model, k, opt.threads);
+            out << "epoch " << std::setw(4) << epoch << "   error " << std::setprecision(6) << e
+                << (e < best ? "" : "   (worse)") << "\n";
+            best = std::min(best, e);
+        }
+    }
+
+    // The tables hold integers, so the fit's answer is whatever it rounds to
+    // -- and the error is quoted after rounding, because that is the
+    // evaluation that will actually play.
+    apply(model);
+    for (std::size_t p = 0; p < model.theta.size(); ++p)
+        model.theta[p] = std::lround(model.theta[p]);
+
+    out << "rounded      error " << std::setprecision(6) << error(data, model, k, opt.threads)
+        << "\n\n";
+
+    if (opt.out.empty()) {
+        report(out, model);
+    } else {
+        std::ofstream file(opt.out);
+        if (!file) {
+            out << "could not write " << opt.out << "\n";
+            return 1;
+        }
+        report(file, model);
+        out << "written to " << opt.out << "\n";
+    }
+
+    return 0;
+}
+
+#endif  // HORIZON_TEXEL
+
+}  // namespace horizon::tools

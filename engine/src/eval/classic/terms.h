@@ -14,8 +14,11 @@
 #ifndef HORIZON_EVAL_TERMS_H
 #define HORIZON_EVAL_TERMS_H
 
+#include <iterator>
+
 #include "horizon/score.h"
 #include "horizon/types.h"
+#include "horizon/weights.h"
 
 namespace horizon::terms {
 
@@ -26,28 +29,32 @@ namespace horizon::terms {
 // merely unhelpful, it is a liability -- and an evaluation that only ever
 // adds for mobility will happily shuffle a piece into a corner as long as
 // nothing else changes.
-constexpr Score KnightMobility[9] = {
+HORIZON_WEIGHTS(Score, KnightMobility) = {
     {-40, -40}, {-25, -25}, {-10, -10}, {0, 0}, {6, 6}, {12, 12}, {17, 17}, {20, 20}, {22, 22},
 };
+HORIZON_REGISTER_WEIGHTS(KnightMobility, 2);
 
-constexpr Score BishopMobility[14] = {
+HORIZON_WEIGHTS(Score, BishopMobility) = {
     {-35, -40}, {-20, -25}, {-6, -10}, {2, 0},  {8, 8},   {13, 15}, {17, 20},
     {21, 25},   {23, 28},   {25, 30},  {26, 32}, {27, 33}, {28, 34}, {29, 35},
 };
+HORIZON_REGISTER_WEIGHTS(BishopMobility, 2);
 
 // Rook mobility is worth much more in the endgame, where an open board is
 // what a rook is for, and comparatively little in a blocked middlegame.
-constexpr Score RookMobility[15] = {
+HORIZON_WEIGHTS(Score, RookMobility) = {
     {-30, -45}, {-18, -25}, {-8, -8}, {-2, 5},  {0, 16},  {3, 26},  {6, 34}, {9, 40},
     {11, 45},   {13, 49},   {14, 52}, {15, 55}, {16, 57}, {17, 58}, {18, 60},
 };
+HORIZON_REGISTER_WEIGHTS(RookMobility, 2);
 
-constexpr Score QueenMobility[28] = {
+HORIZON_WEIGHTS(Score, QueenMobility) = {
     {-20, -35}, {-12, -20}, {-6, -10}, {-2, 0},  {1, 8},   {3, 14},  {5, 20},
     {7, 24},    {8, 27},    {9, 30},   {10, 32}, {11, 34}, {12, 36}, {13, 37},
     {13, 38},   {14, 39},   {14, 40},  {15, 41}, {15, 42}, {16, 43}, {16, 43},
     {17, 44},   {17, 44},   {18, 45},  {18, 45}, {19, 46}, {19, 46}, {20, 47},
 };
+HORIZON_REGISTER_WEIGHTS(QueenMobility, 2);
 
 // Passed pawns, indexed by the rank the pawn has reached from its own point
 // of view. The shape is the point: a passed pawn on the fourth is a small
@@ -55,7 +62,7 @@ constexpr Score QueenMobility[28] = {
 // steep rather than linear. The endgame half is much larger throughout,
 // because a passed pawn is a promise that only comes due once the pieces
 // that could blockade it are gone.
-constexpr Score PassedPawn[RANK_NB] = {
+HORIZON_WEIGHTS(Score, PassedPawn) = {
     {0, 0},      // rank 1, where no pawn stands
     {0, 0},      // rank 2, still at home
     {5, 15},     //
@@ -65,13 +72,15 @@ constexpr Score PassedPawn[RANK_NB] = {
     {130, 200},  // rank 7, one square away
     {0, 0},      // rank 8, where it is no longer a pawn
 };
+HORIZON_REGISTER_WEIGHTS(PassedPawn, 2);
 
 // Connected pawns: defended by, or standing beside, another pawn. Doubled
 // for a phalanx, which is worth roughly twice a single supporter. Worth more
 // the further up the board, where a chain is a spearhead rather than a wall.
-constexpr Score Connected[RANK_NB] = {
+HORIZON_WEIGHTS(Score, Connected) = {
     {0, 0}, {5, 2}, {8, 3}, {10, 5}, {18, 12}, {30, 25}, {50, 45}, {0, 0},
 };
+HORIZON_REGISTER_WEIGHTS(Connected, 2);
 
 // King safety. Each enemy piece attacking a square in the king's zone
 // contributes its weight; the total is squared, because two attackers are far
@@ -100,7 +109,7 @@ constexpr int KingAttackWeight[PIECE_TYPE_NB] = {
 // Endgame values are zero throughout, not small: with the queens gone there
 // is nothing left to be sheltered from, and a king that stays behind its
 // pawns in an endgame is a king losing the endgame.
-constexpr Score Shelter[RANK_NB] = {
+HORIZON_WEIGHTS(Score, Shelter) = {
     {-18, 0},  // 0: no pawn on the file
     {11, 0},   // 1: second rank -- directly in front of a castled king
     {7, 0},    // 2: third rank, one square advanced
@@ -110,12 +119,13 @@ constexpr Score Shelter[RANK_NB] = {
     {-13, 0},  // 6: far up the board, which is no shelter at all
     {0, 0},    // 7: unreachable; a pawn cannot stand on the eighth rank
 };
+HORIZON_REGISTER_WEIGHTS(Shelter, 2);
 
 // Pawn storm: an enemy pawn bearing down on our king, indexed the same way --
 // its relative rank from our point of view, so index 1 is a pawn that has
 // reached our second rank. Close is worse, because it is about to open a file
 // next to the king.
-constexpr Score Storm[RANK_NB] = {
+HORIZON_WEIGHTS(Score, Storm) = {
     {0, 0},    // 0: no enemy pawn on the file
     {-20, 0},  // 1: already on our second rank
     {-13, 0},  // 2
@@ -125,6 +135,21 @@ constexpr Score Storm[RANK_NB] = {
     {0, 0},    // 6
     {0, 0},    // 7
 };
+HORIZON_REGISTER_WEIGHTS(Storm, 2);
+
+// The sizes are load-bearing: every one of these is indexed by a count or a
+// rank the caller has already bounded, so a table one entry short is an
+// out-of-bounds read rather than a wrong score. Declaring them without an
+// explicit bound is what lets the registry measure them; these say what the
+// bound has to be.
+static_assert(std::size(KnightMobility) == 9);   // a knight reaches at most 8
+static_assert(std::size(BishopMobility) == 14);  // 13
+static_assert(std::size(RookMobility) == 15);    // 14
+static_assert(std::size(QueenMobility) == 28);   // 27
+static_assert(std::size(PassedPawn) == RANK_NB);
+static_assert(std::size(Connected) == RANK_NB);
+static_assert(std::size(Shelter) == RANK_NB);
+static_assert(std::size(Storm) == RANK_NB);
 
 }  // namespace horizon::terms
 

@@ -100,6 +100,10 @@ function(horizon_apply_flags target)
         target_compile_definitions(${target} PRIVATE HORIZON_TUNE)
     endif()
 
+    if(HORIZON_TEXEL)
+        target_compile_definitions(${target} PRIVATE HORIZON_TEXEL)
+    endif()
+
     if(HORIZON_LTO_ENABLED)
         set_property(TARGET ${target} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
     endif()

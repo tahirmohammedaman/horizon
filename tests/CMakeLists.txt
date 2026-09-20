@@ -20,6 +20,7 @@ add_executable(horizon_tests
     eval_test.cpp
     tt_test.cpp
     movepick_test.cpp
+    weights_test.cpp
 )
 
 target_link_libraries(horizon_tests PRIVATE horizon_core doctest::doctest)

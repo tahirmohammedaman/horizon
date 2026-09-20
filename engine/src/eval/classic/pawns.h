@@ -23,6 +23,7 @@
 #include "horizon/params.h"
 #include "horizon/position.h"
 #include "horizon/score.h"
+#include "horizon/weights.h"
 
 #include "terms.h"
 
@@ -129,7 +130,14 @@ public:
         const Key key = pos.pawn_key();
         Entry& entry = entries_[key & (SIZE - 1)];
 
-        if (entry.key == key) return entry;
+        // A cache keyed on the pawn structure is exactly wrong while the
+        // weights are moving underneath it: the structure is unchanged and
+        // the score it is worth is not. A tuner reading stale entries
+        // measures an evaluation that no longer exists and converges,
+        // confidently, on nothing.
+        if constexpr (!weights::TUNING) {
+            if (entry.key == key) return entry;
+        }
 
         entry = Entry{};
         entry.key = key;
