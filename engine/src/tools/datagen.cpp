@@ -34,6 +34,7 @@
 #include <iostream>
 #include <mutex>
 #include <sstream>
+#include <utility>
 #include <string>
 #include <thread>
 #include <vector>
@@ -86,6 +87,7 @@ struct Options {
 struct Sample {
     std::string fen;
     double result = 0.5;  // from White's point of view
+    int score = 0;        // the search's own score, also from White's
     std::uint64_t game = 0;
 };
 
@@ -176,7 +178,7 @@ void play_games(const Options& opt, int worker, int games,
 
         driver->clear();
 
-        std::vector<std::string> pending;
+        std::vector<std::pair<std::string, int>> pending;
         double result = -1.0;
         int decisiveFor = 0;
         int decisiveSign = 0;
@@ -199,7 +201,17 @@ void play_games(const Options& opt, int worker, int games,
                                best.type_of() != PROMOTION && !last.mate &&
                                std::abs(white) <= opt.maxRecordedScore;
 
-            if (quiet) pending.push_back(pos.fen());
+            // The search score is recorded alongside the position, not only
+            // the eventual result.
+            //
+            // A game result is one bit about a position and a very noisy
+            // one: a winning position later thrown away is labelled a loss.
+            // The search score is a lower-variance opinion about the same
+            // position, better than the static evaluation by exactly the
+            // amount the search is worth. Blending the two is what the NNUE
+            // pipeline will do for the same reason (SPEC 8.2); the tuner's
+            // --lambda picks the mix.
+            if (quiet) pending.emplace_back(pos.fen(), white);
 
             // Adjudication. The tail of a decided game is the least useful
             // data in it, and at these node counts there is a lot of tail.
@@ -233,7 +245,7 @@ void play_games(const Options& opt, int worker, int games,
                 keep == int(pending.size())
                     ? std::size_t(n)
                     : std::size_t(double(n) * double(pending.size() - 1) / double(keep - 1 ? keep - 1 : 1));
-            samples.push_back(Sample{pending[at], result, id});
+            samples.push_back(Sample{pending[at].first, result, pending[at].second, id});
         }
 
         stats.games.fetch_add(1, std::memory_order_relaxed);
@@ -324,12 +336,13 @@ int datagen(const std::vector<std::string>& args, std::ostream& out) {
     }
 
     file << "# Horizon self-play, " << opt.games << " games at " << opt.nodes << " nodes/move\n";
-    file << "# <fen> ; <result from White's point of view> ; <game id>\n";
+    file << "# <fen> ; <result> ; <search score> ; <game id>"
+            "   (result and score from White's point of view)\n";
 
     std::uint64_t written = 0;
     for (const auto& chunk : perThread)
         for (const Sample& s : chunk) {
-            file << s.fen << " ; " << s.result << " ; " << s.game << "\n";
+            file << s.fen << " ; " << s.result << " ; " << s.score << " ; " << s.game << "\n";
             ++written;
         }
 

@@ -89,6 +89,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <numeric>
 #include <sstream>
 #include <string>
@@ -151,6 +152,11 @@ struct Options {
     // when to stop. Split by *game*, never by position -- see the note on
     // validation below.
     int holdout = 8;
+
+    // How much of the target is the search's score rather than the game's
+    // result. 0 fits results only, which is the classic Texel objective and
+    // the noisiest.
+    double lambda = 0.5;
 };
 
 // ---------------------------------------------------------------------------
@@ -213,6 +219,9 @@ void apply(const Model& model) {
 // exactly representable in a float. The division by 24 happens once, at the
 // end, exactly as the evaluation does it.
 struct Entry {
+    // What the fit is asked to reproduce: a blend of the game's result and
+    // the search's own score. See `--lambda`.
+    double target = 0.5;
     double result = 0.5;
     double base = 0.0;  // eval at the initial weights, White's point of view
     bool validation = false;
@@ -225,11 +234,12 @@ struct Entry {
     }
 };
 
-// `<fen> ; <result> ; <game>`. The game id is optional, and a file without
-// one cannot be split honestly -- see the note in `texel()`.
+// `<fen> ; <result> ; <score> ; <game>`. The score and the game id are both
+// optional, so an older file still reads -- without a game id there is no
+// honest validation split, and the tuner says so rather than inventing one.
 std::vector<std::string> read_fens(const std::string& path, std::vector<double>& results,
-                                   std::vector<std::uint64_t>& games, std::uint64_t limit,
-                                   std::ostream& out) {
+                                   std::vector<double>& scores, std::vector<std::uint64_t>& games,
+                                   std::uint64_t limit, std::ostream& out) {
     std::vector<std::string> fens;
     std::ifstream file(path);
 
@@ -251,24 +261,40 @@ std::vector<std::string> read_fens(const std::string& path, std::vector<double>&
         }
 
         std::istringstream rest(line.substr(sep + 1));
-        std::string resultField, semicolon, gameField;
-        rest >> resultField >> semicolon >> gameField;
+        std::vector<std::string> fields;
+        for (std::string token; rest >> token;)
+            if (token != ";") fields.push_back(token);
+
+        if (fields.empty()) {
+            ++malformed;
+            continue;
+        }
 
         double result = -1.0;
-        std::istringstream(resultField) >> result;
+        std::istringstream(fields[0]) >> result;
         if (result < 0.0 || result > 1.0) {
             ++malformed;
             continue;
         }
 
+        // No score means "the result is all we have", which the blend
+        // handles by weighting it at zero for this position.
+        double score = 0.0;
+        bool haveScore = false;
+        if (fields.size() >= 2) {
+            std::istringstream(fields[1]) >> score;
+            haveScore = true;
+        }
+
         std::uint64_t game = fens.size();  // no id: every position its own game
-        if (!gameField.empty()) std::istringstream(gameField) >> game;
+        if (fields.size() >= 3) std::istringstream(fields[2]) >> game;
 
         std::string fen = line.substr(0, sep);
         while (!fen.empty() && fen.back() == ' ') fen.pop_back();
 
         fens.push_back(std::move(fen));
         results.push_back(result);
+        scores.push_back(haveScore ? score : std::numeric_limits<double>::quiet_NaN());
         games.push_back(game);
 
         if (limit && fens.size() >= limit) break;
@@ -334,7 +360,7 @@ double error(const std::vector<Entry>& data, const Model& model, double k, int t
             for (std::size_t i = t; i < data.size(); i += threads) {
                 if (data[i].validation != validation) continue;
                 const double d = sigmoid(k, data[i].eval(model.theta, model.initial)) -
-                                 data[i].result;
+                                 data[i].target;
                 sum += d * d;
                 ++n;
             }
@@ -392,7 +418,7 @@ void gradient(const std::vector<Entry>& data, const Model& model, double k, int 
                 const double s = sigmoid(k, entry.eval(model.theta, model.initial));
                 // d/dx of (sigmoid(x) - r)^2, with the constant factors
                 // pulled out into `scale`.
-                const double outer = (s - entry.result) * s * (1.0 - s);
+                const double outer = (s - entry.target) * s * (1.0 - s);
                 for (const auto& [index, raw] : entry.coeffs) mine[index] += outer * raw;
             }
         });
@@ -483,6 +509,7 @@ bool parse(const std::vector<std::string>& args, Options& opt, std::ostream& out
         else if (a == "--limit") ok = next(opt.limit);
         else if (a == "--min-support") ok = next(opt.minSupport);
         else if (a == "--holdout") ok = next(opt.holdout);
+        else if (a == "--lambda") ok = next(opt.lambda);
         else if (a == "--tune-shelter-eg") opt.freezeShelterEg = false;
         else {
             out << "unknown option: " << a << "\n";
@@ -640,7 +667,8 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
     if (opt.data.empty()) {
         out << "usage: horizon texel --data <file.epd> [--out tuned.h] [--epochs N]\n"
                "                     [--threads T] [--lr X] [--k K] [--verify N] [--limit N]\n"
-               "                     [--min-support N] [--holdout N] [--tune-shelter-eg]\n";
+               "                     [--min-support N] [--holdout N] [--lambda L]\n"
+               "                     [--tune-shelter-eg]\n";
         return 2;
     }
 
@@ -649,8 +677,10 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
         << " tables\n";
 
     std::vector<double> results;
+    std::vector<double> scores;
     std::vector<std::uint64_t> games;
-    const std::vector<std::string> fens = read_fens(opt.data, results, games, opt.limit, out);
+    const std::vector<std::string> fens =
+        read_fens(opt.data, results, scores, games, opt.limit, out);
     if (fens.empty()) {
         out << "no positions\n";
         return 1;
@@ -703,6 +733,20 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
         for (std::size_t i = 0; i < fens.size(); ++i) {
             Position pos(fens[i]);
             data[i].result = results[i];
+
+            // The blend, exactly as SPEC 8.2 writes it:
+            //
+            //     y = lambda * sigmoid(score / 400) + (1 - lambda) * result
+            //
+            // The conversion uses a plain 400, not the fitted K. K is a
+            // property of *this evaluation's* scale and is fitted against
+            // the targets, so using it here would define the target in terms
+            // of itself.
+            const bool haveScore = !std::isnan(scores[i]);
+            data[i].target = haveScore && opt.lambda > 0.0
+                                 ? opt.lambda * sigmoid(1.0, scores[i]) +
+                                       (1.0 - opt.lambda) * results[i]
+                                 : results[i];
             // A hash of the game id, so the split does not depend on the
             // order games happen to appear in.
             data[i].validation = splitting && (games[i] * 0x9E3779B97F4A7C15ULL >> 32) %
