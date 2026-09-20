@@ -75,11 +75,12 @@ ratio between the engines.
 ## Roadmap
 
 - [x] Architecture and specification
-- [ ] Bitboards, move generation, perft verification
-- [ ] Search core
-- [ ] SPRT testing harness
-- [ ] HorizonClassic evaluation + tuning
-- [ ] Backend and web frontend
+- [x] Bitboards, move generation, perft verification
+- [x] Search core
+- [x] SPRT testing harness
+- [x] HorizonClassic evaluation
+- [ ] Evaluation tuning — Texel for the tables, SPSA for the scalars
+- [x] Backend and web frontend
 - [ ] NNUE training pipeline and self-play data generation
 - [ ] HorizonNN
 - [ ] Results writeup
@@ -87,6 +88,8 @@ ratio between the engines.
 ---
 
 ## Building
+
+### The engine
 
 Requires a C++20 compiler, CMake ≥ 3.20, and Ninja.
 
@@ -96,6 +99,26 @@ cmake --build build
 ctest --test-dir build
 ./build/horizon bench
 ```
+
+`horizon` speaks UCI, so any chess GUI can drive it. It also answers
+`perft`, `bench`, `eval`, `status` and `moves` directly from a shell.
+
+### Playing it in a browser
+
+The backend drives engine processes over UCI and the frontend draws the
+board; neither implements any chess rules, because the engine is the only
+component that does and it is the one verified by perft.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e "server[dev]"
+(cd web && npm install)
+
+.venv/bin/python -m uvicorn horizon_server.main:app --app-dir server   # :8000
+(cd web && npm run dev)                                                # :5173
+```
+
+`npm run build` puts a static bundle in `web/dist`, which the API process
+serves directly — so a deployment is one process rather than two.
 
 ---
 
