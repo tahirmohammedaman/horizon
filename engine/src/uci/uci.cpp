@@ -253,6 +253,29 @@ void cmd_status(Engine& engine, std::ostream& out) {
     write_line(out, ss.str());
 }
 
+// The legal moves, each with its SAN spelling.
+//
+// `perft 1` already lists the legal moves, and the match harness uses it for
+// exactly that. The web frontend needs the same list *and* SAN for every move
+// in it -- SAN needs the legal move list to disambiguate, so deriving it
+// anywhere else would mean a second rules implementation, which is the thing
+// D5 exists to prevent.
+//
+// One line, because two threads share this stream and a line is the unit that
+// cannot interleave. The format is `<uci>:<san>` per move; SAN has no colon
+// in it, and neither does a UCI move string.
+void cmd_moves(Engine& engine, std::ostream& out) {
+    Position& pos = engine.position();
+    const MoveList<LEGAL> legal(pos);
+
+    std::ostringstream ss;
+    ss << "moves " << legal.size();
+    for (const ExtMove& em : legal)
+        ss << ' ' << move_to_uci(em.move) << ':' << move_to_san(pos, em.move);
+
+    write_line(out, ss.str());
+}
+
 void cmd_perft(Engine& engine, std::istringstream& is, std::ostream& out) {
     int depth = 1;
     is >> depth;
@@ -370,6 +393,8 @@ void loop(std::istream& in, std::ostream& out) {
                                 " cp");
         } else if (token == "status") {
             cmd_status(engine, out);
+        } else if (token == "moves") {
+            cmd_moves(engine, out);
         } else if (token == "perft") {
             cmd_perft(engine, is, out);
         } else if (token == "bench") {

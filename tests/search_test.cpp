@@ -307,6 +307,26 @@ TEST_CASE("UCI protocol") {
         CHECK(out.find(fen) != std::string::npos);
     }
 
+    SUBCASE("moves lists every legal move with its SAN") {
+        const std::string out = run("position startpos\nmoves\nquit\n");
+
+        const std::size_t at = out.find("moves 20 ");
+        REQUIRE(at != std::string::npos);
+        CHECK(out.find("g1f3:Nf3") != std::string::npos);
+        CHECK(out.find("e2e4:e4") != std::string::npos);
+    }
+
+    SUBCASE("moves reports castling, promotion and capture SAN") {
+        const std::string out = run(
+            "position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1\n"
+            "moves\nquit\n");
+
+        CHECK(out.find("e1g1:O-O") != std::string::npos);
+        CHECK(out.find("e1c1:O-O-O") != std::string::npos);
+        CHECK(out.find("e5g6:Nxg6") != std::string::npos);
+        CHECK(out.find("d5e6:dxe6") != std::string::npos);
+    }
+
     SUBCASE("perft") {
         const std::string out = run("position startpos\nperft 4\nquit\n");
         CHECK(out.find("nodes 197281") != std::string::npos);

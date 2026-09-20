@@ -11,6 +11,7 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -380,6 +381,43 @@ TEST_CASE("SAN") {
 
         Position mate("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1");
         CHECK(move_to_san(mate, uci_to_move(mate, "a1a8")) == "Ra8#");
+    }
+}
+
+TEST_CASE("SAN names every legal move exactly once") {
+    // Disambiguation is the whole difficulty in SAN, and getting it wrong
+    // produces two moves with the same name rather than an obviously broken
+    // string. A move list that says "Nd2" twice is unreplayable, and the web
+    // frontend and any PGN we write both depend on it never happening.
+    //
+    // Hand-written cases cover the shapes that were thought of; this covers
+    // the ones that were not, by walking real games and asserting the
+    // property at every position along the way.
+    PRNG rng(31415ULL);
+
+    for (const char* fen : FENS) {
+        for (int game = 0; game < 20; ++game) {
+            Position pos(fen);
+
+            for (int ply = 0; ply < 60; ++ply) {
+                const MoveList<LEGAL> legal(pos);
+                if (legal.size() == 0) break;
+
+                std::vector<std::string> names;
+                for (const ExtMove& em : legal) names.push_back(move_to_san(pos, em.move));
+
+                std::sort(names.begin(), names.end());
+                const auto duplicate = std::adjacent_find(names.begin(), names.end());
+
+                if (duplicate != names.end()) {
+                    CAPTURE(pos.fen());
+                    CAPTURE(*duplicate);
+                    FAIL("two legal moves share a SAN spelling");
+                }
+
+                pos.do_move(legal.begin()[rng.rand<std::uint64_t>() % legal.size()].move);
+            }
+        }
     }
 }
 
