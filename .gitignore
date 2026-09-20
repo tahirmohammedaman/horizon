@@ -87,3 +87,6 @@ deploy/*.secret
 
 # stray toolbox state when run with the project as cwd
 toolbox/
+
+# tsc incremental build state
+*.tsbuildinfo
