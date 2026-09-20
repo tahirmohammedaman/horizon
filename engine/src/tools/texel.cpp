@@ -142,6 +142,15 @@ struct Options {
     int verify = 0;
     std::uint64_t limit = 0;  // 0 means all
     bool freezeShelterEg = true;
+
+    // A weight seen in fewer positions than this is held at its
+    // hand-authored value. See the note on support below.
+    int minSupport = 2000;
+
+    // One game in `holdout` is kept out of the fit and used only to decide
+    // when to stop. Split by *game*, never by position -- see the note on
+    // validation below.
+    int holdout = 8;
 };
 
 // ---------------------------------------------------------------------------
@@ -206,6 +215,7 @@ void apply(const Model& model) {
 struct Entry {
     double result = 0.5;
     double base = 0.0;  // eval at the initial weights, White's point of view
+    bool validation = false;
     std::vector<std::pair<std::uint16_t, float>> coeffs;
 
     double eval(const std::vector<double>& theta, const std::vector<double>& initial) const {
@@ -215,8 +225,11 @@ struct Entry {
     }
 };
 
+// `<fen> ; <result> ; <game>`. The game id is optional, and a file without
+// one cannot be split honestly -- see the note in `texel()`.
 std::vector<std::string> read_fens(const std::string& path, std::vector<double>& results,
-                                   std::uint64_t limit, std::ostream& out) {
+                                   std::vector<std::uint64_t>& games, std::uint64_t limit,
+                                   std::ostream& out) {
     std::vector<std::string> fens;
     std::ifstream file(path);
 
@@ -231,24 +244,32 @@ std::vector<std::string> read_fens(const std::string& path, std::vector<double>&
     while (std::getline(file, line)) {
         if (line.empty() || line[0] == '#') continue;
 
-        const std::size_t sep = line.rfind(';');
+        const std::size_t sep = line.find(';');
         if (sep == std::string::npos) {
             ++malformed;
             continue;
         }
 
+        std::istringstream rest(line.substr(sep + 1));
+        std::string resultField, semicolon, gameField;
+        rest >> resultField >> semicolon >> gameField;
+
         double result = -1.0;
-        std::istringstream(line.substr(sep + 1)) >> result;
+        std::istringstream(resultField) >> result;
         if (result < 0.0 || result > 1.0) {
             ++malformed;
             continue;
         }
+
+        std::uint64_t game = fens.size();  // no id: every position its own game
+        if (!gameField.empty()) std::istringstream(gameField) >> game;
 
         std::string fen = line.substr(0, sep);
         while (!fen.empty() && fen.back() == ' ') fen.pop_back();
 
         fens.push_back(std::move(fen));
         results.push_back(result);
+        games.push_back(game);
 
         if (limit && fens.size() >= limit) break;
     }
@@ -300,23 +321,31 @@ void extract(ClassicEval& eval, const Position& pos, const Model& model, Entry& 
 
 double sigmoid(double k, double eval) { return 1.0 / (1.0 + std::exp(-k * eval / 400.0)); }
 
-double error(const std::vector<Entry>& data, const Model& model, double k, int threads) {
+double error(const std::vector<Entry>& data, const Model& model, double k, int threads,
+             bool validation) {
     std::vector<double> partial(threads, 0.0);
+    std::vector<std::uint64_t> counted(threads, 0);
     std::vector<std::thread> workers;
 
     for (int t = 0; t < threads; ++t)
         workers.emplace_back([&, t] {
             double sum = 0.0;
+            std::uint64_t n = 0;
             for (std::size_t i = t; i < data.size(); i += threads) {
+                if (data[i].validation != validation) continue;
                 const double d = sigmoid(k, data[i].eval(model.theta, model.initial)) -
                                  data[i].result;
                 sum += d * d;
+                ++n;
             }
             partial[t] = sum;
+            counted[t] = n;
         });
 
     for (std::thread& w : workers) w.join();
-    return std::accumulate(partial.begin(), partial.end(), 0.0) / double(data.size());
+
+    const std::uint64_t n = std::accumulate(counted.begin(), counted.end(), std::uint64_t(0));
+    return n ? std::accumulate(partial.begin(), partial.end(), 0.0) / double(n) : 0.0;
 }
 
 // K sets how many centipawns a win is worth. Fitted first and then held: it
@@ -328,7 +357,7 @@ double fit_k(const std::vector<Entry>& data, const Model& model, int threads, st
     for (int i = 0; i < 24; ++i) {
         const double a = lo + (hi - lo) / 3.0;
         const double b = hi - (hi - lo) / 3.0;
-        if (error(data, model, a, threads) < error(data, model, b, threads))
+        if (error(data, model, a, threads, false) < error(data, model, b, threads, false))
             hi = b;
         else
             lo = a;
@@ -336,7 +365,8 @@ double fit_k(const std::vector<Entry>& data, const Model& model, int threads, st
 
     const double k = (lo + hi) / 2.0;
     out << "K = " << std::fixed << std::setprecision(4) << k
-        << "   (error " << std::setprecision(6) << error(data, model, k, threads) << ")\n";
+        << "   (error " << std::setprecision(6) << error(data, model, k, threads, false)
+        << ")\n";
     return k;
 }
 
@@ -347,13 +377,18 @@ void gradient(const std::vector<Entry>& data, const Model& model, double k, int 
     std::vector<std::thread> workers;
 
     // The 1/24 is the division `Entry::eval` postpones; see the note there.
-    const double scale = 2.0 * k / (400.0 * PHASE_MIDGAME * double(data.size()));
+    std::uint64_t training = 0;
+    for (const Entry& e : data)
+        if (!e.validation) ++training;
+
+    const double scale = 2.0 * k / (400.0 * PHASE_MIDGAME * double(training ? training : 1));
 
     for (int t = 0; t < threads; ++t)
         workers.emplace_back([&, t] {
             std::vector<double>& mine = partial[t];
             for (std::size_t i = t; i < data.size(); i += threads) {
                 const Entry& entry = data[i];
+                if (entry.validation) continue;
                 const double s = sigmoid(k, entry.eval(model.theta, model.initial));
                 // d/dx of (sigmoid(x) - r)^2, with the constant factors
                 // pulled out into `scale`.
@@ -446,6 +481,8 @@ bool parse(const std::vector<std::string>& args, Options& opt, std::ostream& out
         else if (a == "--k") ok = next(opt.k);
         else if (a == "--verify") ok = next(opt.verify);
         else if (a == "--limit") ok = next(opt.limit);
+        else if (a == "--min-support") ok = next(opt.minSupport);
+        else if (a == "--holdout") ok = next(opt.holdout);
         else if (a == "--tune-shelter-eg") opt.freezeShelterEg = false;
         else {
             out << "unknown option: " << a << "\n";
@@ -602,7 +639,8 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
 
     if (opt.data.empty()) {
         out << "usage: horizon texel --data <file.epd> [--out tuned.h] [--epochs N]\n"
-               "                     [--threads T] [--lr X] [--k K] [--verify N] [--limit N]\n";
+               "                     [--threads T] [--lr X] [--k K] [--verify N] [--limit N]\n"
+               "                     [--min-support N] [--holdout N] [--tune-shelter-eg]\n";
         return 2;
     }
 
@@ -611,14 +649,40 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
         << " tables\n";
 
     std::vector<double> results;
-    const std::vector<std::string> fens = read_fens(opt.data, results, opt.limit, out);
+    std::vector<std::uint64_t> games;
+    const std::vector<std::string> fens = read_fens(opt.data, results, games, opt.limit, out);
     if (fens.empty()) {
         out << "no positions\n";
         return 1;
     }
-    out << fens.size() << " positions from " << opt.data << "\n";
+
+    std::uint64_t distinct = 0;
+    {
+        std::vector<std::uint64_t> seen = games;
+        std::sort(seen.begin(), seen.end());
+        seen.erase(std::unique(seen.begin(), seen.end()), seen.end());
+        distinct = seen.size();
+    }
+
+    out << fens.size() << " positions from " << distinct << " games in " << opt.data << "\n";
 
     if (opt.verify > 0 && verify(fens, model, opt.verify, out) != 0) return 1;
+
+    // -- the validation split ----------------------------------------------
+    //
+    // Split by game, never by position. Positions from one game carry the
+    // same label and are strongly correlated with each other, so a
+    // position-wise split puts near-copies of a training position into the
+    // validation set and the validation error stops being able to detect
+    // overfitting at all -- which is the one job it has.
+    //
+    // This is the same mistake in a different place as the one that
+    // produced the first fit: treating correlated positions as independent
+    // observations.
+    const bool splitting = opt.holdout > 1 && distinct > 1;
+    if (!splitting)
+        out << "no validation split (" << (distinct > 1 ? "disabled" : "no game ids in the data")
+            << "): the fit will run for every epoch asked for\n";
 
     // -- coefficients ------------------------------------------------------
     out << "extracting coefficients..." << std::flush;
@@ -639,12 +703,47 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
         for (std::size_t i = 0; i < fens.size(); ++i) {
             Position pos(fens[i]);
             data[i].result = results[i];
+            // A hash of the game id, so the split does not depend on the
+            // order games happen to appear in.
+            data[i].validation = splitting && (games[i] * 0x9E3779B97F4A7C15ULL >> 32) %
+                                                      std::uint64_t(opt.holdout) ==
+                                                  0;
             extract(eval, pos, model, data[i]);
         }
     }
 
     std::uint64_t nonzero = 0;
-    for (const Entry& e : data) nonzero += e.coeffs.size();
+    std::uint64_t validationCount = 0;
+    for (const Entry& e : data) {
+        nonzero += e.coeffs.size();
+        validationCount += e.validation ? 1 : 0;
+    }
+
+    // How many positions each weight was actually seen in.
+    //
+    // This is the number that decides whether a weight can be fitted at all,
+    // and the first run of this tuner is the argument for having it. Adam
+    // normalises every parameter's step by its own gradient magnitude --
+    // which is exactly what lets one learning rate serve weights of very
+    // different sizes, and exactly what throws away the evidence a sparse
+    // feature's small gradient carries. A weight seen in a hundred positions
+    // took the same size step as one seen in a million, and after three
+    // hundred epochs it had been driven wherever those hundred positions
+    // pointed.
+    //
+    // The result looked plausible and lost 199 +/- 38 Elo. An enemy pawn on
+    // our own second rank scored +191 for us, a pawn six ranks up scored
+    // +166 as shelter: both terms that fire in a fraction of a percent of
+    // positions, both driven to nonsense, and neither visible in a falling
+    // error curve.
+    //
+    // So: below `--min-support` a weight is held at its hand-authored value,
+    // and above it the step is scaled by the square root of the support --
+    // which is to say, by the precision of the estimate rather than by
+    // nothing at all.
+    std::vector<std::uint64_t> support(model.theta.size(), 0);
+    for (const Entry& e : data)
+        for (const auto& [index, raw] : e.coeffs) ++support[index];
 
     const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
                              std::chrono::steady_clock::now() - started)
@@ -652,7 +751,38 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
     out << " " << elapsed / 1000.0 << "s, " << double(nonzero) / double(data.size())
         << " live weights per position\n";
 
+    std::vector<std::uint64_t> sorted;
+    for (std::size_t p = 0; p < support.size(); ++p)
+        if (support[p] >= std::uint64_t(opt.minSupport)) sorted.push_back(support[p]);
+    std::sort(sorted.begin(), sorted.end());
+
+    const double reference = sorted.empty() ? 1.0 : double(sorted[sorted.size() / 2]);
+
+    std::vector<double> rate(model.theta.size(), 0.0);
+    int held = 0;
+
+    for (std::size_t p = 0; p < support.size(); ++p) {
+        if (support[p] < std::uint64_t(opt.minSupport)) {
+            ++held;
+            continue;  // rate stays 0: the weight does not move
+        }
+        rate[p] = std::sqrt(std::min(1.0, double(support[p]) / reference));
+    }
+
+    out << "support: median " << std::uint64_t(reference) << ", " << held << " of "
+        << model.theta.size() << " weights held below " << opt.minSupport << "\n";
+
+    if (!sorted.empty())
+        out << "         weakest fitted weight seen in " << sorted.front() << " positions ("
+            << std::fixed << std::setprecision(3)
+            << 100.0 * double(sorted.front()) / double(data.size()) << "%)\n";
+
     // -- the fit -----------------------------------------------------------
+    if (splitting)
+        out << "held out " << validationCount << " positions ("
+            << 100.0 * double(validationCount) / double(data.size()) << "%) from 1 game in "
+            << opt.holdout << "\n";
+
     const double k = opt.k > 0.0 ? opt.k : fit_k(data, model, opt.threads, out);
 
     // Adam. The scales here differ by orders of magnitude -- a passed pawn on
@@ -664,8 +794,14 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
     std::vector<double> v(model.theta.size(), 0.0);
     const double beta1 = 0.9, beta2 = 0.999, eps = 1e-8;
 
-    double best = error(data, model, k, opt.threads);
-    out << "epoch    0   error " << std::setprecision(6) << best << "\n";
+    double trainError = error(data, model, k, opt.threads, false);
+    double bestValidation = splitting ? error(data, model, k, opt.threads, true) : 0.0;
+    std::vector<double> bestTheta = model.theta;
+    int bestEpoch = 0;
+
+    out << "epoch    0   train " << std::setprecision(6) << trainError;
+    if (splitting) out << "   holdout " << bestValidation;
+    out << "\n";
 
     for (int epoch = 1; epoch <= opt.epochs; ++epoch) {
         gradient(data, model, k, opt.threads, grad);
@@ -676,16 +812,46 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
         for (std::size_t j = 0; j < model.theta.size(); ++j) {
             m[j] = beta1 * m[j] + (1.0 - beta1) * grad[j];
             v[j] = beta2 * v[j] + (1.0 - beta2) * grad[j] * grad[j];
-            model.theta[j] -= opt.lr * (m[j] / correction1) /
+            model.theta[j] -= rate[j] * opt.lr * (m[j] / correction1) /
                               (std::sqrt(v[j] / correction2) + eps);
         }
 
-        if (epoch % 10 == 0 || epoch == opt.epochs) {
-            const double e = error(data, model, k, opt.threads);
-            out << "epoch " << std::setw(4) << epoch << "   error " << std::setprecision(6) << e
-                << (e < best ? "" : "   (worse)") << "\n";
-            best = std::min(best, e);
+        if (epoch % 10 != 0 && epoch != opt.epochs) continue;
+
+        trainError = error(data, model, k, opt.threads, false);
+        out << "epoch " << std::setw(4) << epoch << "   train " << std::setprecision(6)
+            << trainError;
+
+        if (!splitting) {
+            out << "\n";
+            bestTheta = model.theta;
+            bestEpoch = epoch;
+            continue;
         }
+
+        // The number that decides when to stop. The training error falls for
+        // as long as there are epochs; the held-out error is the one that
+        // says whether the fit has started learning the games rather than
+        // the game.
+        const double validation = error(data, model, k, opt.threads, true);
+        out << "   holdout " << validation;
+
+        if (validation < bestValidation) {
+            bestValidation = validation;
+            bestTheta = model.theta;
+            bestEpoch = epoch;
+        } else {
+            out << "   (worse)";
+        }
+        out << "\n";
+    }
+
+    if (splitting && bestEpoch != opt.epochs) {
+        model.theta = bestTheta;
+        out << "\nkeeping epoch " << bestEpoch << ", where the held-out error was lowest"
+            << " (" << std::setprecision(6) << bestValidation << ").\n"
+            << "The later epochs fit the training games better and the held-out ones worse,\n"
+            << "which is overfitting and not progress.\n";
     }
 
     // The tables hold integers, so the fit's answer is whatever it rounds to
@@ -695,8 +861,10 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
     for (std::size_t p = 0; p < model.theta.size(); ++p)
         model.theta[p] = std::lround(model.theta[p]);
 
-    out << "rounded      error " << std::setprecision(6) << error(data, model, k, opt.threads)
-        << "\n\n";
+    out << "\nrounded      train " << std::setprecision(6)
+        << error(data, model, k, opt.threads, false);
+    if (splitting) out << "   holdout " << error(data, model, k, opt.threads, true);
+    out << "\n\n";
 
     if (opt.out.empty()) {
         report(out, model);

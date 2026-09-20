@@ -26,6 +26,7 @@
 
 #include "tools.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
@@ -68,11 +69,24 @@ struct Options {
     // is winning by a queen teaches the evaluation nothing except how to
     // agree with itself.
     int maxRecordedScore = 1500;
+
+    // At most this many positions from any one game, spread evenly across
+    // it.
+    //
+    // Every position in a game carries the same label, and they are highly
+    // correlated with each other, so eighty positions from one game are
+    // nothing like eighty observations -- they are closer to one. A fit
+    // given a million such positions from fourteen thousand games behaves
+    // like a fit given fourteen thousand samples, and with nine hundred
+    // parameters that overfits badly. Fewer positions from many more games
+    // is strictly the better trade for the same wall clock.
+    int perGame = 12;
 };
 
 struct Sample {
     std::string fen;
     double result = 0.5;  // from White's point of view
+    std::uint64_t game = 0;
 };
 
 // One game's worth of counters, summed across threads for the report.
@@ -207,10 +221,23 @@ void play_games(const Options& opt, int worker, int games,
         // towards games that end, which are the sharp ones.
         if (result < 0.0) result = 0.5;
 
-        for (std::string& fen : pending) samples.push_back(Sample{std::move(fen), result});
+        // Spread the sample evenly over the game rather than taking the
+        // first N: the opening and the endgame are different problems, and
+        // a set drawn only from move 10 to move 20 would say so.
+        const std::uint64_t id = (std::uint64_t(worker) << 40) | std::uint64_t(g);
+        const int keep = opt.perGame > 0 ? std::min<int>(opt.perGame, int(pending.size()))
+                                         : int(pending.size());
+
+        for (int n = 0; n < keep; ++n) {
+            const std::size_t at =
+                keep == int(pending.size())
+                    ? std::size_t(n)
+                    : std::size_t(double(n) * double(pending.size() - 1) / double(keep - 1 ? keep - 1 : 1));
+            samples.push_back(Sample{pending[at], result, id});
+        }
 
         stats.games.fetch_add(1, std::memory_order_relaxed);
-        stats.positions.fetch_add(pending.size(), std::memory_order_relaxed);
+        stats.positions.fetch_add(std::uint64_t(keep), std::memory_order_relaxed);
         if (result == 1.0)
             stats.whiteWins.fetch_add(1, std::memory_order_relaxed);
         else if (result == 0.0)
@@ -240,6 +267,7 @@ bool parse(const std::vector<std::string>& args, Options& opt, std::ostream& out
         else if (a == "--out") ok = next(opt.out);
         else if (a == "--resign-score") ok = next(opt.resignScore);
         else if (a == "--resign-plies") ok = next(opt.resignPlies);
+        else if (a == "--per-game") ok = next(opt.perGame);
         else {
             out << "unknown option: " << a << "\n";
             return false;
@@ -296,12 +324,12 @@ int datagen(const std::vector<std::string>& args, std::ostream& out) {
     }
 
     file << "# Horizon self-play, " << opt.games << " games at " << opt.nodes << " nodes/move\n";
-    file << "# <fen> ; <result from White's point of view>\n";
+    file << "# <fen> ; <result from White's point of view> ; <game id>\n";
 
     std::uint64_t written = 0;
     for (const auto& chunk : perThread)
         for (const Sample& s : chunk) {
-            file << s.fen << " ; " << s.result << "\n";
+            file << s.fen << " ; " << s.result << " ; " << s.game << "\n";
             ++written;
         }
 
@@ -316,7 +344,8 @@ int datagen(const std::vector<std::string>& args, std::ostream& out) {
         << "  W " << stats.whiteWins.load() << "  D " << stats.draws.load() << "  B "
         << stats.blackWins.load() << "   adjudicated " << stats.adjudicated.load() << "\n"
         << "  " << written << " positions written ("
-        << (games ? double(written) / double(games) : 0.0) << " per game)\n";
+        << (games ? double(written) / double(games) : 0.0) << " per game, at most "
+        << opt.perGame << ")\n";
 
     return 0;
 }
