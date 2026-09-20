@@ -1,0 +1,30 @@
+[project]
+name = "horizon-server"
+version = "0.1.0"
+description = "Horizon's FastAPI backend: engine pool, live games, archive"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "sqlalchemy[asyncio]>=2.0",
+    "aiosqlite>=0.20",
+]
+
+[project.optional-dependencies]
+# Postgres for the hosted deployment; sqlite is the default and needs nothing.
+postgres = ["asyncpg>=0.29"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "httpx>=0.27"]
+
+[project.scripts]
+horizon-server = "horizon_server.main:run"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["horizon_server*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

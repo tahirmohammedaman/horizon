@@ -51,6 +51,12 @@ testing/*.db
 testing/*.db-wal
 testing/*.db-shm
 
+# --- backend scratch ---
+# The archive of played games is local state, not a fixture.
+server/*.db
+server/*.db-wal
+server/*.db-shm
+
 # --- python ---
 __pycache__/
 *.py[cod]
