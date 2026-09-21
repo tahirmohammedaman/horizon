@@ -1,0 +1,7 @@
+# Training runs on the G14 (CUDA); the CPU build is enough to smoke-test the
+# pipeline and to write the parity fixture. Python 3.12+; verified on 3.14.
+#   CUDA:  pip install torch --index-url https://download.pytorch.org/whl/cu124
+#   CPU:   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.5
+numpy>=2.0
+zstandard>=0.22
