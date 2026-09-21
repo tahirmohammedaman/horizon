@@ -424,6 +424,19 @@ TEST_CASE("eval - one attacker is not an attack") {
     CHECK(eval.evaluate(lone) > focused);
 }
 
+TEST_CASE("eval - a threatened piece costs its owner") {
+    // The same pawn one square apart: on e4 it attacks the knight on d5,
+    // which nothing defends; on e3 it attacks nothing. The difference is a
+    // pawn threat and a hanging piece, less whatever the pawn's own square
+    // is worth -- which is small next to both.
+    const Value threat = eval_of("4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1");
+    const Value quiet = eval_of("4k3/8/8/3n4/8/4P3/8/4K3 w - - 0 1");
+    CHECK(threat - quiet > (params::threat_by_pawn_eg + params::threat_hanging_eg) / 2);
+
+    // And it is the attacker's: with colours swapped, the sign goes with them.
+    CHECK(eval_of(mirror("4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1")) == threat);
+}
+
 TEST_CASE("eval - phase runs from all pieces to bare kings") {
     // Out-of-range phases are the kind of thing that only happens in a real
     // game, in an endgame nobody was looking at, after a promotion.

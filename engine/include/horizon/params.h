@@ -207,6 +207,21 @@ HORIZON_PARAM(king_danger_min_attackers, 2, 1, 4);
 // Each undefended square in the king's own zone that the enemy attacks.
 HORIZON_PARAM(king_zone_weakness, 6, 0, 40);
 
+// Threats: a piece attacked by something worth less than it, or by anything
+// at all when nothing defends it. Scored for the attacker, per piece
+// attacked. The evaluation runs at the end of quiescence, where the side to
+// move has already had its chance to capture; what is left are threats it
+// could not cash in, and a side facing two of them can usually answer only
+// one.
+HORIZON_PARAM(threat_by_pawn_mg, 55, 0, 200);   // a knight, bishop, rook or queen
+HORIZON_PARAM(threat_by_pawn_eg, 40, 0, 200);
+HORIZON_PARAM(threat_by_minor_mg, 45, 0, 200);  // a rook or queen
+HORIZON_PARAM(threat_by_minor_eg, 35, 0, 200);
+HORIZON_PARAM(threat_by_rook_mg, 40, 0, 200);   // a queen
+HORIZON_PARAM(threat_by_rook_eg, 30, 0, 200);
+HORIZON_PARAM(threat_hanging_mg, 35, 0, 200);   // any piece but a pawn, undefended
+HORIZON_PARAM(threat_hanging_eg, 20, 0, 200);
+
 }  // namespace horizon::params
 
 #endif  // HORIZON_PARAMS_H

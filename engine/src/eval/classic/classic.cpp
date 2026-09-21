@@ -32,6 +32,7 @@ public:
             const Bitboard around = attacks_bb<KING>(king) | king;
             kingZone_[c] = around | (c == WHITE ? shift<NORTH>(around) : shift<SOUTH>(around));
             kingAttacks_[c] = around;
+            attacked_[c] = pawnAttacks_[c] | attacks_bb<KING>(king);
         }
     }
 
@@ -49,6 +50,7 @@ public:
         }
 
         score += king_safety(WHITE) - king_safety(BLACK);
+        score += threats(WHITE) - threats(BLACK);
 
         return interpolate(score, phase());
     }
@@ -96,6 +98,10 @@ private:
             const Square s = pop_lsb(b);
             const Bitboard attacks = attacks_bb<Pt>(s, occupied);
             const int reach = popcount(attacks & area);
+
+            attacked_[c] |= attacks;
+            if constexpr (Pt == KNIGHT || Pt == BISHOP) attackedByMinor_[c] |= attacks;
+            if constexpr (Pt == ROOK) attackedByRook_[c] |= attacks;
 
             // Note the attack on the enemy king's zone while we are here.
             if (const Bitboard zone = attacks & kingZone_[~c]) {
@@ -193,6 +199,26 @@ private:
         return score;
     }
 
+    // What `c` threatens: enemy pieces attacked by something cheaper, and
+    // enemy pieces attacked and not defended at all. Needs every piece of
+    // both colours walked first, like king safety, because "defended" is a
+    // question about the other side's attacks.
+    Score threats(Color c) const {
+        const Color them = ~c;
+        const Bitboard targets = pos_.pieces(them) & ~pos_.pieces(them, PAWN, KING);
+        const Bitboard heavy = pos_.pieces(them, ROOK, QUEEN);
+
+        const int byPawn = popcount(targets & pawnAttacks_[c]);
+        const int byMinor = popcount(heavy & attackedByMinor_[c]);
+        const int byRook = popcount(pos_.pieces(them, QUEEN) & attackedByRook_[c]);
+        const int hanging = popcount(targets & attacked_[c] & ~attacked_[them]);
+
+        return Score{params::threat_by_pawn_mg, params::threat_by_pawn_eg} * byPawn +
+               Score{params::threat_by_minor_mg, params::threat_by_minor_eg} * byMinor +
+               Score{params::threat_by_rook_mg, params::threat_by_rook_eg} * byRook +
+               Score{params::threat_hanging_mg, params::threat_hanging_eg} * hanging;
+    }
+
     // Pawn shelter in front of the king, and the enemy pawns coming for it.
     // Measured on the king's file and its two neighbours, because that is the
     // width of the hole a king falls through.
@@ -252,6 +278,12 @@ private:
     int kingAttackers_[COLOR_NB]{};
     int kingAttackWeight_[COLOR_NB]{};
     int kingZoneAttacks_[COLOR_NB]{};
+
+    // Everything each side attacks, and what its minors and rooks attack on
+    // their own, for the threat terms. Pawns and the king are in the first.
+    Bitboard attacked_[COLOR_NB]{};
+    Bitboard attackedByMinor_[COLOR_NB]{};
+    Bitboard attackedByRook_[COLOR_NB]{};
 };
 
 // Material, untapered. Kept separate from the positional terms so that the
