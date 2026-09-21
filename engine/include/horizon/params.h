@@ -222,6 +222,22 @@ HORIZON_PARAM(threat_by_rook_eg, 30, 0, 200);
 HORIZON_PARAM(threat_hanging_mg, 35, 0, 200);   // any piece but a pawn, undefended
 HORIZON_PARAM(threat_hanging_eg, 20, 0, 200);
 
+// Passed pawns, beyond the rank table in terms.h. Both scale with how far up
+// the pawn is -- 5r - 13 from the fourth rank on, zero before it -- because a
+// pawn on the third rank is a long way from anything either king can do
+// about it.
+//
+// King proximity, endgame only and in quarters of a centipawn per square of
+// distance to the square in front of the pawn: the enemy king far away is
+// worth more than our own king near, because the enemy king is the one that
+// stops it.
+HORIZON_PARAM(passed_king_them, 9, 0, 40);
+HORIZON_PARAM(passed_king_us, 4, 0, 40);
+// The square in front is empty and the enemy does not attack it: the pawn
+// can actually move.
+HORIZON_PARAM(passed_free_mg, 2, 0, 20);
+HORIZON_PARAM(passed_free_eg, 4, 0, 20);
+
 }  // namespace horizon::params
 
 #endif  // HORIZON_PARAMS_H

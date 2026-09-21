@@ -51,6 +51,7 @@ public:
 
         score += king_safety(WHITE) - king_safety(BLACK);
         score += threats(WHITE) - threats(BLACK);
+        score += passed(WHITE) - passed(BLACK);
 
         return interpolate(score, phase());
     }
@@ -217,6 +218,32 @@ private:
                Score{params::threat_by_minor_mg, params::threat_by_minor_eg} * byMinor +
                Score{params::threat_by_rook_mg, params::threat_by_rook_eg} * byRook +
                Score{params::threat_hanging_mg, params::threat_hanging_eg} * hanging;
+    }
+
+    // What a passed pawn is worth beyond its rank: who is closer to it, and
+    // whether it can move. Not in the pawn hash, because it depends on the
+    // kings and the pieces, which is also why it runs after the piece loop.
+    Score passed(Color c) const {
+        const Color them = ~c;
+        Score score;
+
+        for (Bitboard b = pawns_.passed[c]; b;) {
+            const Square s = pop_lsb(b);
+            const int r = int(relative_rank(c, s));
+            if (r < int(RANK_4)) continue;
+
+            const int w = 5 * r - 13;
+            const Square stop = s + pawn_push(c);
+
+            const int theirs = std::min(distance(pos_.square<KING>(them), stop), 5);
+            const int ours = std::min(distance(pos_.square<KING>(c), stop), 5);
+            score += Score{0, (theirs * params::passed_king_them - ours * params::passed_king_us) * w / 4};
+
+            if (!(pos_.pieces() & stop) && !(attacked_[them] & stop))
+                score += Score{params::passed_free_mg, params::passed_free_eg} * w;
+        }
+
+        return score;
     }
 
     // Pawn shelter in front of the king, and the enemy pawns coming for it.
