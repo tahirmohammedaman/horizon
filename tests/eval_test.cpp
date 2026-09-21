@@ -369,18 +369,23 @@ TEST_CASE("eval - shelter and storm apply only in the middlegame") {
     // score of zero -- the commonest position on the board, silently not
     // counted.
     //
-    // The sign and ordering claims below are the hand-authored v1 table's
-    // design intent, not a structural fact -- unlike the .eg == 0 checks
-    // above. D38: Storm[1] fits to the same implausible sign on two
-    // independent datasets and the table it sits in still SPRT-accepted at
-    // +38 Elo, so this is WARN rather than CHECK: worth seeing, not worth
-    // blocking a measured gain over.
+    // The sign and ordering claims below are about fitted numbers, not a
+    // structural fact -- unlike the .eg == 0 checks above -- so they are
+    // WARN: worth seeing after a refit, not a reason to block one (D38).
     WARN(terms::Shelter[1].mg > 0);
     WARN(terms::Shelter[0].mg < 0);                     // no pawn on the file at all is worst
     WARN(terms::Shelter[1].mg > terms::Shelter[4].mg);  // closer is better
 
-    WARN(terms::Storm[1].mg < 0);
-    WARN(terms::Storm[1].mg < terms::Storm[4].mg);  // closer is worse
+    // A storm pawn is dangerous while it can still meet our shelter pawns
+    // and open a file -- ranks 3 and 4 from our side. One that has already
+    // reached our second rank got past them: it opens nothing, it is
+    // usually blockaded by the king itself, and it is a target. The v1
+    // table scored it as the worst case; two independent Texel fits both
+    // put it at +190, and the fitted value beat the hand one head to head
+    // (D39). This is the shape that was measured, not the one assumed.
+    WARN(terms::Storm[3].mg < 0);
+    WARN(terms::Storm[4].mg < 0);
+    WARN(terms::Storm[1].mg > terms::Storm[3].mg);
 }
 
 TEST_CASE("eval - a king in the middlegame belongs behind its pawns") {
@@ -394,11 +399,15 @@ TEST_CASE("eval - a king in the middlegame belongs behind its pawns") {
     // king's own table and the shelter term say the same thing here, and the
     // test claims only what they agree on.
     //
-    // Downstream of the Storm[1] sign flip (D38): WARN rather than CHECK for
-    // the same reason as the table-shape tests above.
-    const Value behind = score("3qk3/8/8/8/8/8/5PPP/3Q2K1 w - - 0 1");
-    const Value exposed = score("3qk3/8/8/3K4/8/8/5PPP/3Q4 w - - 0 1");
-    WARN(behind > exposed);
+    // It has to actually be a middlegame. The first version had two queens
+    // and nothing else, which is phase 8 of 24 -- mostly endgame, where a
+    // centralised king is *right* -- and it began failing once the king
+    // tables were fitted. D38 blamed Storm[1]; there is not a black pawn on
+    // the board. With rooks and knights on, every build since the first
+    // king table agrees by well over a hundred centipawns.
+    const Value behind = score("rn1qk1nr/8/8/8/8/8/5PPP/RN1Q1RKN w - - 0 1");
+    const Value exposed = score("rn1qk1nr/8/8/3K4/8/8/5PPP/RN1Q1R1N w - - 0 1");
+    CHECK(behind > exposed);
 }
 
 TEST_CASE("eval - one attacker is not an attack") {
