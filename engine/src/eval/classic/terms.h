@@ -33,29 +33,29 @@ namespace horizon::terms {
 // adds for mobility will happily shuffle a piece into a corner as long as
 // nothing else changes.
 HORIZON_WEIGHTS(Score, KnightMobility) = {
-    {-40, -40}, {-25, -25}, {-10, -10}, {0, 0}, {6, 6}, {12, 12}, {17, 17}, {20, 20}, {22, 22},
+    {-24, -61}, { -4, -16}, {  5,   2}, {8, 12}, {16, 22}, {20, 26}, {24, 32}, {28, 22}, {48, -2},
 };
 HORIZON_REGISTER_WEIGHTS(KnightMobility, 2);
 
 HORIZON_WEIGHTS(Score, BishopMobility) = {
-    {-35, -40}, {-20, -25}, {-6, -10}, {2, 0},  {8, 8},   {13, 15}, {17, 20},
-    {21, 25},   {23, 28},   {25, 30},  {26, 32}, {27, 33}, {28, 34}, {29, 35},
+    {-30, -29}, {-18,  12}, { 0,   9}, {8, 20},  {12, 30},   {16, 36}, {22, 43},
+    {29, 41},   {28, 44},   {26, 42},  {43, 35}, {15, 38}, {40, 40}, {50, -14},
 };
 HORIZON_REGISTER_WEIGHTS(BishopMobility, 2);
 
 // Rook mobility is worth much more in the endgame, where an open board is
 // what a rook is for, and comparatively little in a blocked middlegame.
 HORIZON_WEIGHTS(Score, RookMobility) = {
-    {-30, -45}, {-18, -25}, {-8, -8}, {-2, 5},  {0, 16},  {3, 26},  {6, 34}, {9, 40},
-    {11, 45},   {13, 49},   {14, 52}, {15, 55}, {16, 57}, {17, 58}, {18, 60},
+    {-34, -15}, {-20,  24}, {-12, 42}, {-4, 64},  {0, 78},  {2, 82},  {7, 86}, {8, 91},
+    {16, 92},   {20, 97},   {20, 97}, {34, 92}, {24, 98}, {12, 100}, {102, 70},
 };
 HORIZON_REGISTER_WEIGHTS(RookMobility, 2);
 
 HORIZON_WEIGHTS(Score, QueenMobility) = {
-    {-20, -35}, {-12, -20}, {-6, -10}, {-2, 0},  {1, 8},   {3, 14},  {5, 20},
-    {7, 24},    {8, 27},    {9, 30},   {10, 32}, {11, 34}, {12, 36}, {13, 37},
-    {13, 38},   {14, 39},   {14, 40},  {15, 41}, {15, 42}, {16, 43}, {16, 43},
-    {17, 44},   {17, 44},   {18, 45},  {18, 45}, {19, 46}, {19, 46}, {20, 47},
+    { 14, -35}, { 15,  34}, {16,  45}, {22, 39},  {28, 21},   {24, 104},  {34, 42},
+    {40, 66},    {30, 91},    {44, 66},   {32, 118}, {40, 120}, {37, 110}, {56, 108},
+    {42, 134},   {76, 90},   {43, 150},  {41, 140}, {36, 138}, {94, 106}, {29, 132},
+    {100, 81},   {76, 96},   {75, 90},  {60, 96}, {72, 108}, {19, 46}, {20, 47},
 };
 HORIZON_REGISTER_WEIGHTS(QueenMobility, 2);
 
@@ -67,12 +67,12 @@ HORIZON_REGISTER_WEIGHTS(QueenMobility, 2);
 // that could blockade it are gone.
 HORIZON_WEIGHTS(Score, PassedPawn) = {
     {0, 0},      // rank 1, where no pawn stands
-    {0, 0},      // rank 2, still at home
-    {5, 15},     //
-    {15, 35},    //
-    {35, 70},    //
-    {70, 120},   //
-    {130, 200},  // rank 7, one square away
+    {12, 1},      // rank 2, still at home
+    {4, 20},     //
+    {13, 46},    //
+    {19, 83},    //
+    {39, 118},   //
+    {103, 182},  // rank 7, one square away
     {0, 0},      // rank 8, where it is no longer a pawn
 };
 HORIZON_REGISTER_WEIGHTS(PassedPawn, 2);
@@ -81,7 +81,7 @@ HORIZON_REGISTER_WEIGHTS(PassedPawn, 2);
 // for a phalanx, which is worth roughly twice a single supporter. Worth more
 // the further up the board, where a chain is a spearhead rather than a wall.
 HORIZON_WEIGHTS(Score, Connected) = {
-    {0, 0}, {5, 2}, {8, 3}, {10, 5}, {18, 12}, {30, 25}, {50, 45}, {0, 0},
+    {0, 0}, {4, 0}, {6, 6}, { 8, 5}, {18, 12}, {36, 20}, {34, 64}, {0, 0},
 };
 HORIZON_REGISTER_WEIGHTS(Connected, 2);
 
@@ -113,13 +113,13 @@ constexpr int KingAttackWeight[PIECE_TYPE_NB] = {
 // is nothing left to be sheltered from, and a king that stays behind its
 // pawns in an endgame is a king losing the endgame.
 HORIZON_WEIGHTS(Score, Shelter) = {
-    {-18, 0},  // 0: no pawn on the file
-    {11, 0},   // 1: second rank -- directly in front of a castled king
+    {-16, 0},  // 0: no pawn on the file
+    {10, 0},   // 1: second rank -- directly in front of a castled king
     {7, 0},    // 2: third rank, one square advanced
-    {1, 0},    // 3
-    {-4, 0},   // 4
-    {-9, 0},   // 5
-    {-13, 0},  // 6: far up the board, which is no shelter at all
+    {-2, 0},    // 3
+    {-7, 0},   // 4
+    {-10, 0},   // 5
+    { 28, 0},  // 6: far up the board, which is no shelter at all
     {0, 0},    // 7: unreachable; a pawn cannot stand on the eighth rank
 };
 HORIZON_REGISTER_WEIGHTS(Shelter, 2);
@@ -129,13 +129,13 @@ HORIZON_REGISTER_WEIGHTS(Shelter, 2);
 // reached our second rank. Close is worse, because it is about to open a file
 // next to the king.
 HORIZON_WEIGHTS(Score, Storm) = {
-    {0, 0},    // 0: no enemy pawn on the file
-    {-20, 0},  // 1: already on our second rank
-    {-13, 0},  // 2
-    {-7, 0},   // 3
-    {-3, 0},   // 4
-    {-1, 0},   // 5
-    {0, 0},    // 6
+    {-12, 0},    // 0: no enemy pawn on the file
+    { 86, 0},  // 1: already on our second rank
+    { 18, 0},  // 2
+    {-9, 0},   // 3
+    {-11, 0},   // 4
+    {-4, 0},   // 5
+    {-8, 0},    // 6
     {0, 0},    // 7
 };
 HORIZON_REGISTER_WEIGHTS(Storm, 2);
