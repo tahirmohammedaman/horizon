@@ -51,6 +51,7 @@ add_library(horizon_core STATIC
     engine/src/core/movegen.cpp
     engine/src/core/notation.cpp
     engine/src/core/perft.cpp
+    engine/src/core/packed.cpp
     engine/src/eval/classic/classic.cpp
     engine/src/eval/classic/weights.cpp
     engine/src/search/params.cpp
@@ -60,6 +61,7 @@ add_library(horizon_core STATIC
     engine/src/search/search.cpp
     engine/src/tools/datagen.cpp
     engine/src/tools/texel.cpp
+    engine/src/tools/pack.cpp
     engine/src/uci/uci.cpp
 )
 

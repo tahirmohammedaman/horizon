@@ -19,10 +19,10 @@
 //    are not positions this engine would choose, and there are far more of
 //    them per game than of anything else.
 //
-// This is a smaller cousin of the `datagen` the NNUE pipeline needs in M12,
-// which will want both the search score and the result in a packed binary
-// record. Text and a result is all Texel needs, and the two can converge when
-// there is a second consumer.
+// Two output formats. `epd` is text, one position per line, and is what
+// Texel reads. `packed` is the 32-byte record in `horizon/packed.h`, which is
+// what the network trains from -- the same positions, the same filters, the
+// same score and result, only smaller and with no parsing on the read side.
 
 #include <algorithm>
 #include <atomic>
@@ -39,6 +39,7 @@
 
 #include "horizon/movegen.h"
 #include "horizon/notation.h"
+#include "horizon/packed.h"
 #include "horizon/position.h"
 #include "horizon/random.h"
 #include "horizon/search.h"
@@ -58,6 +59,7 @@ struct Options {
     std::uint64_t seed = 0;
     std::string book;
     std::string out = "quiet.epd";
+    bool packed = false;
 
     // A game is adjudicated once both sides have agreed for this many plies
     // that it is decided by at least this much. At 5000 nodes most games are
@@ -85,7 +87,8 @@ struct Options {
 };
 
 struct Sample {
-    std::string fen;
+    std::string fen;  // empty in packed mode
+    PackedPosition record;
     double result = 0.5;  // from White's point of view
     int score = 0;        // the search's own score, also from White's
     std::uint64_t game = 0;
@@ -178,7 +181,12 @@ void play_games(const Options& opt, int worker, int games,
 
         driver->clear();
 
-        std::vector<std::pair<std::string, int>> pending;
+        struct Pending {
+            std::string fen;
+            PackedPosition record;
+            int score;
+        };
+        std::vector<Pending> pending;
         double result = -1.0;
         int decisiveFor = 0;
         int decisiveSign = 0;
@@ -211,7 +219,9 @@ void play_games(const Options& opt, int worker, int games,
             // amount the search is worth. Blending the two is what the NNUE
             // pipeline will do for the same reason (SPEC 8.2); the tuner's
             // --lambda picks the mix.
-            if (quiet) pending.emplace_back(pos.fen(), white);
+            if (quiet)
+                pending.push_back(Pending{opt.packed ? std::string() : pos.fen(),
+                                          pack(pos, white, PACKED_UNKNOWN), white});
 
             // Adjudication. The tail of a decided game is the least useful
             // data in it, and at these node counts there is a lot of tail.
@@ -245,7 +255,11 @@ void play_games(const Options& opt, int worker, int games,
                                        ? std::size_t(n)
                                        : std::size_t(double(n) * double(pending.size() - 1) /
                                                      double(keep - 1 ? keep - 1 : 1));
-            samples.push_back(Sample{pending[at].first, result, pending[at].second, id});
+            Sample s{pending[at].fen, pending[at].record, result, pending[at].score, id};
+            s.record.result = result == 1.0   ? PACKED_WHITE_WIN
+                              : result == 0.0 ? PACKED_BLACK_WIN
+                                              : PACKED_DRAW;
+            samples.push_back(std::move(s));
         }
 
         stats.games.fetch_add(1, std::memory_order_relaxed);
@@ -291,7 +305,15 @@ bool parse(const std::vector<std::string>& args, Options& opt, std::ostream& out
             ok = next(opt.resignPlies);
         else if (a == "--per-game")
             ok = next(opt.perGame);
-        else {
+        else if (a == "--format") {
+            std::string f;
+            ok = next(f);
+            if (ok && f != "epd" && f != "packed") {
+                out << "--format is epd or packed, not " << f << "\n";
+                return false;
+            }
+            opt.packed = f == "packed";
+        } else {
             out << "unknown option: " << a << "\n";
             return false;
         }
@@ -339,23 +361,33 @@ int datagen(const std::vector<std::string>& args, std::ostream& out) {
 
     for (std::thread& w : workers) w.join();
 
-    std::ofstream file(opt.out);
+    std::ofstream file(opt.out, opt.packed ? std::ios::binary : std::ios::out);
     if (!file) {
         out << "could not write " << opt.out << "\n";
         return 1;
     }
 
-    file << "# Horizon self-play, " << opt.games << " games at " << opt.nodes
-         << " nodes/move\n";
-    file << "# <fen> ; <result> ; <search score> ; <game id>"
-            "   (result and score from White's point of view)\n";
-
     std::uint64_t written = 0;
-    for (const auto& chunk : perThread)
-        for (const Sample& s : chunk) {
-            file << s.fen << " ; " << s.result << " ; " << s.score << " ; " << s.game << "\n";
-            ++written;
-        }
+
+    if (opt.packed) {
+        for (const auto& chunk : perThread)
+            for (const Sample& s : chunk) {
+                file.write(reinterpret_cast<const char*>(&s.record), sizeof(s.record));
+                ++written;
+            }
+    } else {
+        file << "# Horizon self-play, " << opt.games << " games at " << opt.nodes
+             << " nodes/move\n";
+        file << "# <fen> ; <result> ; <search score> ; <game id>"
+                "   (result and score from White's point of view)\n";
+
+        for (const auto& chunk : perThread)
+            for (const Sample& s : chunk) {
+                file << s.fen << " ; " << s.result << " ; " << s.score << " ; " << s.game
+                     << "\n";
+                ++written;
+            }
+    }
 
     const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
                              std::chrono::steady_clock::now() - start)

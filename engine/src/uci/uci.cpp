@@ -428,6 +428,12 @@ int run_command(const std::vector<std::string>& args, std::ostream& out) {
     if (args[0] == "texel")
         return tools::texel(std::vector<std::string>(args.begin() + 1, args.end()), out);
 
+    if (args[0] == "pack")
+        return tools::pack(std::vector<std::string>(args.begin() + 1, args.end()), out);
+
+    if (args[0] == "unpack")
+        return tools::unpack(std::vector<std::string>(args.begin() + 1, args.end()), out);
+
     if (args[0] == "perft") {
         const int depth = args.size() > 1 ? std::stoi(args[1]) : 1;
 
