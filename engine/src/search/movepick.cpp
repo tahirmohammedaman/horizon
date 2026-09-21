@@ -38,8 +38,12 @@ MovePicker::MovePicker(const Position& pos, Move ttMove, const ButterflyHistory&
 }
 
 MovePicker::MovePicker(const Position& pos, Move ttMove, const ButterflyHistory& history,
-                       const CaptureHistory& captureHistory)
-    : pos_(pos), history_(&history), captureHistory_(&captureHistory), ttMove_(ttMove) {
+                       const CaptureHistory& captureHistory, bool checks)
+    : pos_(pos),
+      history_(&history),
+      captureHistory_(&captureHistory),
+      ttMove_(ttMove),
+      checks_(checks && !pos.checkers()) {
     // In quiescence the TT move is only worth following if it is the kind of
     // move this search would have generated anyway.
     const bool ttUsable =
@@ -229,6 +233,26 @@ Move MovePicker::next_move(bool skipQuiets) {
                     // material outright; they are dropped rather than deferred.
                     if (!pos_.see_ge(m, VALUE_ZERO)) continue;
 
+                    return m;
+                }
+                stage_ = checks_ ? QCHECK_INIT : DONE;
+                continue;
+
+            case QCHECK_INIT:
+                cur_ = moves_;
+                end_ = generate<QUIET_CHECKS>(pos_, cur_);
+                stage_ = QCHECK;
+                continue;
+
+            // Unordered: there are rarely more than a handful, and the node
+            // usually either stands pat or finds its answer among captures.
+            // A check that hangs the checking piece is dropped for the same
+            // reason a losing capture is.
+            case QCHECK:
+                while (cur_ < end_) {
+                    const Move m = (cur_++)->move;
+                    if (m == ttMove_ || !pos_.see_ge(m, VALUE_ZERO)) continue;
+                    lastWasQuiet_ = true;
                     return m;
                 }
                 stage_ = DONE;

@@ -189,7 +189,7 @@ void Search<Eval>::update_quiet_stats(int ply, Move best, const Move* tried, int
 // the middle of an exchange and the engine hangs material constantly.
 template <EvalPolicy Eval>
 template <typename Search<Eval>::NodeType NT>
-Value Search<Eval>::qsearch(Position& pos, Value alpha, Value beta, int ply) {
+Value Search<Eval>::qsearch(Position& pos, Value alpha, Value beta, int ply, int qsPly) {
     constexpr bool PvNode = NT == PV;
 
     nodes_.fetch_add(1, std::memory_order_relaxed);
@@ -204,11 +204,11 @@ Value Search<Eval>::qsearch(Position& pos, Value alpha, Value beta, int ply) {
     if constexpr (PvNode) pvLength_[ply] = ply;
 
     const bool inCheck = bool(pos.checkers());
+    const bool checks = !inCheck && qsPly < params::qsearch_check_plies;
 
-    // Quiescence stores at two depths so that a result found while in check --
-    // where every move was searched -- is not reused at a ply that only looked
-    // at captures.
-    const int ttDepth = inCheck ? DEPTH_QS_CHECKS : DEPTH_QS_NO_CHECKS;
+    // Quiescence stores at two depths so that a result found while searching
+    // checks or evasions is not reused at a ply that only looked at captures.
+    const int ttDepth = inCheck || checks ? DEPTH_QS_CHECKS : DEPTH_QS_NO_CHECKS;
 
     const TTData tte = tt_.probe(pos.key());
     const Value ttScore = tte.is_hit ? score_from_tt(tte.score, ply) : VALUE_NONE;
@@ -243,7 +243,7 @@ Value Search<Eval>::qsearch(Position& pos, Value alpha, Value beta, int ply) {
 
     stack_[ply].staticEval = rawEval;
 
-    MovePicker mp(pos, tte.is_hit ? tte.move : Move::none(), history_, captureHistory_);
+    MovePicker mp(pos, tte.is_hit ? tte.move : Move::none(), history_, captureHistory_, checks);
 
     Move bestMove = Move::none();
     int legalMoves = 0;
@@ -253,8 +253,11 @@ Value Search<Eval>::qsearch(Position& pos, Value alpha, Value beta, int ply) {
         ++legalMoves;
 
         // Delta pruning: even winning this piece outright, plus a margin for
-        // whatever positional gain might follow, would not reach alpha.
-        if (!inCheck && best > VALUE_MATED_IN_MAX_PLY && m.type_of() != PROMOTION) {
+        // whatever positional gain might follow, would not reach alpha. Not
+        // for a quiet check: it wins nothing to measure, and a check that
+        // mates is exactly what it is there to find when material is short.
+        if (!inCheck && best > VALUE_MATED_IN_MAX_PLY && m.type_of() != PROMOTION &&
+            !mp.last_was_quiet()) {
             const Value captured =
                 m.type_of() == EN_PASSANT ? PawnValue : PieceValue[pos.piece_on(m.to_sq())];
 
@@ -268,7 +271,7 @@ Value Search<Eval>::qsearch(Position& pos, Value alpha, Value beta, int ply) {
 
         eval_.on_make_move(pos, m);
         pos.do_move(m);
-        const Value score = -qsearch<NT>(pos, -beta, -alpha, ply + 1);
+        const Value score = -qsearch<NT>(pos, -beta, -alpha, ply + 1, qsPly + 1);
         pos.undo_move(m);
         eval_.on_unmake_move();
 

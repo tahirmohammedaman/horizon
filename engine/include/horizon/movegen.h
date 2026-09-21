@@ -26,7 +26,9 @@
 
 namespace horizon {
 
-enum GenType { CAPTURES, QUIETS, EVASIONS, NON_EVASIONS, LEGAL };
+// QUIET_CHECKS is the subset of QUIETS that gives check. Like QUIETS it is
+// only valid when the side to move is not in check.
+enum GenType { CAPTURES, QUIETS, QUIET_CHECKS, EVASIONS, NON_EVASIONS, LEGAL };
 
 // 218 is the highest legal move count found for any reachable position.
 constexpr std::size_t MAX_MOVES = 256;

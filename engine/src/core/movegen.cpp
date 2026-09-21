@@ -1,5 +1,7 @@
 #include "horizon/movegen.h"
 
+#include <cassert>
+
 #include "horizon/attacks.h"
 #include "horizon/bitboard.h"
 
@@ -181,6 +183,26 @@ template ExtMove* generate<NON_EVASIONS>(const Position&, ExtMove*);
 // Only three kinds of pseudo-legal move can turn out to be illegal: a pinned
 // piece leaving its ray, a king stepping into attack, and en passant. Testing
 // only those keeps the filter off the critical path for the other 95%.
+// Quiet moves filtered by gives_check(), rather than a generator of its own.
+//
+// A dedicated generator -- direct checks from the check squares, discovered
+// checks from the blockers of the enemy king -- is faster and is also a
+// second implementation of "does this move give check", which is exactly
+// the question bug 5 in PROGRESS was about. gives_check() is O(1), tested
+// against making the move, and already trusted by the search on every node.
+// Quiet checks are generated at one quiescence ply per line, so the saving
+// would be small and the risk would not.
+template <>
+ExtMove* generate<QUIET_CHECKS>(const Position& pos, ExtMove* moveList) {
+    assert(!pos.checkers());
+
+    ExtMove* const end = generate<QUIETS>(pos, moveList);
+    ExtMove* out = moveList;
+    for (ExtMove* p = moveList; p != end; ++p)
+        if (pos.gives_check(p->move)) *out++ = *p;
+    return out;
+}
+
 template <>
 ExtMove* generate<LEGAL>(const Position& pos, ExtMove* moveList) {
     const Color us = pos.side_to_move();

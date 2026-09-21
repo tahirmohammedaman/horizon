@@ -117,8 +117,10 @@ private:
     template <NodeType NT>
     Value negamax(Position& pos, Value alpha, Value beta, int depth, int ply);
 
+    // `qsPly` counts quiescence plies from where the main search handed over,
+    // so the first one can search quiet checks.
     template <NodeType NT>
-    Value qsearch(Position& pos, Value alpha, Value beta, int ply);
+    Value qsearch(Position& pos, Value alpha, Value beta, int ply, int qsPly = 0);
 
     // One aspiration-windowed iteration over the root move list.
     Value root_search(Position& pos, int depth, Value alpha, Value beta);

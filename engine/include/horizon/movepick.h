@@ -37,11 +37,10 @@ public:
                const CaptureHistory& captureHistory, const ContinuationRows& continuation,
                const Killers& killers, Move counterMove);
 
-    // Quiescence: captures and promotions, or every evasion while in check.
-    // Quiet checks at the first quiescence ply are Tier 1 in the spec and are
-    // not implemented yet; they need a QUIET_CHECKS generator.
+    // Quiescence: captures and promotions, then quiet checks when `checks`
+    // is set -- or every evasion while in check.
     MovePicker(const Position& pos, Move ttMove, const ButterflyHistory& history,
-               const CaptureHistory& captureHistory);
+               const CaptureHistory& captureHistory, bool checks = false);
 
     MovePicker(const MovePicker&) = delete;
     MovePicker& operator=(const MovePicker&) = delete;
@@ -73,6 +72,8 @@ private:
         QSEARCH_TT,
         QCAPTURE_INIT,
         QCAPTURE,
+        QCHECK_INIT,
+        QCHECK,
 
         DONE
     };
@@ -95,6 +96,7 @@ private:
 
     Stage stage_ = DONE;
     bool lastWasQuiet_ = false;
+    bool checks_ = false;
 
     ExtMove moves_[MAX_MOVES];
     ExtMove* cur_ = moves_;

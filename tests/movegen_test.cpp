@@ -346,6 +346,60 @@ TEST_CASE("CAPTURES and QUIETS partition NON_EVASIONS") {
     }
 }
 
+// QUIET_CHECKS against its definition: the quiet moves after which the side
+// to move is actually in check, decided by making each one and asking the
+// resulting position. That does not go through gives_check() at all, which
+// is the point -- the generator is built on it.
+TEST_CASE("QUIET_CHECKS is exactly the quiet moves that give check") {
+    PRNG rng(20260921ULL);
+    int checks = 0, castlingChecks = 0;
+
+    for (const char* fen : POSITIONS) {
+        CAPTURE(std::string(fen));
+        for (int game = 0; game < 40; ++game) {
+            Position p(fen);
+            for (int ply = 0; ply < 16; ++ply) {
+                if (!p.checkers()) {
+                    ExtMove buf[MAX_MOVES];
+                    std::vector<std::string> generated, expected;
+
+                    for (ExtMove* m = buf; m != generate<QUIET_CHECKS>(p, buf); ++m)
+                        generated.push_back(move_to_uci(m->move, true));
+
+                    for (ExtMove* m = buf; m != generate<QUIETS>(p, buf); ++m) {
+                        const Move mv = m->move;
+                        if (!p.legal(mv)) continue;
+                        p.do_move(mv);
+                        const bool check = bool(p.checkers());
+                        p.undo_move(mv);
+                        if (!check) continue;
+                        expected.push_back(move_to_uci(mv, true));
+                        castlingChecks += mv.type_of() == CASTLING;
+                    }
+
+                    // The generator is pseudo-legal; compare legal moves only.
+                    std::erase_if(generated, [&](const std::string& u) {
+                        return !p.legal(uci_to_move(p, u)) || uci_to_move(p, u) == Move::none();
+                    });
+
+                    std::sort(generated.begin(), generated.end());
+                    std::sort(expected.begin(), expected.end());
+                    CHECK(generated == expected);
+                    checks += int(expected.size());
+                }
+
+                const MoveList<LEGAL> moves(p);
+                if (moves.size() == 0) break;
+                p.do_move(moves.begin()[rng.rand<std::uint64_t>() % moves.size()].move);
+            }
+        }
+    }
+
+    MESSAGE(checks << " quiet checks compared, " << castlingChecks << " of them castling");
+    CHECK(checks > 1000);
+    CHECK(castlingChecks > 0);
+}
+
 TEST_CASE("EVASIONS covers every legal move while in check") {
     PRNG rng(4242ULL);
 

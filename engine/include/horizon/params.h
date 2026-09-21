@@ -62,6 +62,13 @@ HORIZON_PARAM(tempo, 20, 0, 60);
 // after allowing for this much positional slack.
 HORIZON_PARAM(qsearch_delta_margin, 200, 0, 800);
 
+// Quiet moves that give check are searched at this many quiescence plies from
+// where the main search handed over; 0 turns it off. Captures alone cannot
+// see a quiet mating move one ply past the horizon, and one ply of checks is
+// the usual cure. A structural switch rather than a weight: SPSA should be
+// run with it excluded.
+HORIZON_PARAM(qsearch_check_plies, 1, 0, 2);
+
 // Aspiration windows. Too narrow and every iteration pays for a re-search;
 // too wide and the window stops pruning anything. The first few iterations are
 // too cheap and too volatile to be worth windowing at all.
