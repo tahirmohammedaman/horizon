@@ -148,6 +148,14 @@ struct Options {
     // hand-authored value. See the note on support below.
     int minSupport = 2000;
 
+    // Hold every piece-square table's mean where it started. See the note
+    // in the epoch loop.
+    bool fixMaterial = true;
+
+    // How hard the fit is pulled back toward the hand-authored values. See
+    // the note on the gradient.
+    double prior = 0.0;
+
     // One game in `holdout` is kept out of the fit and used only to decide
     // when to stop. Split by *game*, never by position -- see the note on
     // validation below.
@@ -397,9 +405,23 @@ double fit_k(const std::vector<Entry>& data, const Model& model, int threads,
     return k;
 }
 
-// d E / d theta_j, accumulated over every position.
+// d E / d theta_j, accumulated over every position, plus the pull back
+// toward where the weights started.
+//
+// **The pull is not a detail.** A fit with none of it minimises its
+// objective and loses Elo: measured at -26 +/- 29, while the same fit
+// applied at half strength measured +60 +/- 33. The objective is a proxy --
+// a logistic fit to game results over positions this engine chose itself --
+// and a proxy optimised to convergence is optimised past the point where it
+// still stands for the thing you wanted.
+//
+// What the pull does that a uniform shrink does not: at the fixed point,
+// theta - initial is the data gradient divided by `prior`, so a weight the
+// data has a lot to say about still travels a long way and one it barely
+// constrains stays put. The hand-authored values are a prior in the
+// ordinary sense, and this is the ordinary way to use one.
 void gradient(const std::vector<Entry>& data, const Model& model, double k, int threads,
-              std::vector<double>& grad) {
+              double prior, std::vector<double>& grad) {
     std::vector<std::vector<double> > partial(threads,
                                               std::vector<double>(model.theta.size(), 0.0));
     std::vector<std::thread> workers;
@@ -430,6 +452,67 @@ void gradient(const std::vector<Entry>& data, const Model& model, double k, int 
     std::fill(grad.begin(), grad.end(), 0.0);
     for (const auto& mine : partial)
         for (std::size_t j = 0; j < grad.size(); ++j) grad[j] += scale * mine[j];
+
+    if (prior > 0.0)
+        for (std::size_t j = 0; j < grad.size(); ++j)
+            grad[j] += prior * (model.theta[j] - model.initial[j]);
+}
+
+// Put every piece-square table's mean back where it started.
+//
+// `psqt.h` says the tables hold *positional deltas only*, centred near zero,
+// with the material value added separately -- so that changing what a piece
+// is worth does not silently change where it wants to stand. A free fit
+// breaks that: the only way it can say "a rook is worth more in the
+// endgame" is to lift all 64 squares of the rook's endgame table together,
+// and it does.
+//
+// That would be fine if the evaluation were the only reader, but it is not.
+// `PieceValue` is also what SEE prices an exchange with, what delta pruning
+// measures its margin against, and what the position maintains
+// incrementally. A fit that moves the evaluation's idea of a rook by 34
+// centipawns and leaves the search's idea of it at 500 has made the two
+// disagree, and the search prunes on the difference.
+//
+// So the fit is projected back onto the constraint after every step: it may
+// move a table's *shape* freely and may not move its mean. What it wanted
+// to say about material is reported instead, as a number to act on
+// deliberately rather than one to absorb by accident.
+void recentre(Model& model, const std::vector<double>& target) {
+    const auto& registry = weights::registry();
+
+    std::vector<double> sum(registry.size(), 0.0);
+    std::vector<int> count(registry.size(), 0);
+
+    for (std::size_t p = 0; p < model.slots.size(); ++p) {
+        const Slot& slot = model.slots[p];
+        if (registry[slot.table].stride != 8) continue;
+        sum[slot.table] += model.theta[p];
+        ++count[slot.table];
+    }
+
+    for (std::size_t p = 0; p < model.slots.size(); ++p) {
+        const Slot& slot = model.slots[p];
+        if (registry[slot.table].stride != 8 || count[slot.table] == 0) continue;
+        model.theta[p] -= sum[slot.table] / count[slot.table] - target[slot.table];
+    }
+}
+
+std::vector<double> table_means(const Model& model) {
+    const auto& registry = weights::registry();
+    std::vector<double> sum(registry.size(), 0.0);
+    std::vector<int> count(registry.size(), 0);
+
+    for (std::size_t p = 0; p < model.slots.size(); ++p) {
+        const Slot& slot = model.slots[p];
+        sum[slot.table] += model.initial[p];
+        ++count[slot.table];
+    }
+
+    for (std::size_t t = 0; t < registry.size(); ++t)
+        if (count[t]) sum[t] /= count[t];
+
+    return sum;
 }
 
 // ---------------------------------------------------------------------------
@@ -459,7 +542,7 @@ void print_table(std::ostream& os, const weights::Table& table) {
     os << "\n";
 }
 
-void report(std::ostream& os, const Model& model) {
+void report(std::ostream& os, const Model& model, const std::vector<double>& means) {
     const auto& registry = weights::registry();
 
     os << "// Fitted by `horizon texel`. Paste into the evaluation's headers,\n"
@@ -471,22 +554,38 @@ void report(std::ostream& os, const Model& model) {
     // wanted but could not ask for, since the material values are not
     // tunable here. Worth printing: a table that has drifted 30 centipawns
     // off centre is the fit saying a piece is worth 30 more than it is told.
-    os << "// Implied material adjustments (the mean of each piece-square table,\n"
-       << "// which the fit can only express by moving all 64 squares together):\n";
+    os << "// Each piece-square table's mean, and where it started. A gap is the\n"
+       << "// material adjustment the fit wanted and could not make -- see the note\n"
+       << "// on `recentre`. With --free-material these drift; without it they do not.\n";
 
+    int t = 0;
     for (const weights::Table& table : registry) {
-        if (table.stride != 8) continue;
+        if (table.stride != 8) {
+            ++t;
+            continue;
+        }
         const double mean =
             std::accumulate(table.values, table.values + table.count, 0.0) / table.count;
         os << "//   " << std::setw(10) << table.name << "  " << std::fixed
-           << std::setprecision(1) << std::setw(7) << mean << "\n";
+           << std::setprecision(1) << std::setw(7) << mean << "   was " << std::setw(7)
+           << means[t] << "\n";
+        ++t;
     }
 
     int moved = 0;
-    for (std::size_t p = 0; p < model.theta.size(); ++p)
-        if (std::lround(model.theta[p]) != std::lround(model.initial[p])) ++moved;
+    double travelled = 0.0;
+    double furthest = 0.0;
 
-    os << "//\n// " << moved << " of " << model.theta.size() << " weights moved.\n";
+    for (std::size_t p = 0; p < model.theta.size(); ++p) {
+        const double delta = std::abs(model.theta[p] - model.initial[p]);
+        if (std::lround(model.theta[p]) != std::lround(model.initial[p])) ++moved;
+        travelled += delta;
+        furthest = std::max(furthest, delta);
+    }
+
+    os << "//\n// " << moved << " of " << model.theta.size() << " weights moved; mean "
+       << std::setprecision(1) << travelled / double(model.theta.size())
+       << " centipawns, furthest " << furthest << ".\n";
 }
 
 // ---------------------------------------------------------------------------
@@ -525,6 +624,10 @@ bool parse(const std::vector<std::string>& args, Options& opt, std::ostream& out
             ok = next(opt.lambda);
         else if (a == "--tune-shelter-eg")
             opt.freezeShelterEg = false;
+        else if (a == "--free-material")
+            opt.fixMaterial = false;
+        else if (a == "--prior")
+            ok = next(opt.prior);
         else {
             out << "unknown option: " << a << "\n";
             return false;
@@ -682,7 +785,7 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
         out << "usage: horizon texel --data <file.epd> [--out tuned.h] [--epochs N]\n"
                "                     [--threads T] [--lr X] [--k K] [--verify N] [--limit N]\n"
                "                     [--min-support N] [--holdout N] [--lambda L]\n"
-               "                     [--tune-shelter-eg]\n";
+               "                     [--tune-shelter-eg] [--free-material] [--prior P]\n";
         return 2;
     }
 
@@ -853,6 +956,16 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
     std::vector<double> v(model.theta.size(), 0.0);
     const double beta1 = 0.9, beta2 = 0.999, eps = 1e-8;
 
+    const std::vector<double> initialMeans = table_means(model);
+    if (opt.prior > 0.0)
+        out << "prior " << std::scientific << std::setprecision(2) << opt.prior
+            << std::defaultfloat << ": the fit is pulled back toward the hand-authored "
+               "values,\nfurthest where the data has least to say\n";
+    if (opt.fixMaterial)
+        out << "piece-square table means held where they started; the material each "
+               "fit wanted\nis reported at the end rather than absorbed into the "
+               "tables\n";
+
     double trainError = error(data, model, k, opt.threads, false);
     double bestValidation = splitting ? error(data, model, k, opt.threads, true) : 0.0;
     std::vector<double> bestTheta = model.theta;
@@ -863,7 +976,7 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
     out << "\n";
 
     for (int epoch = 1; epoch <= opt.epochs; ++epoch) {
-        gradient(data, model, k, opt.threads, grad);
+        gradient(data, model, k, opt.threads, opt.prior, grad);
 
         const double correction1 = 1.0 - std::pow(beta1, epoch);
         const double correction2 = 1.0 - std::pow(beta2, epoch);
@@ -874,6 +987,8 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
             model.theta[j] -=
                 rate[j] * opt.lr * (m[j] / correction1) / (std::sqrt(v[j] / correction2) + eps);
         }
+
+        if (opt.fixMaterial) recentre(model, initialMeans);
 
         if (epoch % 10 != 0 && epoch != opt.epochs) continue;
 
@@ -926,14 +1041,14 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
     out << "\n\n";
 
     if (opt.out.empty()) {
-        report(out, model);
+        report(out, model, initialMeans);
     } else {
         std::ofstream file(opt.out);
         if (!file) {
             out << "could not write " << opt.out << "\n";
             return 1;
         }
-        report(file, model);
+        report(file, model, initialMeans);
         out << "written to " << opt.out << "\n";
     }
 

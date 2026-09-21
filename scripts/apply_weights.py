@@ -117,6 +117,14 @@ def main() -> int:
     parser.add_argument("tuned", help="output of `horizon texel --out`")
     parser.add_argument("--dry-run", action="store_true", help="report, change nothing")
     parser.add_argument(
+        "--shrink",
+        type=float,
+        default=1.0,
+        help="apply only this fraction of the way from the current values to the fitted "
+             "ones. 0.5 asks whether a fit is pointing the right way and going too far, "
+             "which is a different failure from pointing the wrong way.",
+    )
+    parser.add_argument(
         "--tables",
         help="comma-separated table names to apply; default is all. Applying a subset "
              "is how you find out which half of a fit is carrying it -- see D33.",
@@ -160,6 +168,12 @@ def main() -> int:
                     file=sys.stderr,
                 )
                 return 1
+
+            if args.shrink != 1.0:
+                values = [
+                    int(round(old + args.shrink * (new - old)))
+                    for old, new in zip(before, values)
+                ]
 
             source = source[:start] + substitute(body, values) + source[end:]
             moved = sum(1 for a, b in zip(before, values) if a != b)
