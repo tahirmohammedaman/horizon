@@ -769,9 +769,12 @@ Move Search<Eval>::search(const Position& position, const Limits& limits) {
 }
 
 template class Search<ClassicEval>;
+template class Search<nnue::NnueEval>;
 
 std::unique_ptr<SearchDriver> make_search(EvalMode mode) {
     switch (mode) {
+        case EvalMode::Nnue:
+            return std::make_unique<Search<nnue::NnueEval>>();
         case EvalMode::Classic:
         default:
             return std::make_unique<Search<ClassicEval>>();

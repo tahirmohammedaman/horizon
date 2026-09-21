@@ -21,6 +21,8 @@ add_executable(horizon_tests
     tt_test.cpp
     movepick_test.cpp
     weights_test.cpp
+    nnue_test.cpp
+    nnue_parity_test.cpp
 )
 
 target_link_libraries(horizon_tests PRIVATE horizon_core doctest::doctest)
@@ -32,6 +34,12 @@ target_link_libraries(horizon_tests PRIVATE horizon_core doctest::doctest)
 # reach.
 target_include_directories(horizon_tests PRIVATE ${CMAKE_SOURCE_DIR}/engine/src/eval/classic)
 horizon_apply_flags(horizon_tests)
+
+# Where nnue_parity_test finds its fixture (train/dump_parity.py writes it).
+# Nets are gitignored, so this is a path on the machine, not in the repo.
+set(HORIZON_PARITY_DIR "${CMAKE_SOURCE_DIR}/data/parity" CACHE PATH
+    "Directory holding net.hnn and positions.txt for nnue_parity_test")
+target_compile_definitions(horizon_tests PRIVATE HORIZON_PARITY_DIR="${HORIZON_PARITY_DIR}")
 
 include(${doctest_SOURCE_DIR}/scripts/cmake/doctest.cmake)
 doctest_discover_tests(horizon_tests)

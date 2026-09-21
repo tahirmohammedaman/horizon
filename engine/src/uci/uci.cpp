@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "horizon/movegen.h"
+#include "horizon/nnue.h"
 #include "horizon/notation.h"
 #include "horizon/params.h"
 #include "horizon/perft.h"
@@ -106,6 +107,23 @@ public:
 
     search::SearchDriver& driver() { return *search_; }
 
+    void set_hash_size(std::size_t mb) {
+        hashMb_ = mb;
+        search_->set_hash_size(mb);
+    }
+
+    // A new search, not a flag on the old one: each evaluation has its own
+    // instantiation (D3). The hash size carries over; the table's contents
+    // do not, because scores from one evaluation are not scores in the other.
+    void set_eval_mode(search::EvalMode mode) {
+        stop();
+        search_ = search::make_search(mode);
+        search_->set_hash_size(hashMb_);
+        mode_ = mode;
+    }
+
+    search::EvalMode eval_mode() const { return mode_; }
+
 private:
     void print_info(const search::SearchInfo& si) const {
         std::ostringstream ss;
@@ -124,6 +142,8 @@ private:
 
     Position pos_{START_FEN};
     std::unique_ptr<search::SearchDriver> search_;
+    search::EvalMode mode_ = search::EvalMode::Classic;
+    std::size_t hashMb_ = 16;
     std::thread thread_;
     std::ostream* out_ = &std::cout;
 };
@@ -201,7 +221,7 @@ void cmd_setoption(Engine& engine, std::istringstream& is, std::ostream& out) {
 
     if (name == "Hash") {
         try {
-            engine.driver().set_hash_size(std::stoul(value));
+            engine.set_hash_size(std::stoul(value));
         } catch (const std::exception&) {
             write_line(out, "info string Hash needs a size in MB");
         }
@@ -211,6 +231,38 @@ void cmd_setoption(Engine& engine, std::istringstream& is, std::ostream& out) {
     // Threads is accepted and ignored until Lazy SMP lands in M5. Rejecting it
     // would make the engine fail to load in a GUI for no reason.
     if (name == "Threads" || name == "Ponder") return;
+
+    if (name == "EvalFile") {
+        if (value.empty() || value == "<empty>") return;
+        std::string error;
+        if (nnue::load(value, error))
+            write_line(out, "info string loaded net " + value + " hash " + nnue::short_hash());
+        else
+            write_line(out, "info string " + error);
+        return;
+    }
+
+    // NNUE without a net would evaluate every position as zero and play
+    // legal, confident nonsense. Refused rather than allowed.
+    if (name == "EvalMode") {
+        if (value == "Classic") {
+            engine.set_eval_mode(search::EvalMode::Classic);
+        } else if (value == "NNUE") {
+            if (!nnue::network()) {
+                write_line(out, "info string EvalMode NNUE needs a net; set EvalFile first");
+                return;
+            }
+            engine.set_eval_mode(search::EvalMode::Nnue);
+        } else {
+            write_line(out, "info string EvalMode is Classic or NNUE, not " + value);
+            return;
+        }
+        write_line(out, "info string eval " + std::string(value) +
+                            (value == "NNUE" ? " net " + nnue::short_hash() + " simd " +
+                                                   nnue::name(nnue::active_simd())
+                                             : ""));
+        return;
+    }
 
     if (name == "Clear" || name == "Clear Hash") {
         engine.driver().clear();
@@ -364,7 +416,8 @@ void loop(std::istream& in, std::ostream& out) {
                << "id author Tahir Mohammedaman\n"
                << "option name Hash type spin default 16 min 1 max 65536\n"
                << "option name Threads type spin default 1 min 1 max 1024\n"
-               << "option name EvalMode type combo default Classic var Classic\n";
+               << "option name EvalMode type combo default Classic var Classic var NNUE\n"
+               << "option name EvalFile type string default <empty>\n";
 
             for (const params::Tunable& t : params::registry())
                 ss << "option name " << t.name << " type spin default " << *t.value << " min "

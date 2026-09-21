@@ -27,6 +27,7 @@
 #include "horizon/history.h"
 #include "horizon/movegen.h"
 #include "horizon/movepick.h"
+#include "horizon/nnue.h"
 #include "horizon/position.h"
 #include "horizon/timeman.h"
 #include "horizon/tt.h"
@@ -175,10 +176,12 @@ private:
 };
 
 extern template class Search<ClassicEval>;
+extern template class Search<nnue::NnueEval>;
 
-// The evaluation the engine plays with. NNUE joins this in M11 and the choice
-// becomes a UCI option (D4).
-enum class EvalMode { Classic };
+// The evaluation the engine plays with, chosen by the EvalMode UCI option
+// (D4). The search is instantiated once per evaluation (D3), so this is the
+// only place the choice is made.
+enum class EvalMode { Classic, Nnue };
 
 std::unique_ptr<SearchDriver> make_search(EvalMode mode);
 

@@ -54,6 +54,9 @@ add_library(horizon_core STATIC
     engine/src/core/packed.cpp
     engine/src/eval/classic/classic.cpp
     engine/src/eval/classic/weights.cpp
+    engine/src/eval/nnue/network.cpp
+    engine/src/eval/nnue/nnue_eval.cpp
+    engine/src/eval/nnue/simd.cpp
     engine/src/search/params.cpp
     engine/src/search/timeman.cpp
     engine/src/search/tt.cpp
