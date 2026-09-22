@@ -1,0 +1,6 @@
+engine      data/bin/tune
+parameters  46: tempo, qsearch_delta_margin, aspiration_delta, aspiration_min_depth, instability_extension_pct, rfp_max_depth, rfp_margin, nmp_min_depth, nmp_base_reduction, nmp_depth_divisor, nmp_eval_divisor, nmp_max_eval_reduction, nmp_verification_depth, lmr_min_depth, lmr_min_move_count, lmr_base, lmr_divisor, lmr_history_divisor, lmp_max_depth, lmp_base, futility_max_depth, futility_margin, see_quiet_max_depth, see_quiet_margin, see_noisy_max_depth, see_noisy_margin, bishop_pair_mg, bishop_pair_eg, rook_open_file_mg, rook_open_file_eg, rook_semi_open_file_mg, rook_semi_open_file_eg, knight_outpost_mg, knight_outpost_eg, bishop_outpost_mg, bishop_outpost_eg, pawn_isolated_mg, pawn_isolated_eg, pawn_doubled_mg, pawn_doubled_eg, pawn_backward_mg, pawn_backward_eg, king_danger_divisor, king_danger_max, king_danger_min_attackers, king_zone_weakness
+schedule    600 iterations x 4 pairs  = 4800 games, r_end 0.002
+'go nodes 20000' per move, 2 workers, 1024 openings
+
+      1/600   last-20 score 0.250     1 moved   eta 112m

@@ -1,0 +1,6 @@
+book testing/books/balanced8.book: 3000 openings
+datagen: 60000 games, 4000 nodes/move, 14 threads -> data/quiet-gen1.epd
+
+60000 games in 2231.41s  (26.8888 games/s)
+  W 23702  D 13958  B 22340   adjudicated 24480
+  720000 positions written (12 per game, at most 12)

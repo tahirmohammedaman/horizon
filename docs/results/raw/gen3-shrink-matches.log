@@ -1,0 +1,100 @@
+=== full vs baseline ===
+A = data/bin/gen3_full
+B = data/bin/baseline_9857234
+400 pairs, 'go nodes 20000' per move, 14 workers
+book: testing/books/balanced8.book
+
+      40 games    48.8%   -8.7 +/- 106.8 Elo (40 games)       5s
+      80 games    44.4%   -39.3 +/- 68.2 Elo (80 games)      10s
+     120 games    43.3%   -46.6 +/- 56.5 Elo (120 games)      13s
+     160 games    46.6%   -23.9 +/- 49.4 Elo (160 games)      18s
+     200 games    44.8%   -36.6 +/- 45.5 Elo (200 games)      24s
+     240 games    45.8%   -29.0 +/- 41.7 Elo (240 games)      28s
+     280 games    44.8%   -36.1 +/- 37.5 Elo (280 games)      34s
+     320 games    47.7%   -16.3 +/- 35.3 Elo (320 games)      37s
+     360 games    47.6%   -16.4 +/- 32.6 Elo (360 games)      43s
+     400 games    48.6%   -9.6 +/- 30.8 Elo (400 games)      47s
+     440 games    48.1%   -13.4 +/- 29.3 Elo (440 games)      53s
+     480 games    47.3%   -18.8 +/- 27.9 Elo (480 games)      57s
+     520 games    47.5%   -17.4 +/- 26.9 Elo (520 games)      62s
+     560 games    46.4%   -24.9 +/- 26.3 Elo (560 games)      67s
+     600 games    46.7%   -23.2 +/- 25.2 Elo (600 games)      71s
+     640 games    47.2%   -19.6 +/- 24.5 Elo (640 games)      76s
+     680 games    46.5%   -24.6 +/- 23.8 Elo (680 games)      80s
+     720 games    46.1%   -27.1 +/- 23.0 Elo (720 games)      85s
+     760 games    46.8%   -22.4 +/- 22.4 Elo (760 games)      89s
+     800 games    46.2%   -26.5 +/- 21.7 Elo (800 games)      93s
+
+800 games (400 pairs) in 93s
+A +239 =261 -300   46.2%
+pentanomial: LL 82  LD 51  LW/DD 171  WD 38  WW 58
+endings: {'checkmate': 687, 'draw-repetition': 41, 'draw-fifty': 41, 'draw-material': 29, 'stalemate': 2}
+illegal moves: 0   crashes: 0
+Elo(A - B) = -26.5 +/- 21.7 Elo (800 games)
+=== s075 vs baseline ===
+A = data/bin/gen3_s075
+B = data/bin/baseline_9857234
+400 pairs, 'go nodes 20000' per move, 14 workers
+book: testing/books/balanced8.book
+
+      40 games    53.8%   +26.1 +/- 100.4 Elo (40 games)       6s
+      80 games    43.1%   -48.1 +/- 71.5 Elo (80 games)      11s
+     120 games    47.1%   -20.3 +/- 56.9 Elo (120 games)      16s
+     160 games    47.8%   -15.2 +/- 46.7 Elo (160 games)      21s
+     200 games    49.5%   -3.5 +/- 40.5 Elo (200 games)      26s
+     240 games    50.0%   -0.0 +/- 37.4 Elo (240 games)      32s
+     280 games    51.4%   +9.9 +/- 34.3 Elo (280 games)      36s
+     320 games    53.0%   +20.7 +/- 32.5 Elo (320 games)      40s
+     360 games    52.9%   +20.3 +/- 30.5 Elo (360 games)      45s
+     400 games    52.0%   +13.9 +/- 28.6 Elo (400 games)      50s
+     440 games    51.5%   +10.3 +/- 28.0 Elo (440 games)      55s
+     480 games    52.2%   +15.2 +/- 26.8 Elo (480 games)      60s
+     520 games    52.3%   +16.0 +/- 25.6 Elo (520 games)      65s
+     560 games    52.2%   +15.5 +/- 24.7 Elo (560 games)      69s
+     600 games    52.9%   +20.3 +/- 23.7 Elo (600 games)      74s
+     640 games    53.2%   +22.3 +/- 22.6 Elo (640 games)      79s
+     680 games    53.3%   +23.0 +/- 21.9 Elo (680 games)      84s
+     720 games    53.4%   +23.7 +/- 21.5 Elo (720 games)      88s
+     760 games    53.8%   +26.1 +/- 21.1 Elo (760 games)      94s
+     800 games    54.1%   +28.7 +/- 20.6 Elo (800 games)      98s
+
+800 games (400 pairs) in 98s
+A +292 =282 -226   54.1%
+pentanomial: LL 47  LD 48  LW/DD 168  WD 66  WW 71
+endings: {'checkmate': 658, 'draw-repetition': 68, 'draw-material': 38, 'draw-fifty': 33, 'stalemate': 3}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +28.7 +/- 20.6 Elo (800 games)
+=== s050 vs baseline ===
+A = data/bin/gen3_s050
+B = data/bin/baseline_9857234
+400 pairs, 'go nodes 20000' per move, 14 workers
+book: testing/books/balanced8.book
+
+      40 games    62.5%   +88.7 +/- 111.9 Elo (40 games)       7s
+      80 games    60.0%   +70.4 +/- 73.0 Elo (80 games)      10s
+     120 games    56.7%   +46.6 +/- 60.0 Elo (120 games)      16s
+     160 games    54.1%   +28.3 +/- 52.7 Elo (160 games)      21s
+     200 games    52.8%   +19.1 +/- 46.3 Elo (200 games)      26s
+     240 games    53.8%   +26.1 +/- 42.1 Elo (240 games)      31s
+     280 games    53.6%   +24.9 +/- 37.6 Elo (280 games)      36s
+     320 games    53.3%   +22.8 +/- 35.3 Elo (320 games)      41s
+     360 games    54.3%   +30.0 +/- 32.8 Elo (360 games)      46s
+     400 games    54.8%   +33.1 +/- 31.2 Elo (400 games)      50s
+     440 games    55.1%   +35.7 +/- 29.7 Elo (440 games)      55s
+     480 games    55.1%   +35.6 +/- 28.1 Elo (480 games)      60s
+     520 games    54.6%   +32.2 +/- 26.6 Elo (520 games)      65s
+     560 games    54.3%   +29.9 +/- 25.4 Elo (560 games)      69s
+     600 games    54.2%   +29.0 +/- 24.5 Elo (600 games)      73s
+     640 games    55.5%   +38.7 +/- 23.8 Elo (640 games)      78s
+     680 games    55.8%   +40.5 +/- 23.2 Elo (680 games)      83s
+     720 games    55.7%   +39.7 +/- 22.4 Elo (720 games)      88s
+     760 games    56.0%   +41.8 +/- 22.1 Elo (760 games)      92s
+     800 games    56.1%   +42.8 +/- 21.3 Elo (800 games)      98s
+
+800 games (400 pairs) in 98s
+A +313 =272 -215   56.1%
+pentanomial: LL 45  LD 48  LW/DD 155  WD 68  WW 84
+endings: {'checkmate': 658, 'draw-repetition': 69, 'draw-fifty': 26, 'draw-material': 45, 'move limit': 1, 'stalemate': 1}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +42.8 +/- 21.3 Elo (800 games)
+=== ALL MATCHES DONE ===

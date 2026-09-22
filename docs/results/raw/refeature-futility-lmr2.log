@@ -1,0 +1,51 @@
+=== futility pruning ===
+A = data/bin/m9_tune_variant
+B = data/bin/m9_tune_variant  {'futility_max_depth': '0'}
+250 pairs, 'go nodes 20000' per move, 14 workers
+book: testing/books/balanced8.book
+
+      40 games    58.8%   +61.4 +/- 92.8 Elo (40 games)       7s
+      80 games    56.9%   +48.1 +/- 64.5 Elo (80 games)      11s
+     120 games    57.1%   +49.6 +/- 53.6 Elo (120 games)      15s
+     160 games    55.9%   +41.5 +/- 46.1 Elo (160 games)      20s
+     200 games    55.0%   +34.9 +/- 41.2 Elo (200 games)      25s
+     240 games    55.2%   +36.3 +/- 38.0 Elo (240 games)      31s
+     280 games    53.4%   +23.6 +/- 34.5 Elo (280 games)      36s
+     320 games    52.5%   +17.4 +/- 32.3 Elo (320 games)      41s
+     360 games    53.1%   +21.3 +/- 30.4 Elo (360 games)      46s
+     400 games    53.6%   +25.2 +/- 28.6 Elo (400 games)      51s
+     440 games    53.1%   +21.3 +/- 27.1 Elo (440 games)      58s
+     480 games    52.7%   +18.8 +/- 26.3 Elo (480 games)      63s
+
+500 games (250 pairs) in 65s
+A +168 =185 -147   52.1%
+pentanomial: LL 29  LD 45  LW/DD 88  WD 52  WW 36
+endings: {'checkmate': 375, 'draw-repetition': 68, 'draw-fifty': 21, 'draw-material': 36}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +14.6 +/- 25.8 Elo (500 games)
+=== LMR ===
+A = data/bin/m9_tune_variant
+B = data/bin/m9_tune_variant  {'lmr_min_depth': '64'}
+250 pairs, 'go nodes 20000' per move, 14 workers
+book: testing/books/balanced8.book
+
+      40 games    62.5%   +88.7 +/- 111.9 Elo (40 games)       8s
+      80 games    60.6%   +75.0 +/- 79.1 Elo (80 games)      12s
+     120 games    57.5%   +52.5 +/- 64.0 Elo (120 games)      18s
+     160 games    55.6%   +39.3 +/- 52.5 Elo (160 games)      23s
+     200 games    56.0%   +41.9 +/- 45.1 Elo (200 games)      28s
+     240 games    55.6%   +39.3 +/- 39.9 Elo (240 games)      34s
+     280 games    54.3%   +29.9 +/- 37.3 Elo (280 games)      40s
+     320 games    53.9%   +27.2 +/- 34.4 Elo (320 games)      45s
+     360 games    55.4%   +37.8 +/- 32.4 Elo (360 games)      51s
+     400 games    55.4%   +37.5 +/- 30.7 Elo (400 games)      56s
+     440 games    55.2%   +36.5 +/- 28.9 Elo (440 games)      62s
+     480 games    54.4%   +30.5 +/- 27.5 Elo (480 games)      67s
+
+500 games (250 pairs) in 70s
+A +186 =172 -142   54.4%
+pentanomial: LL 29  LD 35  LW/DD 98  WD 39  WW 49
+endings: {'checkmate': 404, 'draw-repetition': 54, 'draw-material': 28, 'draw-fifty': 10, 'stalemate': 4}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +30.7 +/- 26.7 Elo (500 games)
+=== DONE ===

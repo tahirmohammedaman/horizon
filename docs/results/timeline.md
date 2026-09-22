@@ -1,0 +1,112 @@
+# Timeline and compute costs
+
+## When things landed
+
+From commit timestamps (UTC+3). These are when each piece was *committed*;
+hands-on working time was not logged separately, so a gap between two
+commits is calendar time, not effort.
+
+| date | time | commit | milestone | what |
+|---|---|---|---|---|
+| 2026-09-19 | 17:06 | `27e84b2` | — | repository initialised |
+| | 17:54 | `fee9353`, `66a6042` | M0, M1 | CMake/CI; bitboards, magics, zobrist |
+| | 18:39 | `8958cb9` | M2 | position, movegen, FEN/SAN, perft — exact on the full suite |
+| | 18:53 | `001fc41` | M3 | UCI, material eval, search, bench |
+| | 20:11 | `ea57df9` | M4 | TT, PVS, aspiration windows, staged ordering |
+| | 21:53 | `2425c41` | M5 | Tier 2 pruning, reductions, continuation history |
+| | 23:06 | `64c4b47` | M6 | pentanomial SPRT, parallel runner, test queue |
+| 2026-09-20 | 01:39–02:07 | `3b4b767` … `5a7cc5d` | M7 | handcrafted evaluation, four terms, four SPRTs |
+| | 05:39–06:03 | `e354139` … `0e01dc3` | M8 | FastAPI backend, web Play/Watch |
+| | 06:33–06:53 | `33aa4b5`, `faf9e32` | M9 | Texel + SPSA tooling; support-weighted fits |
+| 2026-09-21 | 09:56 | `83cf631` | M9 | Texel: held means, L2 prior, `--shrink` |
+| | 10:39–10:41 | `cffcc8d`, `e999296`, `5a5f139` | M10/M11 | packed records; NNUE inference; PyTorch trainer |
+| | 14:05 | `9857234` | — | quiet checks in quiescence (the M9 gate baseline) |
+| | 14:48 | `bb6ba15` | M9 | gen3 Texel fit applied |
+| | 17:31 | `b2e160c` | M9 | threats term |
+| | 18:00 | `6470bf3` | M9 | Storm tests corrected |
+| | 18:07 | `0f2bc1d` | M9 | passed-pawn terms — **M9 gate accepted shortly after** |
+| 2026-09-22 | 10:27–11:04 | — | M10 | Lichess DB extracted to packed records |
+
+**From an empty repository to a tuned handcrafted engine that clears its
+M9 gate: about 49 hours of calendar time** (2026-09-19 17:06 → 2026-09-21
+~18:30), on one laptop.
+
+### Milestone status at the handover to the G14
+
+| | gate | result |
+|---|---|---|
+| M0–M4 | | ☑ |
+| M5 | >250/300 WAC; each feature +Elo at fixed nodes | ◐ — all five features now +Elo; WAC suite not yet run |
+| M6 | 2000-game paired SPRT with Elo ± CI | ☑ |
+| M7 | +250 Elo over material-only | ☑ +457.5 ± 40.0 |
+| M8 | playable in a browser | ☑ |
+| M9 | +100 Elo SPRT-verified | ☑ +112.6 ± 8.1 |
+| M10/M11 | net trains, parity on all SIMD paths; NN plays within 10× NPS | ◐ — everything except the GPU run and the AVX-512 parity check |
+
+---
+
+## Compute costs
+
+Every long-running job, what it produced, and what it took. All on the Yoga
+(i7-1360P, 16 threads) unless stated.
+
+### Self-play data generation (`horizon datagen`)
+
+| dataset | games | nodes/move | threads | wall time | rate | positions kept |
+|---|---|---|---|---|---|---|
+| `quiet-gen0.epd` | 14,000 | 5,000 | 14 | 710 s (11.8 min) | 19.7 games/s | 1,181,198 (all, ~84/game) |
+| `quiet-gen1.epd` | 60,000 | 4,000 | 14 | 2,231 s (37.2 min) | 26.9 games/s | 720,000 (12/game) |
+| `quiet-gen2.epd` | 200,000 | 4,000 | 14 | 13,166 s (3.66 h) | 15.2 games/s | 3,199,293 (≤16/game) |
+
+`gen2`'s lower rate is because a 7,252-game SPRT (quiet checks, 10,026 s) ran
+on the same machine at the same time.
+
+For NNUE bootstrapping, `horizon datagen --format packed --per-game 0
+--nodes 5000` was measured at roughly 1.5–2k positions/s (~6M/hour).
+
+### Texel fits (`horizon texel`)
+
+| fit | positions | coefficient extraction | epochs | notes |
+|---|---|---|---|---|
+| gen0 (first) | 1,181,198 | 110.6 s | 300 | 948 weights, 20 tables, ~38 live weights/position |
+| gen0b (support-weighted) | 1,181,198 | 111.4 s | 400 | 111 of 948 weights held below support 2000 |
+| gen3 (shipped at half strength) | 3,199,293 (400,202 held out) | 288.6 s | 400 | 59 of 948 held; weakest fitted weight seen in 2,281 positions |
+
+Per-epoch time was not logged. Full logs in [`raw/`](raw/).
+
+### SPSA (`testing/run_spsa.py`)
+
+| run | parameters | schedule | games | workers | wall time | outcome |
+|---|---|---|---|---|---|---|
+| 2026-09-20 | 46 | 600 iterations × 4 pairs | (4,800 planned) | 2 | log ends after iteration 1 (ETA was 112 min) | not recorded |
+| 2026-09-21, gen3 | 46 | 1000 iterations × 16 pairs | 32,000 | 14 | **84 min** | 3 params moved by single digits; proposal failed its SPRT (−6.7 ± 7.7) |
+
+### Match throughput
+
+| when | setup | throughput |
+|---|---|---|
+| M5 | serial, unoptimised tune build | 500-game A/B ≈ 20 min (0.42 games/s) |
+| after M6 | 10 workers, Release-optimised | 500-game A/B ≈ 3 min (2.8 games/s) |
+| M7 gate | 14 workers | 1000 games in 107 s (9.3 games/s) |
+| M9 | 14 workers, 20k nodes | 800 games in 93–98 s (≈8.4 games/s) |
+| M9 close | 8 workers, 20k nodes | 1630 games in 384 s (4.2 games/s) |
+
+### Lichess evaluation database (M10 training data)
+
+| step | cost |
+|---|---|
+| download, `database.lichess.org` | 22,086,532,809 bytes. Throttled to 23–30 KB/s from the Yoga's network (~11 days projected at that rate); completed by 2026-09-22 outside that session — route and duration not recorded |
+| integrity, `zstd -t` | 82 s; decompresses to 112.9 GB of JSONL |
+| extraction, `train/extract_lichess.py` → `horizon pack` | **~37 min** at ~186k positions/s: 409.7M read → 242.0M packed records, 7.75 GB |
+
+### NNUE (on the Yoga, CPU only)
+
+| step | cost |
+|---|---|
+| smoke training run | 20k self-play positions, 3 short CPU epochs — time not recorded |
+| feature decode (`format.features`) | 0.074 s per 16k batch ≈ 220k positions/s, single thread, under load |
+
+### Builds and tests
+
+- `ctest`: 120 C++ cases in ~16–18 s (Release).
+- `testing/test_stats.py --slow` (simulated SPRT error rates): ~4 min.

@@ -1,0 +1,50 @@
+948 tunable weights across 20 tables
+1181198 positions from data/quiet-gen0.epd
+extracting coefficients... 111.432s, 38.1591 live weights per position
+support: median 17878, 111 of 948 weights held below 2000
+         weakest fitted weight seen in 2077 positions (0.176%)
+K = 2.0867   (error 0.106107)
+epoch    0   error 0.106107
+epoch   10   error 0.102201
+epoch   20   error 0.100773
+epoch   30   error 0.099964
+epoch   40   error 0.099412
+epoch   50   error 0.099024
+epoch   60   error 0.098738
+epoch   70   error 0.098517
+epoch   80   error 0.098339
+epoch   90   error 0.098191
+epoch  100   error 0.098065
+epoch  110   error 0.097956
+epoch  120   error 0.097860
+epoch  130   error 0.097774
+epoch  140   error 0.097697
+epoch  150   error 0.097628
+epoch  160   error 0.097564
+epoch  170   error 0.097506
+epoch  180   error 0.097453
+epoch  190   error 0.097403
+epoch  200   error 0.097358
+epoch  210   error 0.097315
+epoch  220   error 0.097275
+epoch  230   error 0.097238
+epoch  240   error 0.097203
+epoch  250   error 0.097170
+epoch  260   error 0.097139
+epoch  270   error 0.097109
+epoch  280   error 0.097082
+epoch  290   error 0.097055
+epoch  300   error 0.097030
+epoch  310   error 0.097006
+epoch  320   error 0.096984
+epoch  330   error 0.096962
+epoch  340   error 0.096942
+epoch  350   error 0.096923
+epoch  360   error 0.096904
+epoch  370   error 0.096886
+epoch  380   error 0.096870
+epoch  390   error 0.096854
+epoch  400   error 0.096839
+rounded      error 0.096842
+
+written to data/tuned-gen0b.h

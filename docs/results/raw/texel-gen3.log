@@ -1,0 +1,54 @@
+948 tunable weights across 20 tables
+3199293 positions from 200000 games in data/quiet-gen2.epd
+extracting coefficients... 288.62s, 39.5067 live weights per position
+support: median 40382, 59 of 948 weights held below 2000
+         weakest fitted weight seen in 2281 positions (0.071%)
+held out 400202 positions (12.509%) from 1 game in 8
+K = 1.5846   (error 0.031363)
+piece-square table means held where they started; the material each fit wanted
+is reported at the end rather than absorbed into the tables
+epoch    0   train 0.031363   holdout 0.031407
+epoch   10   train 0.030006   holdout 0.029989
+epoch   20   train 0.029595   holdout 0.029555
+epoch   30   train 0.029361   holdout 0.029315
+epoch   40   train 0.029207   holdout 0.029155
+epoch   50   train 0.029098   holdout 0.029047
+epoch   60   train 0.029017   holdout 0.028965
+epoch   70   train 0.028953   holdout 0.028902
+epoch   80   train 0.028903   holdout 0.028851
+epoch   90   train 0.028861   holdout 0.028810
+epoch  100   train 0.028826   holdout 0.028775
+epoch  110   train 0.028796   holdout 0.028746
+epoch  120   train 0.028770   holdout 0.028720
+epoch  130   train 0.028748   holdout 0.028698
+epoch  140   train 0.028727   holdout 0.028678
+epoch  150   train 0.028710   holdout 0.028660
+epoch  160   train 0.028693   holdout 0.028644
+epoch  170   train 0.028679   holdout 0.028630
+epoch  180   train 0.028666   holdout 0.028617
+epoch  190   train 0.028653   holdout 0.028605
+epoch  200   train 0.028642   holdout 0.028594
+epoch  210   train 0.028632   holdout 0.028584
+epoch  220   train 0.028622   holdout 0.028574
+epoch  230   train 0.028614   holdout 0.028565
+epoch  240   train 0.028605   holdout 0.028557
+epoch  250   train 0.028598   holdout 0.028549
+epoch  260   train 0.028590   holdout 0.028542
+epoch  270   train 0.028584   holdout 0.028536
+epoch  280   train 0.028577   holdout 0.028529
+epoch  290   train 0.028571   holdout 0.028523
+epoch  300   train 0.028566   holdout 0.028518
+epoch  310   train 0.028561   holdout 0.028512
+epoch  320   train 0.028556   holdout 0.028508
+epoch  330   train 0.028551   holdout 0.028503
+epoch  340   train 0.028546   holdout 0.028498
+epoch  350   train 0.028542   holdout 0.028494
+epoch  360   train 0.028538   holdout 0.028490
+epoch  370   train 0.028535   holdout 0.028486
+epoch  380   train 0.028531   holdout 0.028483
+epoch  390   train 0.028528   holdout 0.028479
+epoch  400   train 0.028524   holdout 0.028476
+
+rounded      train 0.028526   holdout 0.028476
+
+written to data/tuned-gen3.h

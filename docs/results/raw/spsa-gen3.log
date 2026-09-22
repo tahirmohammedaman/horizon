@@ -1,0 +1,120 @@
+engine      build/tune/horizon
+parameters  46: tempo, qsearch_delta_margin, aspiration_delta, aspiration_min_depth, instability_extension_pct, rfp_max_depth, rfp_margin, nmp_min_depth, nmp_base_reduction, nmp_depth_divisor, nmp_eval_divisor, nmp_max_eval_reduction, nmp_verification_depth, lmr_min_depth, lmr_min_move_count, lmr_base, lmr_divisor, lmr_history_divisor, lmp_max_depth, lmp_base, futility_max_depth, futility_margin, see_quiet_max_depth, see_quiet_margin, see_noisy_max_depth, see_noisy_margin, bishop_pair_mg, bishop_pair_eg, rook_open_file_mg, rook_open_file_eg, rook_semi_open_file_mg, rook_semi_open_file_eg, knight_outpost_mg, knight_outpost_eg, bishop_outpost_mg, bishop_outpost_eg, pawn_isolated_mg, pawn_isolated_eg, pawn_doubled_mg, pawn_doubled_eg, pawn_backward_mg, pawn_backward_eg, king_danger_divisor, king_danger_max, king_danger_min_attackers, king_zone_weakness
+schedule    1000 iterations x 16 pairs  = 32000 games, r_end 0.002
+'go nodes 20000' per move, 14 workers, 1024 openings
+
+      1/1000   last-20 score 0.812     1 moved   eta 64m
+     10/1000   last-20 score 0.548     0 moved   eta 73m
+     20/1000   last-20 score 0.527     1 moved   eta 76m
+     30/1000   last-20 score 0.506     2 moved   eta 75m
+     40/1000   last-20 score 0.495     3 moved   eta 75m
+     50/1000   last-20 score 0.477     3 moved   eta 75m
+     60/1000   last-20 score 0.470     3 moved   eta 75m
+     70/1000   last-20 score 0.469     3 moved   eta 74m
+     80/1000   last-20 score 0.489     3 moved   eta 73m
+     90/1000   last-20 score 0.527     3 moved   eta 73m
+    100/1000   last-20 score 0.516     3 moved   eta 72m
+    110/1000   last-20 score 0.496     2 moved   eta 71m
+    120/1000   last-20 score 0.510     3 moved   eta 70m
+    130/1000   last-20 score 0.519     2 moved   eta 70m
+    140/1000   last-20 score 0.513     2 moved   eta 69m
+    150/1000   last-20 score 0.470     3 moved   eta 71m
+    160/1000   last-20 score 0.456     3 moved   eta 76m
+    170/1000   last-20 score 0.472     3 moved   eta 75m
+    180/1000   last-20 score 0.510     3 moved   eta 73m
+    190/1000   last-20 score 0.530     2 moved   eta 72m
+    200/1000   last-20 score 0.511     2 moved   eta 71m
+    210/1000   last-20 score 0.502     2 moved   eta 70m
+    220/1000   last-20 score 0.471     2 moved   eta 69m
+    230/1000   last-20 score 0.466     2 moved   eta 68m
+    240/1000   last-20 score 0.486     2 moved   eta 66m
+    250/1000   last-20 score 0.476     2 moved   eta 65m
+    260/1000   last-20 score 0.477     2 moved   eta 64m
+    270/1000   last-20 score 0.488     2 moved   eta 63m
+    280/1000   last-20 score 0.460     2 moved   eta 62m
+    290/1000   last-20 score 0.426     3 moved   eta 61m
+    300/1000   last-20 score 0.427     3 moved   eta 60m
+    310/1000   last-20 score 0.520     3 moved   eta 59m
+    320/1000   last-20 score 0.537     3 moved   eta 58m
+    330/1000   last-20 score 0.479     3 moved   eta 57m
+    340/1000   last-20 score 0.513     3 moved   eta 56m
+    350/1000   last-20 score 0.520     3 moved   eta 55m
+    360/1000   last-20 score 0.498     3 moved   eta 54m
+    370/1000   last-20 score 0.520     3 moved   eta 54m
+    380/1000   last-20 score 0.548     3 moved   eta 53m
+    390/1000   last-20 score 0.510     3 moved   eta 52m
+    400/1000   last-20 score 0.505     3 moved   eta 51m
+    410/1000   last-20 score 0.519     3 moved   eta 50m
+    420/1000   last-20 score 0.531     3 moved   eta 49m
+    430/1000   last-20 score 0.548     3 moved   eta 48m
+    440/1000   last-20 score 0.528     3 moved   eta 47m
+    450/1000   last-20 score 0.526     3 moved   eta 47m
+    460/1000   last-20 score 0.501     3 moved   eta 46m
+    470/1000   last-20 score 0.473     3 moved   eta 45m
+    480/1000   last-20 score 0.473     3 moved   eta 44m
+    490/1000   last-20 score 0.506     3 moved   eta 43m
+    500/1000   last-20 score 0.537     3 moved   eta 42m
+    510/1000   last-20 score 0.490     3 moved   eta 41m
+    520/1000   last-20 score 0.489     3 moved   eta 40m
+    530/1000   last-20 score 0.502     3 moved   eta 40m
+    540/1000   last-20 score 0.492     3 moved   eta 39m
+    550/1000   last-20 score 0.511     3 moved   eta 38m
+    560/1000   last-20 score 0.493     3 moved   eta 37m
+    570/1000   last-20 score 0.496     3 moved   eta 36m
+    580/1000   last-20 score 0.500     3 moved   eta 35m
+    590/1000   last-20 score 0.491     3 moved   eta 35m
+    600/1000   last-20 score 0.489     3 moved   eta 34m
+    610/1000   last-20 score 0.474     3 moved   eta 33m
+    620/1000   last-20 score 0.489     3 moved   eta 32m
+    630/1000   last-20 score 0.488     3 moved   eta 31m
+    640/1000   last-20 score 0.507     3 moved   eta 30m
+    650/1000   last-20 score 0.497     3 moved   eta 29m
+    660/1000   last-20 score 0.461     3 moved   eta 29m
+    670/1000   last-20 score 0.523     3 moved   eta 28m
+    680/1000   last-20 score 0.523     3 moved   eta 27m
+    690/1000   last-20 score 0.476     3 moved   eta 26m
+    700/1000   last-20 score 0.502     3 moved   eta 25m
+    710/1000   last-20 score 0.515     3 moved   eta 24m
+    720/1000   last-20 score 0.495     3 moved   eta 24m
+    730/1000   last-20 score 0.492     3 moved   eta 23m
+    740/1000   last-20 score 0.487     3 moved   eta 22m
+    750/1000   last-20 score 0.485     3 moved   eta 21m
+    760/1000   last-20 score 0.516     3 moved   eta 20m
+    770/1000   last-20 score 0.537     3 moved   eta 19m
+    780/1000   last-20 score 0.502     3 moved   eta 18m
+    790/1000   last-20 score 0.460     3 moved   eta 18m
+    800/1000   last-20 score 0.455     3 moved   eta 17m
+    810/1000   last-20 score 0.468     3 moved   eta 16m
+    820/1000   last-20 score 0.478     3 moved   eta 15m
+    830/1000   last-20 score 0.495     3 moved   eta 14m
+    840/1000   last-20 score 0.476     3 moved   eta 13m
+    850/1000   last-20 score 0.475     3 moved   eta 13m
+    860/1000   last-20 score 0.511     3 moved   eta 12m
+    870/1000   last-20 score 0.527     3 moved   eta 11m
+    880/1000   last-20 score 0.513     4 moved   eta 10m
+    890/1000   last-20 score 0.484     4 moved   eta 9m
+    900/1000   last-20 score 0.492     4 moved   eta 8m
+    910/1000   last-20 score 0.512     4 moved   eta 8m
+    920/1000   last-20 score 0.510     4 moved   eta 7m
+    930/1000   last-20 score 0.503     3 moved   eta 6m
+    940/1000   last-20 score 0.530     3 moved   eta 5m
+    950/1000   last-20 score 0.519     3 moved   eta 4m
+    960/1000   last-20 score 0.467     3 moved   eta 3m
+    970/1000   last-20 score 0.488     3 moved   eta 3m
+    980/1000   last-20 score 0.516     3 moved   eta 2m
+    990/1000   last-20 score 0.491     4 moved   eta 1m
+   1000/1000   last-20 score 0.482     3 moved   eta 0m
+
+3 of 46 parameters moved   (84 minutes)
+
+  lmr_history_divisor                4000 -> 3989    (-11)
+  king_danger_divisor                 160 -> 166     (+6)
+  king_danger_max                     500 -> 502     (+2)
+
+written to data/spsa-gen3.json
+
+Now measure it. SPSA proposes; the SPRT decides:
+
+  testing/run_sprt.py build/tune/horizon build/tune/horizon \
+      --option-a tempo=20 --option-a qsearch_delta_margin=200 --option-a aspiration_delta=25 --option-a aspiration_min_depth=4 --option-a instability_extension_pct=40 --option-a rfp_max_depth=8 --option-a rfp_margin=80 --option-a nmp_min_depth=3 --option-a nmp_base_reduction=3 --option-a nmp_depth_divisor=4 --option-a nmp_eval_divisor=200 --option-a nmp_max_eval_reduction=3 --option-a nmp_verification_depth=12 --option-a lmr_min_depth=3 --option-a lmr_min_move_count=3 --option-a lmr_base=75 --option-a lmr_divisor=225 --option-a lmr_history_divisor=3989 --option-a lmp_max_depth=8 --option-a lmp_base=3 --option-a futility_max_depth=8 --option-a futility_margin=110 --option-a see_quiet_max_depth=8 --option-a see_quiet_margin=60 --option-a see_noisy_max_depth=7 --option-a see_noisy_margin=25 --option-a bishop_pair_mg=25 --option-a bishop_pair_eg=50 --option-a rook_open_file_mg=30 --option-a rook_open_file_eg=12 --option-a rook_semi_open_file_mg=14 --option-a rook_semi_open_file_eg=8 --option-a knight_outpost_mg=22 --option-a knight_outpost_eg=8 --option-a bishop_outpost_mg=12 --option-a bishop_outpost_eg=4 --option-a pawn_isolated_mg=12 --option-a pawn_isolated_eg=18 --option-a pawn_doubled_mg=10 --option-a pawn_doubled_eg=25 --option-a pawn_backward_mg=12 --option-a pawn_backward_eg=10 --option-a king_danger_divisor=166 --option-a king_danger_max=502 --option-a king_danger_min_attackers=2 --option-a king_zone_weakness=6 \
+      --nodes 20000

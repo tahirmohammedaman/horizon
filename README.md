@@ -70,6 +70,10 @@ interesting methodological problem here, so results are reported three ways:
 Elo figures are always published with 95% confidence intervals and the NPS
 ratio between the engines.
 
+Every measurement made so far — each SPRT and match, every tuning run and
+dataset, and what each cost in wall-clock time — is recorded as it happens
+in [`docs/results/`](docs/results/README.md).
+
 ---
 
 ## Roadmap
@@ -79,7 +83,7 @@ ratio between the engines.
 - [x] Search core
 - [x] SPRT testing harness
 - [x] HorizonClassic evaluation
-- [ ] Evaluation tuning — Texel for the tables, SPSA for the scalars
+- [x] Evaluation tuning — Texel for the tables, SPSA for the scalars (+112.6 ± 8.1 Elo, [study](docs/results/studies/m9-tuning.md))
 - [x] Backend and web frontend
 - [ ] NNUE training pipeline and self-play data generation
 - [ ] HorizonNN

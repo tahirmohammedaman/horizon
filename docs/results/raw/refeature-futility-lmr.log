@@ -1,0 +1,49 @@
+=== futility pruning ===
+A = data/bin/m9_tuned
+B = data/bin/m9_tuned  {'futility_max_depth': '0'}
+250 pairs, 'go nodes 20000' per move, 14 workers
+book: testing/books/balanced8.book
+
+      40 games    50.0%                                      5s
+      80 games    50.0%                                     10s
+     120 games    50.0%                                     14s
+     160 games    50.0%                                     18s
+     200 games    50.0%                                     23s
+     240 games    50.0%                                     27s
+     280 games    50.0%                                     32s
+     320 games    50.0%                                     37s
+     360 games    50.0%                                     42s
+     400 games    50.0%                                     46s
+     440 games    50.0%                                     51s
+     480 games    50.0%                                     55s
+
+500 games (250 pairs) in 57s
+A +125 =250 -125   50.0%
+pentanomial: LL 0  LD 0  LW/DD 250  WD 0  WW 0
+endings: {'draw-material': 54, 'checkmate': 350, 'draw-repetition': 84, 'stalemate': 2, 'draw-fifty': 10}
+illegal moves: 0   crashes: 0
+=== LMR ===
+A = data/bin/m9_tuned
+B = data/bin/m9_tuned  {'lmr_min_depth': '64'}
+250 pairs, 'go nodes 20000' per move, 14 workers
+book: testing/books/balanced8.book
+
+      40 games    50.0%                                      6s
+      80 games    50.0%                                     12s
+     120 games    50.0%                                     17s
+     160 games    50.0%                                     22s
+     200 games    50.0%                                     27s
+     240 games    50.0%                                     33s
+     280 games    50.0%                                     39s
+     320 games    50.0%                                     45s
+     360 games    50.0%                                     50s
+     400 games    50.0%                                     55s
+     440 games    50.0%                                     60s
+     480 games    50.0%                                     66s
+
+500 games (250 pairs) in 68s
+A +125 =250 -125   50.0%
+pentanomial: LL 0  LD 0  LW/DD 250  WD 0  WW 0
+endings: {'draw-material': 54, 'checkmate': 350, 'draw-repetition': 84, 'stalemate': 2, 'draw-fifty': 10}
+illegal moves: 0   crashes: 0
+=== DONE ===

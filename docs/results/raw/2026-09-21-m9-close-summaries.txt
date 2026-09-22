@@ -1,0 +1,127 @@
+M9 close-out session, 2026-09-21 (evening), on the Yoga.
+
+The full per-checkpoint logs for these runs were written to a session scratch
+directory that was cleared when the session restarted. What survives is each
+run's final summary block, copied verbatim below from the session transcript,
+plus the command that produced it. Wall time is given where the summary
+printed it; "not recorded" where the final line with the time was not
+captured.
+
+Binaries (all built from this repo, Release unless noted):
+  bb6ba15_tune      commit bb6ba15, -DHORIZON_TUNE=ON (tunables as UCI options), bench 13: 3294407
+  bb6ba15           commit bb6ba15, Release, bench 13: 3294407
+  storm_hand        bb6ba15 with Storm[1]=-20, Storm[2]=-13, Shelter[6]=-13 (hand values), bench 13: 3264929
+  threats_v1        commit b2e160c, bench 13: 3329130
+  passed_v1         commit 0f2bc1d, bench 13: 3977846
+  baseline_9857234  commit 9857234 (quiet checks, untuned tables) -- the M9 gate baseline
+
+Common: --nodes 20000, testing/books/balanced8.book, paired openings.
+
+------------------------------------------------------------------------------
+1. LMR on vs off
+   testing/run_sprt.py bb6ba15_tune bb6ba15_tune --option-b lmr_min_depth=64 --nodes 20000 --concurrency 8
+
+1630 games (815 pairs) in 384s
+A +608 =579 -443   55.1%
+pentanomial: LL 83  LD 126  LW/DD 302  WD 151  WW 153
+endings: {'checkmate': 1271, 'draw-repetition': 194, 'draw-material': 102, 'draw-fifty': 55, 'stalemate': 8}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +35.3 +/- 14.6 Elo (1630 games)
+LLR +2.96 against bounds [-2.94, 2.94]
+ACCEPTED -- A is stronger than B by more than 0 Elo
+
+------------------------------------------------------------------------------
+2. Storm/Shelter: fitted values (bb6ba15) vs hand-authored (storm_hand)
+   testing/run_sprt.py bb6ba15 storm_hand --nodes 20000 --concurrency 7
+   (wall time: the 8700-game checkpoint printed 2310s; final line not captured)
+
+A +2833 =3264 -2629   51.2%
+pentanomial: LL 513  LD 775  LW/DD 1657  WD 831  WW 587
+endings: {'checkmate': 6626, 'draw-repetition': 1196, 'draw-material': 575, 'draw-fifty': 291, 'stalemate': 37, 'move limit': 1}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +8.1 +/- 6.0 Elo (8726 games)
+LLR +2.95 against bounds [-2.94, 2.94]
+ACCEPTED -- A is stronger than B by more than 0 Elo
+
+------------------------------------------------------------------------------
+3. Threats term (threats_v1) vs bb6ba15
+   testing/run_sprt.py threats_v1 bb6ba15 --nodes 20000 --concurrency 8
+
+1148 games (574 pairs) in 269s
+A +467 =389 -292   57.6%
+pentanomial: LL 59  LD 77  LW/DD 194  WD 118  WW 126
+endings: {'checkmate': 903, 'draw-repetition': 145, 'stalemate': 2, 'draw-fifty': 28, 'draw-material': 70}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +53.4 +/- 18.0 Elo (1148 games)
+LLR +2.95 against bounds [-2.94, 2.94]
+ACCEPTED -- A is stronger than B by more than 0 Elo
+
+------------------------------------------------------------------------------
+4. Futility on vs off
+   testing/run_sprt.py bb6ba15_tune bb6ba15_tune --option-b futility_max_depth=0 --nodes 20000 --concurrency 8
+
+7142 games (3571 pairs) in 1667s
+A +2325 =2683 -2134   51.3%
+pentanomial: LL 408  LD 633  LW/DD 1371  WD 678  WW 481
+endings: {'checkmate': 5387, 'draw-repetition': 981, 'draw-fifty': 243, 'draw-material': 510, 'stalemate': 18, 'move limit': 3}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +9.3 +/- 6.7 Elo (7142 games)
+LLR +2.95 against bounds [-2.94, 2.94]
+ACCEPTED -- A is stronger than B by more than 0 Elo
+
+------------------------------------------------------------------------------
+5. M9 gate, attempt 2: threats_v1 vs baseline_9857234, bounds [100, 105]
+   testing/run_sprt.py threats_v1 baseline_9857234 --nodes 20000 --elo0 100 --elo1 105 --concurrency 8
+   (wall time not recorded; the 1100-game checkpoint printed 182s)
+
+A +1026 =790 -510   61.1%
+pentanomial: LL 83  LD 124  LW/DD 441  WD 224  WW 291
+endings: {'checkmate': 1878, 'draw-repetition': 238, 'draw-material': 123, 'draw-fifty': 83, 'move limit': 3, 'stalemate': 1}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +78.4 +/- 12.4 Elo (2326 games)
+LLR -2.95 against bounds [-2.94, 2.94]
+REJECTED -- A does not gain more than 100 Elo over B
+
+------------------------------------------------------------------------------
+6. Passed-pawn terms (passed_v1) vs threats_v1
+   testing/run_sprt.py passed_v1 threats_v1 --nodes 20000 --concurrency 8
+   (wall time not recorded; the 1150-game checkpoint printed 306s)
+
+A +501 =478 -343   56.0%
+pentanomial: LL 64  LD 88  LW/DD 254  WD 136  WW 119
+endings: {'checkmate': 1036, 'draw-repetition': 146, 'draw-material': 85, 'draw-fifty': 48, 'stalemate': 6, 'move limit': 1}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +41.7 +/- 15.8 Elo (1322 games)
+LLR +2.95 against bounds [-2.94, 2.94]
+ACCEPTED -- A is stronger than B by more than 0 Elo
+
+------------------------------------------------------------------------------
+7. M9 gate, attempt 3: passed_v1 vs baseline_9857234, bounds [100, 105]
+   testing/run_sprt.py passed_v1 baseline_9857234 --nodes 20000 --elo0 100 --elo1 105 --concurrency 15
+   (wall time not recorded; the 4750-game checkpoint printed 578s)
+
+A +2882 =1865 -1063   65.7%
+pentanomial: LL 160  LD 252  LW/DD 982  WD 631  WW 880
+endings: {'checkmate': 4747, 'draw-repetition': 558, 'draw-material': 315, 'draw-fifty': 172, 'stalemate': 12, 'move limit': 6}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +112.6 +/- 8.1 Elo (5810 games)
+LLR +2.95 against bounds [-2.94, 2.94]
+ACCEPTED -- A is stronger than B by more than 100 Elo
+
+------------------------------------------------------------------------------
+8. Equal time: passed_v1 vs baseline_9857234, 50 ms/move, fixed-length match
+   testing/run_match.py passed_v1 baseline_9857234 --movetime 50 --pairs 300 --concurrency 8
+
+600 games (300 pairs) in 376s
+A +280 =199 -121   63.2%
+pentanomial: LL 15  LD 38  LW/DD 106  WD 55  WW 86
+endings: {'checkmate': 483, 'draw-repetition': 62, 'draw-material': 34, 'draw-fifty': 18, 'stalemate': 2, 'move limit': 1}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +94.3 +/- 24.9 Elo (600 games)
+
+------------------------------------------------------------------------------
+Speed (horizon bench, depth 13, idle machine, three runs each, Nodes/second):
+  baseline_9857234  3866526  3630649  3817890
+  bb6ba15           3722493  3523429  3839635
+  passed_v1         3356832  3449996  3558001
+(~7% slower at HEAD than the baseline; threats + passed-pawn terms)

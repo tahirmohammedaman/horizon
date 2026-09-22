@@ -1,0 +1,37 @@
+A = data/bin/m9_tuned
+B = data/bin/baseline_9857234
+500 pairs, 'go nodes 20000' per move, 14 workers
+book: testing/books/balanced8.book
+
+      40 games    62.5%   +88.7 +/- 111.9 Elo (40 games)       6s
+      80 games    60.0%   +70.4 +/- 73.0 Elo (80 games)       9s
+     120 games    56.7%   +46.6 +/- 60.0 Elo (120 games)      14s
+     160 games    54.1%   +28.3 +/- 52.7 Elo (160 games)      18s
+     200 games    52.8%   +19.1 +/- 46.3 Elo (200 games)      23s
+     240 games    53.8%   +26.1 +/- 42.1 Elo (240 games)      27s
+     280 games    53.4%   +23.6 +/- 37.6 Elo (280 games)      32s
+     320 games    53.3%   +22.8 +/- 35.3 Elo (320 games)      36s
+     360 games    54.3%   +30.0 +/- 32.8 Elo (360 games)      41s
+     400 games    54.8%   +33.1 +/- 31.2 Elo (400 games)      46s
+     440 games    55.3%   +37.3 +/- 29.7 Elo (440 games)      50s
+     480 games    55.1%   +35.6 +/- 28.1 Elo (480 games)      56s
+     520 games    54.6%   +32.2 +/- 26.6 Elo (520 games)      61s
+     560 games    54.3%   +29.9 +/- 25.4 Elo (560 games)      65s
+     600 games    54.2%   +29.0 +/- 24.5 Elo (600 games)      70s
+     640 games    55.5%   +38.7 +/- 23.8 Elo (640 games)      74s
+     680 games    55.8%   +40.5 +/- 23.2 Elo (680 games)      80s
+     720 games    55.7%   +39.7 +/- 22.4 Elo (720 games)      85s
+     760 games    56.0%   +41.8 +/- 22.1 Elo (760 games)      89s
+     800 games    56.0%   +41.9 +/- 21.3 Elo (800 games)      95s
+     840 games    55.9%   +41.1 +/- 20.8 Elo (840 games)     100s
+     880 games    55.7%   +39.7 +/- 20.4 Elo (880 games)     105s
+     920 games    55.6%   +39.1 +/- 20.0 Elo (920 games)     109s
+     960 games    55.8%   +40.4 +/- 19.4 Elo (960 games)     115s
+    1000 games    55.2%   +36.6 +/- 18.8 Elo (1000 games)     119s
+
+1000 games (500 pairs) in 119s
+A +379 =347 -274   55.2%
+pentanomial: LL 54  LD 70  LW/DD 192  WD 85  WW 99
+endings: {'checkmate': 813, 'draw-repetition': 90, 'draw-fifty': 35, 'draw-material': 59, 'move limit': 1, 'stalemate': 2}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +36.6 +/- 18.8 Elo (1000 games)
