@@ -959,7 +959,8 @@ int texel(const std::vector<std::string>& args, std::ostream& out) {
     const std::vector<double> initialMeans = table_means(model);
     if (opt.prior > 0.0)
         out << "prior " << std::scientific << std::setprecision(2) << opt.prior
-            << std::defaultfloat << ": the fit is pulled back toward the hand-authored "
+            << std::defaultfloat
+            << ": the fit is pulled back toward the hand-authored "
                "values,\nfurthest where the data has least to say\n";
     if (opt.fixMaterial)
         out << "piece-square table means held where they started; the material each "
