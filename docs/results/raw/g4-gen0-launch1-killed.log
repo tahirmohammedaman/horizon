@@ -1,0 +1,2 @@
+== 2026-10-22T15:42:04 start: python -u train\train.py --data data\lichess.bin --out nets\gen0 --epochs 400 --workers 3
+239,612,974 training records in 1 file(s), 131,072 held out; device cuda

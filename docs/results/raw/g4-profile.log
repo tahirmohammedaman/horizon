@@ -1,0 +1,2 @@
+per batch ms: draw 0.8  decode+h2d 41.3  gpu step 23.2  -> 250,735 pos/s
+gpu step alone 22.5 ms -> ceiling 728,531 pos/s

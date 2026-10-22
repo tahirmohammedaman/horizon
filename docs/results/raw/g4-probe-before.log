@@ -1,0 +1,4 @@
+239,612,974 training records in 1 file(s), 131,072 held out; device cuda
+epoch    1  train 0.014039  valid 0.006369  lr 5.05e-04  203,119 pos/s
+epoch    2  train 0.009571  valid 0.006071  lr 1.00e-05  218,942 pos/s
+wrote data\scratch\probe\final.hnn

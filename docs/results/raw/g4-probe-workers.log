@@ -1,0 +1,30 @@
+== workers 0
+epoch    1  train 0.013753  valid 0.006337  lr 7.53e-04  307,817 pos/s
+epoch    2  train 0.009279  valid 0.005839  lr 2.58e-04  306,788 pos/s
+epoch    3  train 0.008886  valid 0.005769  lr 1.00e-05  318,964 pos/s
+gpu util mean 37% (54 samples, whole run)
+== workers 1
+epoch    1  train 0.013753  valid 0.006337  lr 7.53e-04  341,337 pos/s
+epoch    2  train 0.009279  valid 0.005839  lr 2.58e-04  384,733 pos/s
+epoch    3  train 0.008886  valid 0.005769  lr 1.00e-05  384,408 pos/s
+gpu util mean 44% (46 samples, whole run)
+== workers 2
+epoch    1  train 0.013572  valid 0.006190  lr 7.53e-04  481,561 pos/s
+epoch    2  train 0.009502  valid 0.005887  lr 2.58e-04  590,679 pos/s
+epoch    3  train 0.009035  valid 0.005807  lr 1.00e-05  577,723 pos/s
+gpu util mean 65% (34 samples, whole run)
+== workers 3
+epoch    1  train 0.013828  valid 0.006205  lr 7.53e-04  488,498 pos/s
+epoch    2  train 0.009309  valid 0.005947  lr 2.58e-04  670,967 pos/s
+epoch    3  train 0.009242  valid 0.005834  lr 1.00e-05  665,718 pos/s
+gpu util mean 69% (32 samples, whole run)
+== workers 4
+epoch    1  train 0.013804  valid 0.006180  lr 7.53e-04  479,280 pos/s
+epoch    2  train 0.009261  valid 0.005816  lr 2.58e-04  658,922 pos/s
+epoch    3  train 0.009129  valid 0.005840  lr 1.00e-05  655,706 pos/s
+gpu util mean 64% (32 samples, whole run)
+== workers 6
+epoch    1  train 0.013934  valid 0.006311  lr 7.53e-04  463,279 pos/s
+epoch    2  train 0.009411  valid 0.005870  lr 2.58e-04  647,550 pos/s
+epoch    3  train 0.008844  valid 0.005735  lr 1.00e-05  643,900 pos/s
+gpu util mean 68% (33 samples, whole run)

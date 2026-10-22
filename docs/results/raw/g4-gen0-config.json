@@ -1,0 +1,22 @@
+{
+  "data": [
+    "data\\lichess.bin"
+  ],
+  "out": "nets\\gen0",
+  "epochs": 400,
+  "batches": 6104,
+  "batch": 16384,
+  "lr": 0.001,
+  "lr_end": 1e-05,
+  "wd": 0.01,
+  "lam": 0.7,
+  "holdout": 0.01,
+  "device": "cuda",
+  "seed": 0,
+  "workers": 3,
+  "resume": "nets\\gen0\\last.pt",
+  "arch": "768x512x2-1 screlu",
+  "qa": 255,
+  "qb": 64,
+  "scale": 400
+}

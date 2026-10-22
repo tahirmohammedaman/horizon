@@ -127,6 +127,47 @@ and AVX-512. Against fp32 it is mean 16.18 cp and max 52.1 cp, which is over
 the 15 cp mean budget (see the
 [groundwork study](studies/nnue-groundwork.md)).
 
+### Training throughput (G4), 2026-10-22
+
+Batch 16384, `lichess.bin`, the G14 above. The pos/s figures leave out
+validation and checkpointing. The "before" rows ran **on battery**, and the
+gen0 rows on AC.
+
+| configuration | pos/s | source |
+|---|---|---|
+| before: decode in the loop, `.item()` every step, 2 × 300 batches | 203k, 219k; GPU 30% busy on average | [raw](raw/g4-probe-before.log), [GPU](raw/g4-probe-gpu-before.csv) |
+| per-batch profile of the same loop | draw 0.8 ms, decode + copy 41.3 ms, GPU step 23.2 ms | [raw](raw/g4-profile.log) |
+| GPU step alone, fixed batch (the ceiling) | 728k | [raw](raw/g4-profile.log) |
+| decode alone, contiguous slices; 1/2/4/8 threads | 609k / 779k / 884k / 967k | [raw](raw/g4-decode-scaling.log) |
+| decode alone; 1/2/4/8 processes | 666k / 876k / 940k / 961k | [raw](raw/g4-decode-scaling.log) |
+| DataLoader workers 0 / 1 / 2 / 3 / 4 / 6, 3 × 300 batches (epochs 2–3) | 307–319k / 384k / 578–591k / **666–671k** / 656–659k / 644–648k | [raw](raw/g4-probe-workers.log) |
+| decode in 1 / 2 / 3 threads instead of processes (not kept) | 351k / 552k / 622k | [raw](raw/g4-probe-threads.log) |
+
+So `ea43a6c` gives **3.1×** (210k → 666k) with 3 workers, close to the
+GPU-only ceiling. Workers 0 alone gains 1.5×, just from not syncing on every step.
+
+### gen0 training run (G4 launch), 2026-10-22
+
+- **Started** 2026-10-22 15:53:34 on the G14 (RTX 4060 Laptop, AC), run
+  detached through the scheduled task `horizon-gen0`
+  ([launcher](raw/g4-gen0.ps1)). Log: `data/gen0-train.log`.
+- **Hyperparameters** ([config](raw/g4-gen0-config.json)): 768→512×2→1
+  SCReLU, QA 255 / QB 64 / scale 400; 400 epochs × 6104 batches × 16384 =
+  **40.0B positions** (≈167 passes over 239.6M training records; 131,072
+  held out); AdamW lr 1e-3 → 1e-5 cosine, wd 0.01, seed 0, 3 decode
+  workers. `lam` is 0.7 in the config, but every Lichess record has an
+  unknown result, so λ = 1 throughout.
+- **Rate** at launch: epochs 1–3 at 737k / 706k / 703k pos/s, so about
+  **16 h** projected. The end is not recorded yet; G5 adds the wall time
+  and the loss curve.
+- A first launch at 15:42 died before its first epoch with exit 0xC000013A
+  (console closed or Ctrl+C). The likely cause, not confirmed: a scheduled console task can open in a
+  Windows Terminal window ([log](raw/g4-gen0-launch1-killed.log)). It now
+  runs under `conhost --headless`.
+- Stop/resume was tested on the real run: stopped during epoch 4 at 16:01:04,
+  restarted 16:01:12, `resumed … at epoch 4` (epoch 4: 678k pos/s, including
+  worker start-up). The resumed workers draw fresh data (seeded by epoch).
+
 ### Builds and tests
 
 - `ctest`: 120 C++ cases in ~16–18 s (Release); 121 from 2026-10-22 (G3).
