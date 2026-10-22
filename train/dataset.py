@@ -31,7 +31,7 @@ class Batches:
         batch: int,
         holdout: float = 0.01,
         chunks_per_buffer: int = 16,
-        seed: int = 0,
+        seed: int | list[int] = 0,
     ) -> None:
         self.files = [F.read(p) for p in paths]
         self.batch = batch
@@ -66,8 +66,8 @@ class Batches:
         return np.concatenate(parts) if parts else np.empty(0, dtype=F.RECORD)
 
 
-def tensors(records: np.ndarray, lam: float, device: torch.device):
-    """(stm, nstm, target) for a batch.
+def arrays(records: np.ndarray, lam: float) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """(stm, nstm, target) for a batch, as CPU tensors.
 
     target = lam * sigmoid(score / 400) + (1 - lam) * result   (SPEC 8.2)
 
@@ -82,8 +82,39 @@ def tensors(records: np.ndarray, lam: float, device: torch.device):
     lam_row = np.where(known, lam, 1.0)
     target = lam_row * wdl + (1.0 - lam_row) * result
 
-    return (
-        torch.from_numpy(stm).to(device),
-        torch.from_numpy(nstm).to(device),
-        torch.from_numpy(target.astype(np.float32)).to(device),
-    )
+    return torch.from_numpy(stm), torch.from_numpy(nstm), torch.from_numpy(target.astype(np.float32))
+
+
+def tensors(records: np.ndarray, lam: float, device: torch.device):
+    """`arrays`, on `device`."""
+    return tuple(t.to(device) for t in arrays(records, lam))
+
+
+class Stream(torch.utils.data.IterableDataset):
+    """Endless training batches, decoded in DataLoader worker processes.
+
+    Decoding a batch costs more CPU time than the GPU takes to train on it
+    (G4, batch 16384 on the G14: 27 ms against 23 ms), so it has to run
+    beside the training loop, not in it. In the loop the trainer made 210k
+    pos/s; three worker processes make 666k, against a GPU-only ceiling of
+    728k. Three threads made 622k: numpy releases the GIL for most of the
+    decode, but not all of it.
+
+    This holds paths, not memory maps. On Windows a worker is a spawned
+    process that receives the dataset pickled, and each worker opens its own
+    maps when it starts iterating. Worker k draws from its own random stream,
+    seeded by (seed, k).
+    """
+
+    def __init__(self, paths: list[str], batch: int, lam: float, holdout: float, seed: list[int]) -> None:
+        self.paths = paths
+        self.batch = batch
+        self.lam = lam
+        self.holdout = holdout
+        self.seed = seed
+
+    def __iter__(self) -> Iterator[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
+        info = torch.utils.data.get_worker_info()
+        worker = info.id if info is not None else 0
+        for records in Batches(self.paths, self.batch, self.holdout, seed=[*self.seed, worker]):
+            yield arrays(records, self.lam)

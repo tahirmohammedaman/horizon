@@ -29,7 +29,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import export  # noqa: E402
-from dataset import Batches, tensors  # noqa: E402
+from dataset import Batches, Stream, tensors  # noqa: E402
 from model import Gen0  # noqa: E402
 
 
@@ -53,6 +53,7 @@ def main() -> int:
     ap.add_argument("--holdout", type=float, default=0.01)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--workers", type=int, default=3, help="processes decoding batches (0: the training loop decodes)")
     ap.add_argument("--resume", help="checkpoint to continue from")
     args = ap.parse_args()
 
@@ -83,6 +84,16 @@ def main() -> int:
         first = ck["epoch"] + 1
         print(f"resumed from {args.resume} at epoch {first}")
 
+    # The workers are seeded by the first epoch too, so a resumed run draws
+    # fresh data rather than replaying the start of the run.
+    loader = torch.utils.data.DataLoader(
+        Stream(args.data, args.batch, args.lam, args.holdout, [args.seed, first]),
+        batch_size=None,
+        num_workers=args.workers,
+        pin_memory=device.type == "cuda",
+        persistent_workers=args.workers > 0,
+    )
+
     config = vars(args) | {"arch": "768x512x2-1 screlu", "qa": 255, "qb": 64, "scale": 400}
     (out / "config.json").write_text(json.dumps(config, indent=2))
 
@@ -98,23 +109,26 @@ def main() -> int:
         model.train()
         return sum(losses) / len(valid)
 
-    it = iter(data)
+    it = iter(loader)
     for epoch in range(first, args.epochs + 1):
         start = time.time()
-        running = 0.0
+        # Summed on the device: a .item() per step would make the CPU wait
+        # for every step to finish before it queues the next.
+        running = torch.zeros((), device=device)
         for _ in range(args.batches):
-            stm, nstm, y = tensors(next(it), args.lam, device)
+            stm, nstm, y = (t.to(device, non_blocking=True) for t in next(it))
             loss = loss_fn(model(stm, nstm), y)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
             sched.step()
             model.clip()
-            running += loss.item()
+            running += loss.detach()
 
+        loss_train = running.item() / args.batches  # waits for the last step
         seconds = time.time() - start
         rate = args.batches * args.batch / seconds
-        print(f"epoch {epoch:4d}  train {running / args.batches:.6f}  valid {validate():.6f}  "
+        print(f"epoch {epoch:4d}  train {loss_train:.6f}  valid {validate():.6f}  "
               f"lr {sched.get_last_lr()[0]:.2e}  {rate:,.0f} pos/s", flush=True)
 
         torch.save(
