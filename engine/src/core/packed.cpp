@@ -1,10 +1,13 @@
 #include "horizon/packed.h"
 
 #include <algorithm>
+#include <cassert>
 
 namespace horizon {
 
 PackedPosition pack(const Position& pos, int scoreWhite, std::uint8_t result) {
+    assert(popcount(pos.pieces()) <= PACKED_MAX_PIECES);
+
     PackedPosition p;
     p.occupancy = pos.pieces();
 

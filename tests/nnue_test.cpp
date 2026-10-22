@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <fstream>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -28,6 +29,7 @@
 #include "horizon/position.h"
 #include "horizon/random.h"
 #include "horizon/search.h"
+#include "horizon/uci.h"
 
 using namespace horizon;
 using namespace horizon::nnue;
@@ -306,4 +308,28 @@ TEST_CASE("packed - scores beyond int16 are clamped, not wrapped") {
     const Position pos;
     CHECK(pack(pos, 100000, PACKED_WHITE_WIN).score == 32767);
     CHECK(pack(pos, -100000, PACKED_BLACK_WIN).score == -32767);
+}
+
+// The Lichess database has analysis-board positions with up to 63 pieces.
+// The record has room for 32, and packing one with more wrote past the end
+// of the struct; 11,639 of them reached data/lichess.bin before this test.
+TEST_CASE("packed - `horizon pack` refuses a position with more than 32 pieces") {
+    const std::string in = "nnue_test_pack.txt", bin = "nnue_test_pack.bin";
+    {
+        std::ofstream f(in);
+        f << "rnbqkbnr/pppppppp/8/8/4Q3/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 ; 900 ; -\n"
+          << "rnbqkbnr/pppppppp/QQQQQQQQ/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1 ; 3000 ; -\n"
+          << "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1 ; 30 ; -\n";
+    }
+
+    std::ostringstream out;
+    CHECK(uci::run_command({"pack", "--in", in, "--out", bin}, out) == 0);
+    CHECK(out.str().find("more than 32 pieces 2") != std::string::npos);
+
+    std::ifstream f(bin, std::ios::binary | std::ios::ate);
+    CHECK(f.tellg() == std::streamoff(sizeof(PackedPosition)));
+    f.close();
+
+    std::remove(in.c_str());
+    std::remove(bin.c_str());
 }

@@ -64,6 +64,12 @@ struct PackedPosition {
 
 static_assert(sizeof(PackedPosition) == 32);
 
+// The most pieces a record holds: one nibble each in `pieces`. A position
+// from a game never has more, but `Position::set` accepts any FEN, and the
+// Lichess database has analysis-board positions with up to 63.
+constexpr int PACKED_MAX_PIECES = 32;
+
+// `pos` must have at most PACKED_MAX_PIECES pieces; callers filter first.
 // `scoreWhite` is clamped to the int16 range. `result` is one of the
 // PackedResult values.
 PackedPosition pack(const Position& pos, int scoreWhite, std::uint8_t result);

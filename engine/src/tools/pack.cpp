@@ -41,7 +41,7 @@ namespace {
 
 struct Counts {
     std::uint64_t read = 0, written = 0;
-    std::uint64_t malformed = 0, badFen = 0, badMove = 0;
+    std::uint64_t malformed = 0, badFen = 0, badMove = 0, tooMany = 0;
     std::uint64_t inCheck = 0, noisy = 0, fewPieces = 0, bigScore = 0;
 };
 
@@ -141,6 +141,13 @@ int pack(const std::vector<std::string>& args, std::ostream& out) {
             continue;
         }
 
+        // Not a filter but a limit of the record: one nibble per piece, and
+        // room for 32. Only an analysis-board position has more.
+        if (popcount(pos.pieces()) > PACKED_MAX_PIECES) {
+            ++c.tooMany;
+            continue;
+        }
+
         // Filters, cheapest first. See SPEC 8.2 for why each exists; they
         // are the same three datagen applies to its own games.
         if (std::abs(score) > maxScore) {
@@ -189,7 +196,8 @@ int pack(const std::vector<std::string>& args, std::ostream& out) {
         << ", fewer than " << minPieces << " pieces " << c.fewPieces << ", |score| > "
         << maxScore << " " << c.bigScore << "\n"
         << "  rejected: malformed " << c.malformed << ", FEN refused (e.g. Chess960) "
-        << c.badFen << ", illegal move " << c.badMove << "\n";
+        << c.badFen << ", more than " << PACKED_MAX_PIECES << " pieces " << c.tooMany
+        << ", illegal move " << c.badMove << "\n";
 
     return 0;
 }
