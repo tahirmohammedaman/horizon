@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -131,11 +132,14 @@ def main() -> int:
         print(f"epoch {epoch:4d}  train {loss_train:.6f}  valid {validate():.6f}  "
               f"lr {sched.get_last_lr()[0]:.2e}  {rate:,.0f} pos/s", flush=True)
 
+        # Written aside and renamed over the old one, so stopping the run
+        # mid-save cannot leave it without a checkpoint to resume from.
         torch.save(
             {"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
              "epoch": epoch, "config": config},
-            out / "last.pt",
+            out / "last.pt.tmp",
         )
+        os.replace(out / "last.pt.tmp", out / "last.pt")
 
     net = out / "final.hnn"
     export.write(model, net, description=json.dumps(config))
