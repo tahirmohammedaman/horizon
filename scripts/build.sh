@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Configure and build inside the toolbox container.
+# Configure and build (inside the toolbox container on Silverblue).
 #
 # Usage:  scripts/build.sh [BUILD_TYPE] [extra cmake -D args...]
 #   scripts/build.sh                    # Release
@@ -24,7 +24,13 @@ BUILD_DIR="$ROOT/build/${HORIZON_BUILD_DIR:-$BUILD_TYPE}"
 
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
-run() { toolbox run -c "$CONTAINER" "$@"; }
+# Silverblue has no compiler on the host, so everything runs in the toolbox
+# there. Anywhere else (WSL, a plain Linux box) the tools are on PATH.
+if command -v toolbox >/dev/null 2>&1; then
+    run() { toolbox run -c "$CONTAINER" "$@"; }
+else
+    run() { "$@"; }
+fi
 
 run cmake -S "$ROOT" -B "$BUILD_DIR" -G Ninja \
     -DCMAKE_BUILD_TYPE="$BUILD_TYPE" "$@"
