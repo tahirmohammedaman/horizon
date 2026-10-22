@@ -14,7 +14,7 @@ env:
   # only comparable across commits that used the same one (D19), and changed
   # here in the same commit that changes the search.
   BENCH_DEPTH: 13
-  BENCH_NODES: 3185951
+  BENCH_NODES: 3977846
 
 jobs:
   build:
@@ -34,7 +34,7 @@ jobs:
             pext: OFF
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install toolchain
         run: |
@@ -100,7 +100,7 @@ jobs:
             flags: -DHORIZON_TEXEL=ON
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install toolchain
         run: sudo apt-get update && sudo apt-get install -y ninja-build
@@ -123,7 +123,7 @@ jobs:
     name: backend
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install toolchain
         run: sudo apt-get update && sudo apt-get install -y ninja-build
@@ -140,7 +140,7 @@ jobs:
           mkdir -p build/Release
           cp build/horizon build/Release/horizon
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -154,8 +154,8 @@ jobs:
     name: test harness
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -169,8 +169,8 @@ jobs:
     name: frontend
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -184,7 +184,15 @@ jobs:
     name: clang-format
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      # Pinned: clang-format's output changes between majors, so an unpinned
+      # runner and a developer machine disagree about code neither touched.
+      # 21.1.8 is the toolbox's clang on the Yoga and the PyPI wheel anywhere.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install clang-format
+        run: pip install clang-format==21.1.8
       - name: Check formatting
         run: |
           find engine tests -name '*.cpp' -o -name '*.h' \
