@@ -1,0 +1,18 @@
+# LF everywhere, on every OS. The build and the harness run on Linux, and a
+# CRLF shebang line breaks every script. Overrides each machine's core.autocrlf.
+* text=auto eol=lf
+
+# Windows-only scripts, if any ever appear, need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary: never convert, never diff as text.
+*.nnue    binary
+*.bin     binary
+*.binpack binary
+*.png     binary
+*.jpg     binary
+*.ico     binary
+*.gz      binary
+*.zip     binary
