@@ -161,9 +161,11 @@ GPU-only ceiling. Workers 0 alone gains 1.5×, just from not syncing on every st
   **16 h** projected. The end is not recorded yet; G5 adds the wall time
   and the loss curve.
 - A first launch at 15:42 died before its first epoch with exit 0xC000013A
-  (console closed or Ctrl+C). The likely cause, not confirmed: a scheduled console task can open in a
-  Windows Terminal window ([log](raw/g4-gen0-launch1-killed.log)). It now
-  runs under `conhost --headless`.
+  (console closed or Ctrl+C) ([log](raw/g4-gen0-launch1-killed.log)). A
+  scheduled console task opens in a Windows Terminal window, which ignores
+  `-WindowStyle Hidden`. An empty terminal window popped up, the user closed
+  it (confirmed by the user), and the run died with it. It now runs under
+  `conhost --headless`, which has no window to close.
 - Stop/resume was tested on the real run: stopped during epoch 4 at 16:01:04,
   restarted 16:01:12, `resumed … at epoch 4` (epoch 4: 678k pos/s, including
   worker start-up). The resumed workers draw fresh data (seeded by epoch).

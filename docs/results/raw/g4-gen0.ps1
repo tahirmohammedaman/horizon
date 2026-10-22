@@ -7,7 +7,8 @@
 # The run is launched through a scheduled task so it belongs to no terminal
 # or Claude session, under `conhost --headless` so it has no window at all:
 # a scheduled console task otherwise opens in a Windows Terminal window, and
-# closing that kills the run (the first launch died that way, exit 0xC000013A).
+# closing that kills the run (G4: the first launch popped an empty window, it
+# was closed, and the run died with exit 0xC000013A).
 # Output appends to data\gen0-train.log. Keep --epochs the same on every
 # resume: the cosine schedule is fixed by it.
 param([Parameter(Mandatory)][ValidateSet('start', 'stop', 'status', 'run')][string]$cmd)
