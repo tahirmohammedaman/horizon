@@ -152,14 +152,31 @@ GPU-only ceiling. Workers 0 alone gains 1.5×, just from not syncing on every st
   detached through the scheduled task `horizon-gen0`
   ([launcher](raw/g4-gen0.ps1)). Log: `data/gen0-train.log`.
 - **Hyperparameters** ([config](raw/g4-gen0-config.json)): 768→512×2→1
-  SCReLU, QA 255 / QB 64 / scale 400; 400 epochs × 6104 batches × 16384 =
-  **40.0B positions** (≈167 passes over 239.6M training records; 131,072
-  held out); AdamW lr 1e-3 → 1e-5 cosine, wd 0.01, seed 0, 3 decode
+  SCReLU, QA 255 / QB 64 / scale 400; **200 epochs** × 6104 batches ×
+  16384 = **20.0B positions** (≈83 passes over 239.6M training records;
+  131,072 held out). It was launched as 400 epochs and cut to 200 at epoch 48
+  (below); AdamW lr 1e-3 → 1e-5 cosine, wd 0.01, seed 0, 3 decode
   workers. `lam` is 0.7 in the config, but every Lichess record has an
   unknown result, so λ = 1 throughout.
-- **Rate** at launch: epochs 1–3 at 737k / 706k / 703k pos/s, so about
-  **16 h** projected. The end is not recorded yet; G5 adds the wall time
-  and the loss curve.
+- **Rate** at launch: epochs 1–3 at 737k / 706k / 703k pos/s. Epochs
+  4–48 ran at 657k–697k, about 2.45 min per epoch including validation and
+  the checkpoint. The end is not recorded yet; G5 adds the wall time and the
+  loss curve.
+- **Cut from 400 to 200 epochs** at the user's request after epoch 48:
+  stopped 17:50:18, right after that checkpoint, and resumed 17:50:28 with
+  `--epochs 200`. The cosine schedule is recomputed from the step count, so
+  the learning rate stepped from 9.65e-4 (epoch 48, 400-epoch schedule) to
+  8.60e-4 (epoch 49, 200-epoch schedule). Why: gen0 is replaced in M12; 400
+  epochs is about 167 passes over the same data for a ~400k-parameter net;
+  and the cut saves about 8 h of the laptop at its thermal limits. Valid
+  loss had flattened at about 0.0043 by epoch 35, while the learning rate
+  was still near its peak.
+- **Thermals and memory** at epoch 43 (17:40, AC, Balanced plan): GPU 74 °C,
+  62 W, 94% busy, with the driver's software thermal slowdown active (it was
+  holding its temperature target); ACPI thermal zone 367 K ≈ 94 °C (CPU,
+  which shares its cooling with the GPU). Available RAM was 1.1 GB: the
+  7.7 GB data file stays mapped in the workers' working sets. Stopping a
+  MariaDB service (2.3 GB, unrelated to Horizon) brought it to 4.0 GB.
 - A first launch at 15:42 died before its first epoch with exit 0xC000013A
   (console closed or Ctrl+C) ([log](raw/g4-gen0-launch1-killed.log)). A
   scheduled console task opens in a Windows Terminal window, which ignores

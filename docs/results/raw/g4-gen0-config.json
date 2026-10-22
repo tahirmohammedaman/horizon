@@ -3,7 +3,7 @@
     "data\\lichess.bin"
   ],
   "out": "nets\\gen0",
-  "epochs": 400,
+  "epochs": 200,
   "batches": 6104,
   "batch": 16384,
   "lr": 0.001,

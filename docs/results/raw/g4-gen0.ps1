@@ -17,7 +17,7 @@ $repo = Split-Path -Parent $PSScriptRoot  # this file lives in data\
 $task = 'horizon-gen0'
 $log = "$repo\data\gen0-train.log"
 $ckpt = "$repo\nets\gen0\last.pt"
-$trainArgs = '-u train\train.py --data data\lichess.bin --out nets\gen0 --epochs 400 --workers 3'
+$trainArgs = '-u train\train.py --data data\lichess.bin --out nets\gen0 --epochs 200 --workers 3'
 
 function Get-Trainer {
     Get-CimInstance Win32_Process -Filter "Name = 'python.exe'" |
