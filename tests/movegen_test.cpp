@@ -378,8 +378,11 @@ TEST_CASE("QUIET_CHECKS is exactly the quiet moves that give check") {
                     }
 
                     // The generator is pseudo-legal; compare legal moves only.
+                    // uci_to_move() matches against the legal list, so an
+                    // illegal move comes back as none -- which legal() must
+                    // never be asked about (it asserts m.is_ok()).
                     std::erase_if(generated, [&](const std::string& u) {
-                        return !p.legal(uci_to_move(p, u)) || uci_to_move(p, u) == Move::none();
+                        return uci_to_move(p, u) == Move::none();
                     });
 
                     std::sort(generated.begin(), generated.end());
