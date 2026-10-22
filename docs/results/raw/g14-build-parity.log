@@ -1,0 +1,34 @@
+G14 (Ryzen 9 7940HS, WSL2 Fedora 43), 2026-10-22, tree = 7d94492 + the G1 changes
+toolchain: g++ 15.3.1, clang 21.1.8, clang-format 21.1.8, cmake 3.31.11, ninja 1.13.1
+cpu flags seen: avx2 avx512bw avx512f avx512_vnni bmi2
+
+== bench 13, three builds (Release build type)
+build/Release  PEXT ON  (AUTO)  Nodes searched : 3977846   nps 3177193
+build/magic    PEXT OFF         Nodes searched : 3977846   nps 3159528
+build/tune     HORIZON_TUNE=ON  Nodes searched : 3977846   nps 2979659
+(a first Release-only bench printed 3977846 at 3263204 nps)
+
+== ctest Release: 120/120 passed, 9.49 s
+
+== perft 5
+h2h4: 218829
+
+nodes 4865609 time 17 nps 286212294
+== format
+format exit 0
+== Debug
+
+100% tests passed, 0 tests failed out of 120
+
+Total Test time (real) = 124.39 sec
+== Sanitize
+
+100% tests passed, 0 tests failed out of 120
+
+Total Test time (real) =  72.75 sec
+== deep perft (build/Release/tests/horizon_tests)
+===============================================================================
+[doctest] test cases:  1 |  1 passed | 0 failed | 120 skipped
+[doctest] assertions: 59 | 59 passed | 0 failed |
+[doctest] Status: SUCCESS!
+wall 15.95 s

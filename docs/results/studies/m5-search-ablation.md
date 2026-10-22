@@ -30,7 +30,7 @@ would turn positive once there was a real evaluation (after M7)**.
 
 ## After M7 + the M9 Texel fit (2026-09-21) — the prediction checked
 
-Same method, on a `HORIZON_TUNE` build of `bb6ba15`:
+Same method, on a `HORIZON_TUNE` build of `e345f56`:
 
 | technique | M5 | 500-game match | SPRT [0, 5] |
 |---|---|---|---|

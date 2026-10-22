@@ -14,6 +14,7 @@ that a later write-up (M15) can be built from facts rather than memory.
 | [`studies/m9-tuning.md`](studies/m9-tuning.md) | Texel and SPSA: what worked, what did not, the Storm[1] investigation, closing the gate |
 | [`studies/nnue-groundwork.md`](studies/nnue-groundwork.md) | M10/M11 engine and trainer groundwork: parity, speed, data pipeline |
 | [`studies/bugs-found-by-playing.md`](studies/bugs-found-by-playing.md) | the bugs no unit test found, and what found them |
+| [`commit-map.md`](commit-map.md) | old commit hashes (as printed in `raw/` and in `data/bin/` names) to the published history (D41) |
 | [`raw/`](raw/) | the original tool output behind the numbers, verbatim except that absolute paths were made repo-relative |
 
 Design reasoning lives in the (internal) decision log and is referenced here
@@ -56,7 +57,7 @@ Unless a row says otherwise:
 | machine | role | spec |
 |---|---|---|
 | Lenovo Yoga (the "Yoga") | everything through M9, all matches, datagen, Texel, SPSA, data extraction | Intel i7-1360P, 16 threads, 15 GB RAM, Fedora Silverblue; builds in a toolbox container (gcc 15.3.1 / clang 21.1.8); **no AVX-512** |
-| ASUS ROG Zephyrus G14 | NNUE training (M10 onward) | RTX 4060 8 GB, Zen 4 (has AVX-512), Windows + WSL2 |
+| ASUS ROG Zephyrus G14 | everything from M10 on: NNUE training, matches, the engine | Ryzen 9 7940HS (Zen 4, 8C/16T, **AVX-512** F/BW/VL/VNNI), 15 GB RAM, RTX 4060 Laptop 8 GB (driver 617.42, CUDA 13.4), Windows 11. Engine and harness in WSL2 Fedora 43 (capped at 14 threads / 8 GB; gcc 15.3.1 / clang 21.1.8 / clang-format 21.1.8 / cmake 3.31.11 / ninja 1.13.1, the same compilers as the Yoga's toolbox); training in native Windows Python |
 
 Match concurrency is noted per row where known; most runs used 7–15 of the
 16 threads. Wall times are for the whole run on that machine, often with

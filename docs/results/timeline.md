@@ -10,21 +10,21 @@ commits is calendar time, not effort.
 |---|---|---|---|---|
 | 2026-09-19 | 17:06 | `27e84b2` | — | repository initialised |
 | | 17:54 | `fee9353`, `66a6042` | M0, M1 | CMake/CI; bitboards, magics, zobrist |
-| | 18:39 | `8958cb9` | M2 | position, movegen, FEN/SAN, perft — exact on the full suite |
-| | 18:53 | `001fc41` | M3 | UCI, material eval, search, bench |
-| | 20:11 | `ea57df9` | M4 | TT, PVS, aspiration windows, staged ordering |
-| | 21:53 | `2425c41` | M5 | Tier 2 pruning, reductions, continuation history |
-| | 23:06 | `64c4b47` | M6 | pentanomial SPRT, parallel runner, test queue |
-| 2026-09-20 | 01:39–02:07 | `3b4b767` … `5a7cc5d` | M7 | handcrafted evaluation, four terms, four SPRTs |
-| | 05:39–06:03 | `e354139` … `0e01dc3` | M8 | FastAPI backend, web Play/Watch |
-| | 06:33–06:53 | `33aa4b5`, `faf9e32` | M9 | Texel + SPSA tooling; support-weighted fits |
-| 2026-09-21 | 09:56 | `83cf631` | M9 | Texel: held means, L2 prior, `--shrink` |
-| | 10:39–10:41 | `cffcc8d`, `e999296`, `5a5f139` | M10/M11 | packed records; NNUE inference; PyTorch trainer |
-| | 14:05 | `9857234` | — | quiet checks in quiescence (the M9 gate baseline) |
-| | 14:48 | `bb6ba15` | M9 | gen3 Texel fit applied |
-| | 17:31 | `b2e160c` | M9 | threats term |
-| | 18:00 | `6470bf3` | M9 | Storm tests corrected |
-| | 18:07 | `0f2bc1d` | M9 | passed-pawn terms — **M9 gate accepted shortly after** |
+| | 18:39 | `f11ea07` | M2 | position, movegen, FEN/SAN, perft — exact on the full suite |
+| | 18:53 | `93fa300` | M3 | UCI, material eval, search, bench |
+| | 20:11 | `3ec3f6a` | M4 | TT, PVS, aspiration windows, staged ordering |
+| | 21:53 | `c043191` | M5 | Tier 2 pruning, reductions, continuation history |
+| | 23:06 | `631d744` | M6 | pentanomial SPRT, parallel runner, test queue |
+| 2026-09-20 | 01:39–02:07 | `3d6d7ad` … `99df9bf` | M7 | handcrafted evaluation, four terms, four SPRTs |
+| | 05:39–06:03 | `b3dd650` … `8e44046` | M8 | FastAPI backend, web Play/Watch |
+| | 06:33–06:53 | `5e659be`, `beed758` | M9 | Texel + SPSA tooling; support-weighted fits |
+| 2026-09-21 | 09:56 | `1200bdd` | M9 | Texel: held means, L2 prior, `--shrink` |
+| | 10:39–10:41 | `f6567ba`, `23c5fac`, `f75d28c` | M10/M11 | packed records; NNUE inference; PyTorch trainer |
+| | 14:05 | `ce48607` | — | quiet checks in quiescence (the M9 gate baseline) |
+| | 14:48 | `e345f56` | M9 | gen3 Texel fit applied |
+| | 17:31 | `960761c` | M9 | threats term |
+| | 18:00 | `bbee19f` | M9 | Storm tests corrected |
+| | 18:07 | `4e02c9e` | M9 | passed-pawn terms — **M9 gate accepted shortly after** |
 | 2026-09-22 | 10:27–11:04 | — | M10 | Lichess DB extracted to packed records |
 
 **From an empty repository to a tuned handcrafted engine that clears its

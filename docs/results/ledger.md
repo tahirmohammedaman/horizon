@@ -75,7 +75,7 @@ Each fit is a candidate binary against the untuned engine
 
 ## M9 — refit on `quiet-gen2`, SPSA, first gate (2026-09-21)
 
-All against a fresh baseline built from `9857234` (quiet checks in, untuned
+All against a fresh baseline built from `ce48607` (quiet checks in, untuned
 tables). 14 workers.
 
 | # | A vs B | kind | games | Elo | verdict | time | notes |
@@ -83,9 +83,9 @@ tables). 14 workers.
 | 27 | gen3 fit, full strength | match | 800 | −26.5 ± 21.7 | — | 93 s | 4.4× the data, same answer as gen1 → bias, not variance |
 | 28 | gen3 fit, shrink 0.75 | match | 800 | +28.7 ± 20.6 | — | 98 s | |
 | 29 | gen3 fit, shrink 0.5 | match | 800 | +42.8 ± 21.3 | — | 98 s | |
-| 30 | gen3 fit, shrink 0.5 | SPRT [0, 5] | 1552 | **+38.0 ± 15.1** | ACCEPTED | 188 s | applied as `bb6ba15`; bench → 3,294,407 |
+| 30 | gen3 fit, shrink 0.5 | SPRT [0, 5] | 1552 | **+38.0 ± 15.1** | ACCEPTED | 188 s | applied as `e345f56`; bench → 3,294,407 |
 | 31 | SPSA proposal (3 of 46 params moved) vs current | SPRT [0, 5] | 5558 | −6.7 ± 7.7 | REJECTED | 701 s | not applied (D34) |
-| 32 | **M9 gate, attempt 1**: `bb6ba15` vs `9857234` | SPRT [100, 105] | 932 | +38.2 ± 19.8 | REJECTED | 112 s | |
+| 32 | **M9 gate, attempt 1**: `e345f56` vs `ce48607` | SPRT [100, 105] | 932 | +38.2 ± 19.8 | REJECTED | 112 s | |
 | 33 | same | match | 1000 | +36.6 ± 18.8 (55.2%) | — | 119 s | 813 of 1000 checkmate |
 | 34 | futility on vs off, re-measured on a Release binary | match | 500 | 50.0% exactly | **invalid** | 57 s | tunables are not UCI options outside `HORIZON_TUNE`, so "off" was a no-op; caught by the signature (exactly 50%, all pairs LW/DD) |
 | 35 | LMR on vs off, same mistake | match | 500 | 50.0% exactly | **invalid** | 68 s | " |
@@ -98,14 +98,14 @@ Raw summaries: [`raw/2026-09-21-m9-close-summaries.txt`](raw/2026-09-21-m9-close
 
 | # | A vs B | kind | games | Elo | verdict | time | c | notes |
 |---|---|---|---|---|---|---|---|---|
-| 38 | LMR on vs off (`bb6ba15` tune build) | SPRT [0, 5] | 1630 | **+35.3 ± 14.6** | ACCEPTED, LLR +2.96 | 384 s | 8 | M5 prediction confirmed |
+| 38 | LMR on vs off (`e345f56` tune build) | SPRT [0, 5] | 1630 | **+35.3 ± 14.6** | ACCEPTED, LLR +2.96 | 384 s | 8 | M5 prediction confirmed |
 | 39 | fitted `Storm[1]`/`Storm[2]`/`Shelter[6]` vs hand values | SPRT [0, 5] | 8726 | **+8.1 ± 6.0** | ACCEPTED | ≈2,320 s | 7 | the "anomaly" was right (D39) |
-| 40 | + threats (`b2e160c`) vs `bb6ba15` | SPRT [0, 5] | 1148 | **+53.4 ± 18.0** | ACCEPTED, LLR +2.95 | 269 s | 8 | bench → 3,329,130 |
-| 41 | futility on vs off (`bb6ba15` tune build) | SPRT [0, 5] | 7142 | **+9.3 ± 6.7** | ACCEPTED, LLR +2.95 | 1,667 s | 8 | M5 prediction confirmed |
-| 42 | **M9 gate, attempt 2**: `b2e160c` vs `9857234` | SPRT [100, 105] | 2326 | +78.4 ± 12.4 | REJECTED | — | 8 | |
-| 43 | + passed-pawn king proximity, free stop square (`0f2bc1d`) vs `b2e160c` | SPRT [0, 5] | 1322 | **+41.7 ± 15.8** | ACCEPTED, LLR +2.95 | — | 8 | bench → 3,977,846 |
-| 44 | **M9 gate, attempt 3**: `0f2bc1d` vs `9857234` | SPRT [100, 105] | 5810 | **+112.6 ± 8.1** (65.7%) | **ACCEPTED**, LLR +2.95 | — | 15 | 4750-game checkpoint at 578 s |
-| 45 | `0f2bc1d` vs `9857234`, **equal time 50 ms/move** | match | 600 | **+94.3 ± 24.9** (63.2%) | — | 376 s | 8 | new terms cost ~7% NPS; the gain survives |
+| 40 | + threats (`960761c`) vs `e345f56` | SPRT [0, 5] | 1148 | **+53.4 ± 18.0** | ACCEPTED, LLR +2.95 | 269 s | 8 | bench → 3,329,130 |
+| 41 | futility on vs off (`e345f56` tune build) | SPRT [0, 5] | 7142 | **+9.3 ± 6.7** | ACCEPTED, LLR +2.95 | 1,667 s | 8 | M5 prediction confirmed |
+| 42 | **M9 gate, attempt 2**: `960761c` vs `ce48607` | SPRT [100, 105] | 2326 | +78.4 ± 12.4 | REJECTED | — | 8 | |
+| 43 | + passed-pawn king proximity, free stop square (`4e02c9e`) vs `960761c` | SPRT [0, 5] | 1322 | **+41.7 ± 15.8** | ACCEPTED, LLR +2.95 | — | 8 | bench → 3,977,846 |
+| 44 | **M9 gate, attempt 3**: `4e02c9e` vs `ce48607` | SPRT [100, 105] | 5810 | **+112.6 ± 8.1** (65.7%) | **ACCEPTED**, LLR +2.95 | — | 15 | 4750-game checkpoint at 578 s |
+| 45 | `4e02c9e` vs `ce48607`, **equal time 50 ms/move** | match | 600 | **+94.3 ± 24.9** (63.2%) | — | 376 s | 8 | new terms cost ~7% NPS; the gain survives |
 
 ---
 
@@ -120,5 +120,5 @@ where the strength came from.
 | M3 → M4 (TT, PVS, aspiration, ordering) | +248 | row 1 |
 | M4 → M5 (Tier 2 pruning) | +350 | row 3 |
 | M5 → M7 (handcrafted eval) | +457 | row 17 |
-| M7 → `9857234` (quiet checks) | +10 | row 26 |
-| `9857234` → M9 (Texel + threats + passed pawns) | +113 | row 44 |
+| M7 → `ce48607` (quiet checks) | +10 | row 26 |
+| `ce48607` → M9 (Texel + threats + passed pawns) | +113 | row 44 |

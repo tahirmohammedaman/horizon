@@ -92,7 +92,7 @@ its calibration, not a stopgap** (D37). gen3 fit: train error 0.031363 →
 held for low support.
 
 **Shipped:** gen3 at half strength, SPRT ACCEPTED **+38.0 ± 15.1**, 1552
-games (`bb6ba15`).
+games (`e345f56`).
 
 ## Part 2 — SPSA
 
@@ -108,7 +108,7 @@ and were near a local optimum that an evaluation change did not disturb.
 
 ## Part 3 — the gate, first attempt
 
-`bb6ba15` vs `9857234` (quiet checks in, untuned tables — so the number is
+`e345f56` vs `ce48607` (quiet checks in, untuned tables — so the number is
 tuning alone), SPRT [100, 105]: **REJECTED, +38.2 ± 19.8** (932 games).
 1000-game match: +36.6 ± 18.8.
 
