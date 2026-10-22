@@ -107,6 +107,15 @@ Raw summaries: [`raw/2026-09-21-m9-close-summaries.txt`](raw/2026-09-21-m9-close
 | 44 | **M9 gate, attempt 3**: `4e02c9e` vs `ce48607` | SPRT [100, 105] | 5810 | **+112.6 ± 8.1** (65.7%) | **ACCEPTED**, LLR +2.95 | — | 15 | 4750-game checkpoint at 578 s |
 | 45 | `4e02c9e` vs `ce48607`, **equal time 50 ms/move** | match | 600 | **+94.3 ± 24.9** (63.2%) | — | 376 s | 8 | new terms cost ~7% NPS; the gain survives |
 
+## G14 bring-up (2026-10-22)
+
+New machine: Ryzen 9 7940HS, WSL2 Fedora 43, `processors=14`. Raw:
+[`raw/g14-g2-throughput.log`](raw/g14-g2-throughput.log).
+
+| # | A vs B | kind | games | Elo | verdict | time | c | notes |
+|---|---|---|---|---|---|---|---|---|
+| 46 | `c4b7c80` vs itself (G14 Release, bench 3,977,846) | match | 500 | 50.0% exactly | sanity ✓ | 52 s | 14 | throughput check: **9.6 games/s**. All 250 pairs LW/DD, as an identical deterministic pair must be; 362 checkmates |
+
 ---
 
 ## Cumulative, Classic lineage

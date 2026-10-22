@@ -90,6 +90,7 @@ Per-epoch time was not logged. Full logs in [`raw/`](raw/).
 | M7 gate | 14 workers | 1000 games in 107 s (9.3 games/s) |
 | M9 | 14 workers, 20k nodes | 800 games in 93–98 s (≈8.4 games/s) |
 | M9 close | 8 workers, 20k nodes | 1630 games in 384 s (4.2 games/s) |
+| G14, 2026-10-22 | Ryzen 9 7940HS, WSL2, 14 workers, 20k nodes, self-play `c4b7c80` | 500 games in 52 s (**9.6 games/s**; Yoga at 14 workers ≈ 8.4) |
 
 ### Lichess evaluation database (M10 training data)
 

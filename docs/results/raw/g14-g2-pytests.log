@@ -1,0 +1,15 @@
+=== server/tests (pytest)
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+38 passed, 1 warning in 6.51s
+=== testing/test_stats.py
+----------------------------------------------------------------------
+Ran 19 tests in 0.102s
+
+OK (skipped=3)
+=== testing/test_harness.py
+----------------------------------------------------------------------
+Ran 15 tests in 12.879s
+
+OK

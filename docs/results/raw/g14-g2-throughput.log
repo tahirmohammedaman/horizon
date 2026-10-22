@@ -1,0 +1,26 @@
+
+real	0m52.446s
+user	10m3.273s
+sys	0m32.490s
+7c80
+250 pairs, 'go nodes 20000' per move, 14 workers
+book: /mnt/c/Users/tahir/projects/horizon/testing/books/balanced8.book
+
+      40 games    50.0%                                      5s
+      80 games    50.0%                                      9s
+     120 games    50.0%                                     14s
+     160 games    50.0%                                     17s
+     200 games    50.0%                                     22s
+     240 games    50.0%                                     26s
+     280 games    50.0%                                     30s
+     320 games    50.0%                                     35s
+     360 games    50.0%                                     38s
+     400 games    50.0%                                     43s
+     440 games    50.0%                                     46s
+     480 games    50.0%                                     50s
+
+500 games (250 pairs) in 52s
+A +125 =250 -125   50.0%
+pentanomial: LL 0  LD 0  LW/DD 250  WD 0  WW 0
+endings: {'draw-repetition': 78, 'checkmate': 362, 'draw-material': 38, 'draw-fifty': 22}
+illegal moves: 0   crashes: 0
