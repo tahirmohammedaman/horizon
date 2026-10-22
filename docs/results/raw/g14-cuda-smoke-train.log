@@ -1,0 +1,5 @@
+15,820 training records in 1 file(s), 160 held out; device cuda
+epoch    1  train 0.015034  valid 0.012647  lr 7.53e-04  31,157 pos/s
+epoch    2  train 0.010494  valid 0.012136  lr 2.58e-04  208,738 pos/s
+epoch    3  train 0.009866  valid 0.012022  lr 1.00e-05  208,169 pos/s
+wrote data\scratch\smoke\final.hnn

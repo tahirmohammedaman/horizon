@@ -1,0 +1,9 @@
+# G3: parity of the first CUDA-trained net (data/scratch/smoke/last.pt, 3x20x1024 on the RTX 4060), fixture data/scratch/parity-cuda
+# net: d067b6fc38fc8b771443ca3b12af66d07d4d5e1fa97292d70da60bdf32ed8564  data/scratch/parity-cuda/net.hnn
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: scalar: 1000 positions; against fp32, mean |error| 16.1764 cp, max 52.08 cp at r1b1k2r/1R4p1/p1nbNn2/3pp1p1/q7/2P1B3/5PPP/1B1Q1RK1 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: avx2: 1000 positions; against fp32, mean |error| 16.1764 cp, max 52.08 cp at r1b1k2r/1R4p1/p1nbNn2/3pp1p1/q7/2P1B3/5PPP/1B1Q1RK1 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: avx512: 1000 positions; against fp32, mean |error| 16.1764 cp, max 52.08 cp at r1b1k2r/1R4p1/p1nbNn2/3pp1p1/q7/2P1B3/5PPP/1B1Q1RK1 b - - 0 1
+[doctest] test cases:  1 |  0 passed | 1 failed | 121 skipped
+[doctest] assertions: 13 | 10 passed | 3 failed |
+[doctest] Status: FAILURE!
+# exit status: 1

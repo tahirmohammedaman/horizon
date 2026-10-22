@@ -1,0 +1,46 @@
+# G3 NNUE parity, smoke fixture (data/parity/), 2026-10-22T13:43:58+03:00
+# host:  AMD Ryzen 9 7940HS w/ Radeon 780M Graphics
+# flags: avx512_bf16 avx512_bitalg avx512bw avx512cd avx512dq avx512f avx512ifma avx512vbmi avx512_vbmi2 avx512vl avx512_vnni avx512_vpopcntdq 
+# binary: build/Release (built at c4b7c80), compiler: gcc (GCC) 15.3.1 20260722 (Red Hat 15.3.1-1)
+# Nodes searched  : 3977846
+# net: fc32f41ef65347f576c623fac0762ec6f8866fe14555b3b0da50c8234d62beba  data/parity/net.hnn
+# command: build/Release/tests/horizon_tests -tc='nnue*' -s   (filtered to MESSAGE lines and the summary)
+TEST CASE:  nnue_parity - int16 inference matches the fp32 trainer on every SIMD path
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: scalar: 1000 positions; against fp32, mean |error| 10.0024 cp, max 43.755 cp at 3r4/p1p2k2/7p/1pPr1ppP/1P6/P3P3/4KPP1/1R1R4 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: avx2: 1000 positions; against fp32, mean |error| 10.0024 cp, max 43.755 cp at 3r4/p1p2k2/7p/1pPr1ppP/1P6/P3P3/4KPP1/1R1R4 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: avx512: 1000 positions; against fp32, mean |error| 10.0024 cp, max 43.755 cp at 3r4/p1p2k2/7p/1pPr1ppP/1P6/P3P3/4KPP1/1R1R4 b - - 0 1
+TEST CASE:  nnue - the scalar path is always available and is listed first
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:89: MESSAGE: SIMD paths on this machine: scalar avx2 avx512 
+TEST CASE:  nnue - every SIMD path agrees with scalar exactly
+TEST CASE:  nnue - the incremental accumulator equals a full refresh
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:178: MESSAGE: scalar: 2076 positions, 28 castles, 2 en passant, 102 promotions
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:178: MESSAGE: avx2: 2076 positions, 28 castles, 2 en passant, 102 promotions
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:178: MESSAGE: avx512: 2076 positions, 28 castles, 2 en passant, 102 promotions
+TEST CASE:  nnue - a search on the network plays legal moves
+TEST CASE:  nnue - a net that is not this architecture is refused
+TEST CASE:  nnue - a net that is not this architecture is refused
+TEST CASE:  nnue - a net that is not this architecture is refused
+TEST CASE:  nnue - a net that is not this architecture is refused
+TEST CASE:  nnue - a net that is not this architecture is refused
+[doctest] test cases:    6 |    6 passed | 0 failed | 115 skipped
+[doctest] assertions: 8137 | 8137 passed | 0 failed |
+[doctest] Status: SUCCESS!
+# exit status: 0
+# --- build/Debug: horizon_tests -tc='nnue*' -s (filtered)
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:89: MESSAGE: SIMD paths on this machine: scalar avx2 avx512 
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:178: MESSAGE: scalar: 2076 positions, 28 castles, 2 en passant, 102 promotions
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:178: MESSAGE: avx2: 2076 positions, 28 castles, 2 en passant, 102 promotions
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:178: MESSAGE: avx512: 2076 positions, 28 castles, 2 en passant, 102 promotions
+[doctest] test cases:    6 |    6 passed | 0 failed | 115 skipped
+[doctest] assertions: 8137 | 8137 passed | 0 failed |
+[doctest] Status: SUCCESS!
+# exit status: 0
+# --- build/Sanitize: horizon_tests -tc='nnue*' -s (filtered)
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:89: MESSAGE: SIMD paths on this machine: scalar avx2 avx512 
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:178: MESSAGE: scalar: 2076 positions, 28 castles, 2 en passant, 102 promotions
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:178: MESSAGE: avx2: 2076 positions, 28 castles, 2 en passant, 102 promotions
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_test.cpp:178: MESSAGE: avx512: 2076 positions, 28 castles, 2 en passant, 102 promotions
+[doctest] test cases:    6 |    6 passed | 0 failed | 115 skipped
+[doctest] assertions: 8137 | 8137 passed | 0 failed |
+[doctest] Status: SUCCESS!
+# exit status: 0

@@ -1,0 +1,1 @@
+data/lichess.bin: 242,044,947 records; kept 242,033,308, dropped 11,639 with more than 32 pieces -> data/lichess.filtered.bin

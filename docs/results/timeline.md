@@ -107,7 +107,27 @@ Per-epoch time was not logged. Full logs in [`raw/`](raw/).
 | smoke training run | 20k self-play positions, 3 short CPU epochs — time not recorded |
 | feature decode (`format.features`) | 0.074 s per 16k batch ≈ 220k positions/s, single thread, under load |
 
+### NNUE (on the G14, CUDA), 2026-10-22
+
+Windows Python 3.12.10, `torch 2.14.1+cu130` (CUDA 13.0, cuDNN 9.24), RTX
+4060 Laptop 8 GB (sm_89), driver 617.42.
+
+| step | cost |
+|---|---|
+| `pip install torch` from the cu130 index | 6 min 10 s |
+| GPU check, fp32 4096³ matmul | 8.23 TFLOP/s; GPU vs CPU max abs difference 8.2e-4 over 64 rows ([raw](raw/g14-cuda-check.log)) |
+| smoke training, `lichess_head.bin` (15,820 train / 160 held out), 3 epochs × 20 batches × 1024, lr 1e-3 cosine, λ 0.7 | 9.3 s wall. Epoch 1: 31k pos/s (includes CUDA start-up); epochs 2–3: **208k pos/s**. Train loss 0.01503 → 0.00987, valid 0.01265 → 0.01202 ([raw](raw/g14-cuda-smoke-train.log)) |
+| scan of `lichess.bin` for records with more than 32 pieces | 33 s (242M records) |
+| filter pass writing the cleaned `lichess.bin` | 51 s |
+| `horizon_tests -tc="nnue*"`, Release | 0.33 s |
+
+Parity of the CUDA smoke net ([raw](raw/g14-parity-cuda-smoke.log)): the
+engine equals the integer reference on 1000/1000 positions on scalar, AVX2
+and AVX-512. Against fp32 it is mean 16.18 cp and max 52.1 cp, which is over
+the 15 cp mean budget (see the
+[groundwork study](studies/nnue-groundwork.md)).
+
 ### Builds and tests
 
-- `ctest`: 120 C++ cases in ~16–18 s (Release).
+- `ctest`: 120 C++ cases in ~16–18 s (Release); 121 from 2026-10-22 (G3).
 - `testing/test_stats.py --slow` (simulated SPRT error rates): ~4 min.

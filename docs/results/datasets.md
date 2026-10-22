@@ -72,6 +72,31 @@ What was dropped, and why:
 Records carry no game result (the database has no games), so gen0 trains on
 the evaluation score alone.
 
+**Correction, 2026-10-22 (G3): 11,639 records were corrupt and are dropped.**
+The database has analysis-board positions with 33 to 63 pieces. A record has
+room for 32, `horizon pack` had no check for it, and the encoder wrote the
+extra piece codes past the end of `pieces`, and past the end of the 32-byte
+struct from 40 pieces. The first CUDA training run found them by crashing in
+`format.features`. Since `fix(pack)`, the engine rejects such a position and
+counts it ("more than 32 pieces").
+
+The existing file was filtered rather than re-extracted. Every other record
+is encoded from its own FEN alone, so re-running the extraction with the
+fixed engine would write exactly the same records in the same order. One
+caveat: the printed rejection counts above came from a run whose stack this
+bug wrote 8 bytes past a local, so they are as printed and have not been
+re-verified.
+
+| | records | bytes |
+|---|---|---|
+| `data/lichess-unfiltered.bin` (the original, kept) | 242,044,947 | 7,745,438,304 |
+| over 32 pieces (33: 2,991 · 34: 2,305 · 35: 1,064 · 36: 1,012 · … · 63: 47) | 11,639 | |
+| **`data/lichess.bin`, from 2026-10-22** | **242,033,308** | **7,745,065,856** |
+
+`data/scratch/lichess_head.bin` (the smoke-test slice) lost 1 of its 15,981
+records the same way. The full histogram is in
+[`raw/g14-lichess-overfull-scan.log`](raw/g14-lichess-overfull-scan.log).
+
 The pre-download estimate had been ~210M positions and ~3.7 GB packed; the
 database had grown, and the real yield is about twice that.
 
