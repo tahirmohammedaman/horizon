@@ -102,6 +102,9 @@ database had grown, and the real yield is about twice that.
 
 ## Parity fixture (M10)
 
-`data/parity/`: `net.hnn` (790 KB), a smoke-test net (20k self-play
-positions, 3 short CPU epochs), and `positions.txt`, its dumped positions, used by `nnue_parity_test`. Replaced when
-the real gen0 net is trained.
+`data/parity/`: `net.hnn` (790 KB) and `positions.txt`, the fixture
+`nnue_parity_test` reads. Since 2026-10-23 (G5) it is **gen0**: the epoch-200
+checkpoint, with 1000 positions drawn from `lichess.bin` by `dump_parity.py`
+(sha256 `1e1bf79a…4c44`, the same weights as `nets/gen0/final.hnn`). The
+earlier smoke fixture (20k self-play positions, 3 short CPU epochs) is kept
+in `data/parity-smoke/`.

@@ -160,8 +160,7 @@ GPU-only ceiling. Workers 0 alone gains 1.5×, just from not syncing on every st
   unknown result, so λ = 1 throughout.
 - **Rate** at launch: epochs 1–3 at 737k / 706k / 703k pos/s. Epochs
   4–48 ran at 657k–697k, about 2.45 min per epoch including validation and
-  the checkpoint. The end is not recorded yet; G5 adds the wall time and the
-  loss curve.
+  the checkpoint. The full-run figures are under "Finished" below.
 - **Cut from 400 to 200 epochs** at the user's request after epoch 48:
   stopped 17:50:18, right after that checkpoint, and resumed 17:50:28 with
   `--epochs 200`. The cosine schedule is recomputed from the step count, so
@@ -186,6 +185,47 @@ GPU-only ceiling. Workers 0 alone gains 1.5×, just from not syncing on every st
 - Stop/resume was tested on the real run: stopped during epoch 4 at 16:01:04,
   restarted 16:01:12, `resumed … at epoch 4` (epoch 4: 678k pos/s, including
   worker start-up). The resumed workers draw fresh data (seeded by epoch).
+- **A second stop**: `gen0.ps1 stop` at 18:35:24, during epoch 67. It was
+  restarted 2026-10-23 08:51:58 (`resumed … at epoch 67`). The run was idle
+  for 14 h 17 min. Why it was stopped is not recorded.
+- **Finished** 2026-10-23 14:16:33: `wrote nets\gen0\final.hnn`, exit 0, all
+  200 epochs ([full log](raw/g5-gen0-train.log)).
+  - **Wall time:** 22 h 23 min from start to finish. Of that, **8 h 06 min
+    was training**, in four runs: 7 min 30 s, 1 h 49 min 13 s, 44 min 56 s
+    and 5 h 24 min 35 s. The partial epochs cut off by the two stops (epochs
+    4 and 67) were redone.
+  - **Positions:** 200 × 6104 × 16384 = 20.0B, plus the redone partial epochs.
+  - **Rate:** 690k pos/s mean over the 200 epochs (min 657k, max 737k).
+    Epochs 67–200 took 2.42 min each, including the restart.
+  - **Loss curve** (every epoch is in the log). Valid stays below train
+    throughout; that was not investigated.
+
+    | epoch | train | valid | lr |
+    |---|---|---|---|
+    | 1 | 0.007707 | 0.004924 | 1.00e-3 |
+    | 10 | 0.005753 | 0.004429 | 9.98e-4 |
+    | 30 | 0.005596 | 0.004304 | 9.86e-4 |
+    | 48 | 0.005570 | 0.004374 | 9.65e-4 (400-epoch schedule) |
+    | 49 | 0.005539 | 0.004347 | 8.60e-4 (200-epoch schedule) |
+    | 70 | 0.005486 | 0.004174 | 7.30e-4 |
+    | 100 | 0.005477 | 0.004195 | 5.05e-4 |
+    | 130 | 0.005405 | 0.004130 | 2.80e-4 |
+    | 160 | 0.005406 | 0.003986 | 1.05e-4 |
+    | 190 | 0.005414 | 0.004006 | 1.61e-5 |
+    | 200 | 0.005381 | 0.003992 | 1.00e-5 |
+
+    The best valid loss was 0.003951, at epoch 196. Valid fell from about
+    0.0043 (epochs 30–60) to about 0.0040 as the learning rate decayed. Most
+    of that gain came after epoch 130.
+  - **Parity (G5, the M10 gate)**: `dump_parity.py` on the epoch-200
+    checkpoint, 1000 positions from `lichess.bin`
+    ([dump](raw/g5-dump-parity.log), [test](raw/g5-gen0-parity.log)).
+    **Scalar, AVX2 and AVX-512 are all exact against the integer
+    reference** (0 differing positions) on the Release, Debug and Sanitize
+    builds. Against fp32 the error is **mean 10.36 cp, max 36.53 cp**, the
+    same on every path, inside the budget (≤ 15 / ≤ 60). The fixture's
+    `net.hnn` has the same weights as `nets/gen0/final.hnn`. Only the
+    header's description string differs.
 
 ### Builds and tests
 
