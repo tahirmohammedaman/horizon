@@ -89,7 +89,7 @@ re-verified.
 
 | | records | bytes |
 |---|---|---|
-| `data/lichess-unfiltered.bin` (the original, kept) | 242,044,947 | 7,745,438,304 |
+| `data/lichess-unfiltered.bin` (the original; deleted 2026-10-23 after gen0 trained) | 242,044,947 | 7,745,438,304 |
 | over 32 pieces (33: 2,991 · 34: 2,305 · 35: 1,064 · 36: 1,012 · … · 63: 47) | 11,639 | |
 | **`data/lichess.bin`, from 2026-10-22** | **242,033,308** | **7,745,065,856** |
 
