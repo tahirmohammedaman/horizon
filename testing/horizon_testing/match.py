@@ -58,6 +58,35 @@ class IllegalMove(RuntimeError):
 
 
 @dataclass
+class Ply:
+    """One move as it was played: what the mover saw, and what it chose."""
+
+    move: str
+    fen: str  # the position the move was played from, as the referee sees it
+    score: int | None  # centipawns, from the mover's point of view
+    mate: int | None
+    depth: int
+
+
+@dataclass
+class GameRecord:
+    """A finished game, kept so it can be replayed and looked at later.
+
+    Recording costs nothing extra: the score and depth come from the `info`
+    lines the driver reads anyway, and the FEN from the status call the
+    referee makes every ply to decide whether the game is over.
+    """
+
+    white: str  # "A" or "B"
+    black: str
+    opening: list[str]
+    plies: list[Ply] = field(default_factory=list)
+    result: str = "*"
+    reason: str = ""
+    final_fen: str = ""
+
+
+@dataclass
 class PairResult:
     """One opening played twice, scored from A's point of view.
 
@@ -73,30 +102,49 @@ class PairResult:
     failures: list[str] = field(default_factory=list)
     illegal: int = 0
     crashes: int = 0
+    records: list[GameRecord] = field(default_factory=list)
 
     @property
     def complete(self) -> bool:
         return self.games == 2 and not self.failures
 
 
-def play_game(white: Engine, black: Engine, opening: list[str], referee: Engine, go: str):
-    """Returns (result, reason) where result is '1-0', '0-1' or '1/2-1/2'."""
+def play_game(
+    white: Engine,
+    black: Engine,
+    opening: list[str],
+    referee: Engine,
+    go: str,
+    record: GameRecord | None = None,
+):
+    """Returns (result, reason) where result is '1-0', '0-1' or '1/2-1/2'.
+
+    When `record` is given, every move played is appended to it, and the
+    result, reason and final position are filled in when the game ends.
+    """
     for engine in (white, black):
         engine.new_game()
 
     moves = list(opening)
+
+    def finish(result: str, reason: str, fen: str):
+        if record is not None:
+            record.result, record.reason, record.final_fen = result, reason, fen
+        return result, reason
 
     for _ in range(MAX_PLIES):
         status = referee.status(moves)
 
         if status.result == "checkmate":
             # The side to move has no moves and is in check, so it lost.
-            return ("0-1" if status.side_to_move == "white" else "1-0"), "checkmate"
+            return finish(("0-1" if status.side_to_move == "white" else "1-0"), "checkmate",
+                          status.fen)
         if status.over:
-            return "1/2-1/2", status.result
+            return finish("1/2-1/2", status.result, status.fen)
 
         engine = white if status.side_to_move == "white" else black
-        move = engine.best_move(moves, go)
+        analysis = engine.analyse(moves, go)
+        move = analysis.best
 
         legal = referee.legal_moves(moves)
         if move not in legal:
@@ -112,8 +160,12 @@ def play_game(white: Engine, black: Engine, opening: list[str], referee: Engine,
             raise IllegalMove(engine, move, status.fen, legal, moves, own)
 
         moves.append(move)
+        if record is not None:
+            record.plies.append(
+                Ply(move, status.fen, analysis.score, analysis.mate, analysis.depth)
+            )
 
-    return "1/2-1/2", "move limit"
+    return finish("1/2-1/2", "move limit", referee.status(moves).fen)
 
 
 def play_pair(a: Engine, b: Engine, opening: list[str], referee: Engine, go: str) -> PairResult:
@@ -122,9 +174,11 @@ def play_pair(a: Engine, b: Engine, opening: list[str], referee: Engine, go: str
 
     for swapped in (False, True):
         white, black = (b, a) if swapped else (a, b)
+        record = GameRecord(white="B" if swapped else "A", black="A" if swapped else "B",
+                            opening=list(opening))
 
         try:
-            outcome, reason = play_game(white, black, opening, referee, go)
+            outcome, reason = play_game(white, black, opening, referee, go, record)
         except (IllegalMove, ProtocolError) as e:
             pair.failures.append(str(e))
             pair.illegal += 1
@@ -138,6 +192,7 @@ def play_pair(a: Engine, b: Engine, opening: list[str], referee: Engine, go: str
 
         pair.games += 1
         pair.endings[reason] += 1
+        pair.records.append(record)
 
         if outcome == "1/2-1/2":
             pair.points += 0.5

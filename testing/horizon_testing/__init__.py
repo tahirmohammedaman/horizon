@@ -20,7 +20,16 @@ The layers, innermost first:
 
 from . import book, spsa, store, worker
 from .engine import Analysis, Engine, EngineDied, ProtocolError, Status
-from .match import IllegalMove, MatchResult, PairResult, play_game, play_match, play_pair
+from .match import (
+    GameRecord,
+    IllegalMove,
+    MatchResult,
+    PairResult,
+    Ply,
+    play_game,
+    play_match,
+    play_pair,
+)
 from .pool import PoolConfig, iter_pairs, run_pairs
 from .sprt import EloInterval, Pentanomial, Sprt, SprtStatus
 from .spsa import Parameter, Schedule, Tuner, read_parameters
@@ -31,10 +40,12 @@ __all__ = [
     "Engine",
     "EngineDied",
     "EloInterval",
+    "GameRecord",
     "IllegalMove",
     "MatchResult",
     "PairResult",
     "Pentanomial",
+    "Ply",
     "Parameter",
     "PoolConfig",
     "ProtocolError",

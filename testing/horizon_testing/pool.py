@@ -192,12 +192,15 @@ def run_pairs(
     on_pair=None,
     should_stop=None,
     continue_on_crash: bool = False,
+    on_games=None,
 ) -> MatchResult:
     """Play openings in parallel, optionally stopping when `should_stop` says so.
 
     `should_stop(result)` is consulted after every pair and is how the
     sequential test ends a run. `on_pair(done, total, result)` is for
-    progress reporting.
+    progress reporting. `on_games(index, pair)` receives every pair as it
+    lands, with `pair.records` holding its games, for anything that wants
+    the moves rather than the score.
 
     A crash ends the run by default. Once an engine has died, every later
     pair is suspect, and the useful thing is to put the crash report in front
@@ -206,9 +209,12 @@ def run_pairs(
     result = MatchResult()
     started = time.time()
 
-    for done, (_, pair) in enumerate(iter_pairs(config, openings, concurrency), start=1):
+    for done, (index, pair) in enumerate(iter_pairs(config, openings, concurrency), start=1):
         for failure in pair.failures:
             print(failure, flush=True)
+
+        if on_games:
+            on_games(index, pair)
 
         result.add(pair)
         result.seconds = time.time() - started

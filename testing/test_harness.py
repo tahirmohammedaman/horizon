@@ -77,6 +77,41 @@ class SelfPlayTest(unittest.TestCase):
         self.assertEqual(penta.counts, [0, 0, 6, 0, 0], f"not mirror-symmetric: {penta}")
         self.assertIsNone(penta.elo(), "an interval here would be a fabricated one")
 
+    def test_records_replay_the_games(self) -> None:
+        """A pair's game records must be the games that were played.
+
+        Every recorded FEN is checked against the referee replaying the move
+        list from the start, so a record that drifted by a ply, or filed a
+        move under the wrong position, fails here rather than in a viewer.
+        """
+        referee = Engine(ENGINE, name="referee")
+        a = Engine(ENGINE, name="A")
+        b = Engine(ENGINE, name="B")
+
+        try:
+            opening = openings(1)[0]
+            pair = play_pair(a, b, opening, referee, FAST)
+            self.assertTrue(pair.complete, f"pair did not finish: {pair.failures}")
+            self.assertEqual([(r.white, r.black) for r in pair.records], [("A", "B"), ("B", "A")])
+
+            for record in pair.records:
+                moves = list(record.opening)
+                for ply in record.plies:
+                    self.assertEqual(ply.fen, referee.status(moves).fen)
+                    self.assertTrue(ply.score is not None or ply.mate is not None)
+                    self.assertGreater(ply.depth, 0)
+                    moves.append(ply.move)
+                self.assertEqual(record.final_fen, referee.status(moves).fen)
+                self.assertIn(record.result, ("1-0", "0-1", "1/2-1/2"))
+                self.assertTrue(record.reason)
+
+            # The engine against itself plays the same game from both sides.
+            first, second = ([p.move for p in r.plies] for r in pair.records)
+            self.assertEqual(first, second)
+        finally:
+            for engine in (a, b, referee):
+                engine.quit()
+
     def test_pool_agrees_with_itself_across_workers(self) -> None:
         """Splitting the same openings over more workers must not change the result.
 

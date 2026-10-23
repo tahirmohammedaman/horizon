@@ -1,0 +1,510 @@
+<title>Horizon Match Replays</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a tournament bulletin. Scoreboard on top, the replay board as the
+   centrepiece, the match statistics underneath. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --fg: #12161c;
+  --muted: #586273;
+  --faint: #8d96a4;
+  --rule: #d8dde4;
+  --hero: #2a78d6;      /* the net: categorical slot 1 */
+  --rival: #eb6834;     /* Classic: categorical slot 2 */
+  --draw: #b7bec9;
+  --sq-light: #dbe1e9;
+  --sq-dark: #7f90a6;
+  --sq-mark: rgba(237, 190, 60, 0.55);
+  --piece-white: #fbfcfd;
+  --piece-black: #10141a;
+  --focus: #2a78d6;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --glyph: "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", "Apple Symbols", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1116; --surface: #161b22; --fg: #e8ecf1; --muted: #9aa5b4; --faint: #6c7686;
+    --rule: #29313c; --hero: #3987e5; --rival: #d95926; --draw: #4d5663;
+    --sq-light: #a9b5c4; --sq-dark: #5b6b80; --sq-mark: rgba(237, 190, 60, 0.5);
+    --focus: #3987e5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1116; --surface: #161b22; --fg: #e8ecf1; --muted: #9aa5b4; --faint: #6c7686;
+  --rule: #29313c; --hero: #3987e5; --rival: #d95926; --draw: #4d5663;
+  --sq-light: #a9b5c4; --sq-dark: #5b6b80; --sq-mark: rgba(237, 190, 60, 0.5);
+  --focus: #3987e5; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+h1, h2 { font-family: var(--display); font-weight: 800; letter-spacing: 0.01em; text-wrap: balance; margin: 0; line-height: 1.05; }
+h1 { font-size: clamp(34px, 6vw, 56px); text-transform: uppercase; }
+h2 { font-size: 26px; text-transform: uppercase; }
+.eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.note { color: var(--muted); max-width: 70ch; margin: 0; }
+button:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mono { font-family: var(--mono); }
+.num { font-variant-numeric: tabular-nums; }
+.hero-ink { color: var(--hero); } .rival-ink { color: var(--rival); }
+
+header { display: flex; flex-direction: column; gap: 10px; }
+.names { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.names .vs { font-family: var(--display); font-size: 24px; color: var(--faint); }
+
+/* scoreboard */
+.boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.score { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.score .big { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.score .elo { font-family: var(--display); font-size: 52px; font-weight: 800; line-height: 1; }
+.score .ci { font-family: var(--mono); color: var(--muted); font-size: 14px; }
+.wdl { display: flex; height: 14px; gap: 2px; }
+.wdl span { display: block; height: 100%; }
+.wdl span:first-child { border-radius: 4px 0 0 4px; } .wdl span:last-child { border-radius: 0 4px 4px 0; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font-size: 13px; color: var(--muted); margin: 0; }
+.facts dt { color: var(--faint); } .facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* replay theatre */
+.theatre { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 860px) { .theatre { grid-template-columns: minmax(0, 1fr); } }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { font: 700 13px var(--body); border: 1px solid var(--rule); background: var(--surface); color: var(--muted); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+.stage { display: flex; gap: 10px; }
+.board { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; max-width: 100%; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 0 var(--rule), 0 10px 30px -18px rgba(0,0,0,.45); }
+.sq { position: relative; display: grid; place-items: center; font-family: var(--glyph); font-size: clamp(26px, 6.4vw, 46px); line-height: 1; user-select: none; }
+.sq.l { background: var(--sq-light); } .sq.d { background: var(--sq-dark); }
+.sq.mark::after { content: ""; position: absolute; inset: 0; background: var(--sq-mark); }
+.sq .p { position: relative; z-index: 1; }
+.sq .w { color: var(--piece-white); -webkit-text-stroke: 1.4px #1a1f27; paint-order: stroke fill; }
+.sq .b { color: var(--piece-black); }
+.sq .coord { position: absolute; font: 500 10px var(--mono); opacity: .7; }
+.sq .rank { top: 3px; left: 4px; } .sq .file { bottom: 2px; right: 4px; }
+.sq.l .coord { color: var(--sq-dark); } .sq.d .coord { color: var(--sq-light); }
+.evalbar { width: 16px; border-radius: 4px; background: #262b33; position: relative; overflow: hidden; }
+.evalbar .fill { position: absolute; left: 0; right: 0; bottom: 0; background: #f2f4f7; transition: height .25s ease; }
+.evalbar .zero { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #888; }
+
+.controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.controls button { font: 500 14px var(--mono); min-width: 40px; height: 36px; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); border-radius: 6px; cursor: pointer; }
+.controls button.play { min-width: 74px; background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.controls select { height: 36px; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); border-radius: 6px; font: 14px var(--body); padding: 0 8px; }
+.controls .spacer { flex: 1; }
+
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.picker { display: flex; flex-direction: column; gap: 4px; }
+.pick { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid transparent; background: none; color: var(--fg); padding: 7px 10px; border-radius: 8px; cursor: pointer; font: 15px var(--body); }
+.pick:hover { background: var(--surface); border-color: var(--rule); }
+.pick[aria-pressed="true"] { background: var(--surface); border-color: var(--fg); }
+.pick .dot { width: 10px; height: 10px; border-radius: 50%; }
+.pick .res { font: 500 13px var(--mono); color: var(--muted); }
+.gamehead { display: flex; flex-direction: column; gap: 4px; }
+.gamehead .players { font-size: 17px; font-weight: 700; }
+.gamehead .blurb { color: var(--muted); margin: 0; }
+.now { font-family: var(--mono); font-size: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; min-height: 44px; }
+.moves { max-height: 260px; overflow-y: auto; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font: 14px var(--mono); }
+.moves table { border-collapse: collapse; width: 100%; }
+.moves td { padding: 2px 6px; white-space: nowrap; }
+.moves td.n { color: var(--faint); width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.moves .mv { cursor: pointer; border-radius: 4px; padding: 1px 5px; }
+.moves .mv:hover { background: var(--rule); }
+.moves .mv.book { color: var(--faint); }
+.moves .mv.cur { background: var(--fg); color: var(--bg); }
+.moves .mv .sc { color: var(--faint); font-size: 12px; margin-left: 6px; }
+.moves .mv.cur .sc { color: inherit; opacity: .7; }
+
+/* charts */
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font: 11px var(--mono); fill: var(--muted); }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .zero { stroke: var(--faint); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font: 12px var(--mono); padding: 6px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
+.panel { display: flex; flex-direction: column; gap: 14px; }
+.stats { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 28px; }
+@media (max-width: 860px) { .stats { grid-template-columns: minmax(0, 1fr); } }
+table.endings { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.endings th, table.endings td { padding: 6px 4px; border-bottom: 1px solid var(--rule); text-align: left; }
+table.endings th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+table.endings td.r { text-align: right; font-variant-numeric: tabular-nums; }
+footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .evalbar .fill { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="eyebrow">Horizon match replays</div>
+    <div class="names"><h1 id="title"></h1></div>
+    <p class="note" id="note"></p>
+  </header>
+
+  <section class="boards" id="boards" aria-label="Match scores"></section>
+
+  <section class="panel" aria-labelledby="replay-h">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
+      <h2 id="replay-h">Replay the highlights</h2>
+      <div class="tabs" role="tablist" id="matchtabs"></div>
+    </div>
+    <div class="theatre">
+      <div>
+        <div class="stage">
+          <div class="board" id="board" aria-label="Board"></div>
+          <div class="evalbar" aria-hidden="true"><div class="fill" id="evalfill"></div><div class="zero"></div></div>
+        </div>
+        <div class="controls">
+          <button id="first" title="Start (Home)">|&lt;</button>
+          <button id="prev" title="Back (Left arrow)">&lt;</button>
+          <button id="play" class="play" title="Play / pause (Space)">Play</button>
+          <button id="next" title="Forward (Right arrow)">&gt;</button>
+          <button id="last" title="End (End)">&gt;|</button>
+          <span class="spacer"></span>
+          <select id="speed" aria-label="Speed">
+            <option value="1200">Slow</option>
+            <option value="600" selected>Normal</option>
+            <option value="250">Fast</option>
+          </select>
+          <button id="flip" title="Flip board">Flip</button>
+        </div>
+      </div>
+      <div class="side">
+        <div class="picker" id="picker"></div>
+        <div class="gamehead">
+          <div class="players" id="players"></div>
+          <p class="blurb" id="blurb"></p>
+        </div>
+        <div class="now" id="now" aria-live="polite"></div>
+        <div class="moves" id="moves"></div>
+      </div>
+    </div>
+    <div class="chart" id="evalchart"></div>
+    <div class="legend" id="evallegend"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="stats-h">
+    <h2 id="stats-h">How the games went</h2>
+    <div class="stats">
+      <div class="panel">
+        <div class="eyebrow">Game length, by result</div>
+        <div class="chart" id="lengths"></div>
+        <div class="legend" id="lengthlegend"></div>
+      </div>
+      <div class="panel">
+        <div class="eyebrow">How they ended</div>
+        <table class="endings" id="endings"></table>
+      </div>
+    </div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<script id="match-data" type="application/json">__MATCH_DATA__</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById("match-data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const MATE = 10000, VIEW = 800;  // the chart shows ±8 pawns; mates sit on the edge
+  const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+  const el = (tag, attrs = {}, text) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const svgEl = (tag, attrs = {}) => {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  };
+  const pawns = (cp) => cp == null ? "book" : Math.abs(cp) >= MATE ? (cp > 0 ? "+M" : "-M") : (cp > 0 ? "+" : "") + (cp / 100).toFixed(2);
+  const pct = (s) => { const n = s.w + s.d + s.l; return n ? (100 * (s.w + s.d / 2) / n).toFixed(1) + "%" : "–"; };
+  const clock = (s) => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`;
+
+  const first = DATA.matches[0];
+  const A = first.a, B = first.b;
+  $("title").innerHTML = "";
+  $("title").append(el("span", { class: "hero-ink" }, A), " ", el("span", { class: "vs" }, "vs"), " ", el("span", { class: "rival-ink" }, B));
+  if (DATA.title) $("eyebrow").textContent = DATA.title;
+  $("note").textContent = DATA.note;
+
+  // ---- scoreboard -----------------------------------------------------
+  const legendWDL = () => {
+    const lg = el("div", { class: "legend" });
+    for (const [c, t] of [["var(--hero)", `${A} wins`], ["var(--draw)", "draws"], ["var(--rival)", `${B} wins`]]) {
+      const s = el("span"); const i = el("i"); i.style.background = c; s.append(i, t); lg.append(s);
+    }
+    return lg;
+  };
+  for (const m of DATA.matches) {
+    const card = el("article", { class: "score" });
+    card.append(el("div", { class: "eyebrow" }, m.label));
+    const big = el("div", { class: "big" });
+    const elo = m.elo == null ? "–" : (m.elo > 0 ? "+" : "") + Math.round(m.elo);
+    big.append(el("span", { class: "elo num " + (m.elo >= 0 ? "hero-ink" : "rival-ink") }, elo),
+               el("span", { class: "ci" }, m.margin == null ? "" : `± ${Math.round(m.margin)} Elo · ${pct(m.score)}`));
+    card.append(big);
+    const bar = el("div", { class: "wdl", role: "img", "aria-label": `${A} won ${m.score.w}, drew ${m.score.d}, lost ${m.score.l}` });
+    const n = m.score.w + m.score.d + m.score.l;
+    for (const [k, c] of [["w", "var(--hero)"], ["d", "var(--draw)"], ["l", "var(--rival)"]]) {
+      if (!m.score[k]) continue;
+      const s = el("span", { title: `${m.score[k]}` }); s.style.width = (100 * m.score[k] / n) + "%"; s.style.background = c; bar.append(s);
+    }
+    card.append(bar, legendWDL());
+    const dl = el("dl", { class: "facts" });
+    const fact = (k, v) => dl.append(el("dt", {}, k), el("dd", {}, v));
+    fact(`${A} record`, `+${m.score.w} =${m.score.d} −${m.score.l}`);
+    fact("as White", `+${m.asWhite.w} =${m.asWhite.d} −${m.asWhite.l}  (${pct(m.asWhite)})`);
+    fact("as Black", `+${m.asBlack.w} =${m.asBlack.d} −${m.asBlack.l}  (${pct(m.asBlack)})`);
+    fact("games", `${m.games} (${m.pairs} pairs) in ${clock(m.seconds)}`);
+    fact("per move", m.go.replace("go ", ""));
+    card.append(dl);
+    $("boards").append(card);
+  }
+  $("footer").textContent = "Elo is from whole pairs (each opening played once with each colour), with a 95% interval. "
+    + "Scores in the replay are the engines' own, from White's side; each engine scored the positions it moved in. "
+    + "Board positions come from the engine, the project's only rules authority.";
+
+  // ---- replay ---------------------------------------------------------
+  let mi = 0, gi = 0, ply = 0, flipped = false, timer = null;
+  const game = () => DATA.matches[mi].highlights[gi];
+
+  for (const [i, m] of DATA.matches.entries()) {
+    const t = el("button", { class: "tab", role: "tab", "aria-selected": String(i === 0) }, m.label);
+    t.addEventListener("click", () => { mi = i; gi = 0; loadGame(); drawStats(); syncTabs(); });
+    $("matchtabs").append(t);
+  }
+  const syncTabs = () => [...$("matchtabs").children].forEach((t, i) => t.setAttribute("aria-selected", String(i === mi)));
+
+  function drawPicker() {
+    const box = $("picker"); box.innerHTML = "";
+    DATA.matches[mi].highlights.forEach((g, i) => {
+      const winner = g.result === "1-0" ? g.white : g.result === "0-1" ? g.black : null;
+      const b = el("button", { class: "pick", "aria-pressed": String(i === gi) });
+      const dot = el("span", { class: "dot" });
+      dot.style.background = winner === A ? "var(--hero)" : winner === B ? "var(--rival)" : "var(--draw)";
+      b.append(dot, el("span", {}, g.tag), el("span", { class: "res" }, `#${g.number} · ${g.result}`));
+      b.addEventListener("click", () => { gi = i; loadGame(); });
+      box.append(b);
+    });
+  }
+
+  function drawBoard() {
+    const g = game(), fen = g.fens[ply];
+    const last = ply > 0 ? g.uci[ply - 1] : null;
+    const marks = last ? [last.slice(0, 2), last.slice(2, 4)] : [];
+    const rows = fen.split(" ")[0].split("/").map((r) => r.replace(/\d/g, (d) => ".".repeat(+d)));
+    const board = $("board"); board.innerHTML = "";
+    for (let vr = 0; vr < 8; vr++) for (let vc = 0; vc < 8; vc++) {
+      const r = flipped ? 7 - vr : vr, c = flipped ? 7 - vc : vc;
+      const name = "abcdefgh"[c] + (8 - r);
+      const sq = el("div", { class: "sq " + ((r + c) % 2 ? "d" : "l") + (marks.includes(name) ? " mark" : "") });
+      const p = rows[r][c];
+      if (p !== ".") sq.append(el("span", { class: "p " + (p === p.toUpperCase() ? "w" : "b") }, GLYPH[p.toLowerCase()] + "︎"));
+      if (vc === 0) sq.append(el("span", { class: "coord rank" }, String(8 - r)));
+      if (vr === 7) sq.append(el("span", { class: "coord file" }, "abcdefgh"[c]));
+      board.append(sq);
+    }
+  }
+
+  // The score shown with a position is the one the side to move found there;
+  // for the final position, the last search's.
+  const scoreAt = (g, p) => { for (let i = Math.min(p, g.evals.length - 1); i >= 0; i--) if (g.evals[i] != null) return g.evals[i]; return 0; };
+
+  function drawNow() {
+    const g = game();
+    const cp = scoreAt(g, ply);
+    const share = 0.5 + Math.max(-VIEW, Math.min(VIEW, cp)) / (2 * VIEW);
+    $("evalfill").style.height = (flipped ? 1 - share : share) * 100 + "%";
+    const n = $("now");
+    if (ply >= g.uci.length) {
+      n.textContent = `${g.result} · ${g.reason} after ${g.moves} moves`;
+    } else {
+      const moveNo = Math.floor(ply / 2) + 1, dots = ply % 2 ? "…" : ".";
+      const who = g.movers[ply] === "book" ? "book move" : `${g.movers[ply]} plays it: ${pawns(g.evals[ply])} at depth ${g.depths[ply]}`;
+      n.textContent = `Next ${moveNo}${dots} ${g.san[ply]}  ·  ${who}`;
+    }
+    for (const m of $("moves").querySelectorAll(".mv")) m.classList.toggle("cur", +m.dataset.p === ply - 1);
+    const cur = $("moves").querySelector(".mv.cur");
+    if (cur) { const box = $("moves"); const t = cur.offsetTop - box.clientHeight / 2; box.scrollTop = Math.max(0, t); }
+    const cursor = $("evalchart").querySelector(".cursor");
+    if (cursor) { const x = cursor.dataset.x0 * 1 + ply * cursor.dataset.step; cursor.setAttribute("x1", x); cursor.setAttribute("x2", x); }
+  }
+
+  function drawMoves() {
+    const g = game(), t = el("table"), box = $("moves");
+    box.innerHTML = "";
+    for (let p = 0; p < g.uci.length; p += 2) {
+      const tr = el("tr");
+      tr.append(el("td", { class: "n" }, `${p / 2 + 1}.`));
+      for (const q of [p, p + 1]) {
+        const td = el("td");
+        if (q < g.uci.length) {
+          const s = el("span", { class: "mv" + (g.movers[q] === "book" ? " book" : ""), "data-p": q, tabindex: 0 }, g.san[q]);
+          if (g.evals[q] != null) s.append(el("span", { class: "sc" }, pawns(g.evals[q])));
+          s.addEventListener("click", () => go(q + 1));
+          td.append(s);
+        }
+        tr.append(td);
+      }
+      t.append(tr);
+    }
+    box.append(t);
+  }
+
+  function drawEvalChart() {
+    const g = game(), box = $("evalchart"); box.innerHTML = "";
+    const W = 960, H = 200, L = 40, R = 12, T = 12, Bm = 22;
+    const n = g.fens.length - 1, step = (W - L - R) / Math.max(1, n);
+    const y = (cp) => T + (H - T - Bm) * (0.5 - Math.max(-VIEW, Math.min(VIEW, cp)) / (2 * VIEW));
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Scores across game ${g.number}` });
+    for (const v of [-800, -400, 0, 400, 800]) {
+      svg.append(svgEl("line", { class: v ? "grid" : "zero", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+      const t = svgEl("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }); t.textContent = v ? (v > 0 ? "+" : "") + v / 100 : "0"; svg.append(t);
+    }
+    for (let mv = 0; mv <= n / 2; mv += n > 160 ? 40 : 20) {
+      const t = svgEl("text", { x: L + mv * 2 * step, y: H - 6, "text-anchor": "middle" }); t.textContent = mv ? `move ${mv}` : ""; svg.append(t);
+    }
+    if (g.book) svg.append(svgEl("rect", { x: L, y: T, width: g.book * step, height: H - T - Bm, fill: "var(--rule)", opacity: 0.5 }));
+    for (const [who, color] of [[A, "var(--hero)"], [B, "var(--rival)"]]) {
+      const pts = g.evals.map((e, i) => g.movers[i] === who ? `${L + i * step},${y(e)}` : null).filter(Boolean);
+      if (pts.length) svg.append(svgEl("polyline", { points: pts.join(" "), fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }));
+    }
+    const cur = svgEl("line", { class: "cursor", x1: L, x2: L, y1: T, y2: H - Bm, stroke: "var(--fg)", "stroke-width": 1.5, "stroke-dasharray": "3 3", "data-x0": L, "data-step": step });
+    svg.append(cur);
+    const hit = svgEl("rect", { x: L, y: 0, width: W - L - R, height: H, fill: "transparent", style: "cursor:pointer" });
+    const tip = el("div", { class: "tip", hidden: "" });
+    const at = (ev) => {
+      const r = svg.getBoundingClientRect();
+      const x = (ev.clientX - r.left) * W / r.width;
+      return { i: Math.max(0, Math.min(n - 1, Math.round((x - L) / step))), px: ev.clientX - r.left, r };
+    };
+    hit.addEventListener("mousemove", (ev) => {
+      const { i, px } = at(ev);
+      const e = g.evals[i], who = g.movers[i];
+      tip.hidden = false; tip.style.left = px + "px"; tip.style.top = (y(e ?? 0) * svg.getBoundingClientRect().height / H) + "px";
+      tip.textContent = `${Math.floor(i / 2) + 1}${i % 2 ? "…" : "."} ${g.san[i]}  ${who === "book" ? "book" : who + " " + pawns(e)}`;
+    });
+    hit.addEventListener("mouseleave", () => { tip.hidden = true; });
+    hit.addEventListener("click", (ev) => go(at(ev).i + 1));
+    svg.append(hit);
+    box.append(svg, tip);
+    const lg = $("evallegend"); lg.innerHTML = "";
+    for (const [c, t] of [["var(--hero)", `${A}'s score`], ["var(--rival)", `${B}'s score`], ["var(--rule)", "book moves"]]) {
+      const s = el("span"); const i = el("i"); i.style.background = c; s.append(i, t); lg.append(s);
+    }
+    lg.append(el("span", {}, "White's side up, ±8 pawns; click to jump"));
+  }
+
+  function loadGame() {
+    stop();
+    const g = game();
+    ply = g.fens.length - 1;
+    $("players").innerHTML = "";
+    const wcls = g.white === A ? "hero-ink" : "rival-ink", bcls = g.black === A ? "hero-ink" : "rival-ink";
+    $("players").append("White ", el("span", { class: wcls }, g.white), " · Black ", el("span", { class: bcls }, g.black), `  ·  game #${g.number}`);
+    $("blurb").textContent = g.blurb;
+    drawPicker(); drawMoves(); drawEvalChart(); go(ply);
+  }
+
+  function go(p) {
+    const g = game();
+    ply = Math.max(0, Math.min(g.fens.length - 1, p));
+    drawBoard(); drawNow();
+  }
+  function stop() { clearInterval(timer); timer = null; $("play").textContent = "Play"; }
+  function play() {
+    if (timer) return stop();
+    if (ply >= game().fens.length - 1) go(0);
+    $("play").textContent = "Pause";
+    timer = setInterval(() => { if (ply >= game().fens.length - 1) stop(); else go(ply + 1); }, +$("speed").value);
+  }
+  $("first").onclick = () => { stop(); go(0); };
+  $("prev").onclick = () => { stop(); go(ply - 1); };
+  $("next").onclick = () => { stop(); go(ply + 1); };
+  $("last").onclick = () => { stop(); go(Infinity); };
+  $("play").onclick = play;
+  $("speed").onchange = () => { if (timer) { stop(); play(); } };
+  $("flip").onclick = () => { flipped = !flipped; drawBoard(); drawNow(); };
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("select")) return;
+    if (e.key === "ArrowRight") { stop(); go(ply + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { stop(); go(ply - 1); e.preventDefault(); }
+    else if (e.key === "Home") { stop(); go(0); }
+    else if (e.key === "End") { stop(); go(Infinity); }
+    else if (e.key === " " && !e.target.closest("button")) { play(); e.preventDefault(); }
+  });
+
+  // ---- statistics -----------------------------------------------------
+  function drawStats() {
+    const m = DATA.matches[mi];
+    const BIN = 20, top = Math.max(...m.lengths.map(([len]) => len));
+    const bins = Array.from({ length: Math.floor(top / BIN) + 1 }, () => ({ w: 0, d: 0, l: 0 }));
+    for (const [len, r] of m.lengths) bins[Math.floor(len / BIN)][r > 0 ? "w" : r < 0 ? "l" : "d"]++;
+    const box = $("lengths"); box.innerHTML = "";
+    const W = 640, H = 220, L = 36, R = 8, T = 10, Bm = 24;
+    const max = Math.max(...bins.map((b) => b.w + b.d + b.l));
+    const nice = max <= 50 ? 10 : max <= 150 ? 25 : max <= 300 ? 50 : 100;
+    const cap = Math.ceil(max / nice) * nice;
+    const y = (v) => H - Bm - (H - T - Bm) * v / cap;
+    const bw = (W - L - R) / bins.length;
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Game lengths by result" });
+    for (let v = 0; v <= cap; v += nice) {
+      svg.append(svgEl("line", { class: v ? "grid" : "zero", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+      const t = svgEl("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }); t.textContent = v; svg.append(t);
+    }
+    const tip = el("div", { class: "tip", hidden: "" });
+    bins.forEach((b, i) => {
+      let base = 0;
+      const x = L + i * bw + 1, w = Math.max(1, bw - 2);
+      for (const [k, c] of [["w", "var(--hero)"], ["d", "var(--draw)"], ["l", "var(--rival)"]]) {
+        if (!b[k]) continue;
+        const y0 = y(base), y1 = y(base + b[k]);
+        svg.append(svgEl("rect", { x, y: y1 + 1, width: w, height: Math.max(0.5, y0 - y1 - 2), fill: c, rx: 2 }));
+        base += b[k];
+      }
+      if (i % 2 === 0) { const t = svgEl("text", { x: L + i * bw + bw / 2, y: H - 6, "text-anchor": "middle" }); t.textContent = i * BIN; svg.append(t); }
+      const hit = svgEl("rect", { x: L + i * bw, y: T, width: bw, height: H - T - Bm, fill: "transparent" });
+      hit.addEventListener("mousemove", (ev) => {
+        const r = svg.getBoundingClientRect();
+        tip.hidden = false; tip.style.left = (ev.clientX - r.left) + "px"; tip.style.top = (y(base) * r.height / H) + "px";
+        tip.textContent = `${i * BIN}–${i * BIN + BIN - 1} moves: ${A} +${b.w}, =${b.d}, ${B} +${b.l}`;
+      });
+      hit.addEventListener("mouseleave", () => { tip.hidden = true; });
+      svg.append(hit);
+    });
+    box.append(svg, tip);
+    const lg = $("lengthlegend"); lg.innerHTML = "";
+    for (const [c, t] of [["var(--hero)", `${A} won`], ["var(--draw)", "drawn"], ["var(--rival)", `${B} won`]]) {
+      const s = el("span"); const i = el("i"); i.style.background = c; s.append(i, t); lg.append(s);
+    }
+    lg.append(el("span", {}, "full moves, book included"));
+
+    const tb = $("endings"); tb.innerHTML = "";
+    const head = el("tr"); head.append(el("th", {}, "Ending"), el("th", { class: "r" }, "Games"), el("th", { class: "r" }, "Share"));
+    tb.append(head);
+    for (const [k, v] of Object.entries(m.endings)) {
+      const tr = el("tr");
+      tr.append(el("td", {}, k.replace("draw-", "draw: ")), el("td", { class: "r" }, v), el("td", { class: "r" }, (100 * v / m.games).toFixed(1) + "%"));
+      tb.append(tr);
+    }
+  }
+
+  loadGame();
+  drawStats();
+})();
+</script>
