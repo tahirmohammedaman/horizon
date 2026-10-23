@@ -301,7 +301,34 @@ again, natural end; [raw](raw/g8-launcher-test.log)).
   target reached. The task's `wsl.exe` runs under Task Scheduler
   (`svchost`), not under the Claude session.
 
+### gen1 self-play datagen run (G9 launch), 2026-10-23
+
+The 200M-position run for gen1 (D44), launched with
+`powershell -File data\gen1-datagen.ps1 start` at **2026-10-23 16:42:41**
+(+03:00), seed 1792762961. Settings as G8 measured them, from
+`data/gen1-datagen.sh`: `data/bin/g14_1176c5d`, gen0 (`781b23c9`, AVX-512),
+`--nodes 5000 --threads 14 --positions 200000000 --per-game 0 --format
+packed --opening-plies 8 --opening-plies-max 10 --opening-max-score 150
+--sample-games data/gen1-games.jsonl --sample-every 500`, into `data/gen1/`
+(14 shards), log `data/gen1-datagen.log`. Before the launch WSL had 7 of
+8 GB free and nothing else running.
+
+| at | games | positions | pos/s | M pos/h | W / D / B | adjudicated | walks rejected |
+|---|---|---|---|---|---|---|---|
+| 30 s | 769 | 98,699 | 3,284 | 11.82 | 222 / 339 / 208 | 125 | 376 |
+| 570 s | 14,659 | 1,885,935 | 3,308 | **11.91** | 4,277 / 6,360 / 4,022 | 2,385 | 6,760 |
+
+- RSS 279 MB at 10 minutes, the same as G8's 2-minute run.
+- At 11.9M/h the run needs about 16.8 h, so it should end around 09:30 on
+  2026-10-24. G10 records the full run (wall time, stops, the final report).
+- The harness tests (25 cases, 42 s) and an 8-game smoke SPRT ran beside it
+  in its first ten minutes. They made no visible difference to throughput.
+- Survival check (open since G8): this session launched the run. G10
+  checks that the log has progress lines timestamped after the session
+  ended.
+
 ### Builds and tests
 
+- `testing/test_harness.py`: 25 cases in 42 s from 2026-10-23 (G9: adjudication, run beside the 14-thread datagen).
 - `ctest`: 120 C++ cases in ~16–18 s (Release); 121 from 2026-10-22 (G3); 125 from 2026-10-23 (G8, `datagen_test`), 10.3 s.
 - `testing/test_stats.py --slow` (simulated SPRT error rates): ~4 min.

@@ -4,6 +4,9 @@ Every match and SPRT in the project, in the order they were run. Conditions
 are those in [README § Method](README.md#method--how-every-number-here-was-produced)
 unless the row says otherwise: 20,000 nodes/move, balanced8 book, paired
 openings, 95% intervals, **0 illegal moves and 0 crashes** in every row.
+Games are played out unless a row says **adjudicated** (`--adjudicate`,
+from row 51, D44): resign once both engines' last 5 scores give one side
+≥ 1000 cp, draw after move 40 once both engines' last 8 are within ±10 cp.
 
 Columns: **A vs B** is what was compared (A's gain over B). **Kind:** `match`
 (fixed length) or `SPRT [lo, hi]`. **Time** is wall clock for the whole run
@@ -132,6 +135,12 @@ One binary, `data/bin/g14_5d599f9` (G14 Release at `5d599f9`, bench
 | 48 | gen0 vs Classic, **equal time 50 ms/move** | match | 1000 | **+365.9 ± 29.9** (89.1%) | — | 697 s | 7 | games +848 =87 −65; NPS is equal (1.01×), so equal time ≈ equal nodes |
 | 49 | gen0 vs itself | match | 500 | 50.0% exactly | sanity ✓ | 84 s | 14 | all 250 pairs LW/DD: NNUE play is deterministic and the options reach both sides |
 | 50 | Classic vs gen0 (row 47 with sides swapped) | match | 500 | −352.8 ± 43.2 (11.6%) | sanity ✓ | 56 s | 14 | mirrors row 47: no A/B asymmetry in the harness |
+
+## M12 — gen1 (2026-10-23 …)
+
+| # | A vs B | kind | games | Elo | verdict | time | c | notes |
+|---|---|---|---|---|---|---|---|---|
+| 51 | G14 Release vs `g14_1176c5d` (the same engine), **adjudicated**, 3,000 nodes | SPRT [0, 5] | 8 | no interval (4 pairs, all LW/DD) | smoke only | 4 s | 2 | tool test of `run_sprt.py --adjudicate --games`, not a measurement; run beside the gen1 datagen. Games +3 =2 −3; endings 4 adjudicated resign, 2 checkmate, 2 fifty-move. [raw](raw/g9-sprt-smoke.log) |
 
 ---
 
