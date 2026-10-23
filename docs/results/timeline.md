@@ -245,6 +245,26 @@ GPU-only ceiling. Workers 0 alone gains 1.5×, just from not syncing on every st
     `net.hnn` has the same weights as `nets/gen0/final.hnn`. Only the
     header's description string differs.
 
+### Datagen throughput probe (G7), 2026-10-23
+
+The planning input for M12's gen1 data (D44). `data/bin/g14_5d599f9`,
+`horizon datagen --threads 14 --opening-plies 8 --per-game 0 --seed 7
+--format packed`, default adjudication (1200 cp for 8 plies), in WSL on
+the idle G14 ([script](raw/g7-datagen-probe.sh), [raw](raw/g7-datagen-probe.log)).
+**Classic eval**, because `datagen` cannot run NNUE yet. G6 measured gen0
+NNUE within 1% of Classic on NPS, but its games may differ in length.
+
+| nodes/move | games | wall | games/s | positions (per game) | pos/s | M pos/h | W / D / B | adjudicated |
+|---|---|---|---|---|---|---|---|---|
+| 5,000 | 1400 | 34.5 s | 40.6 | 111,984 (80.0) | 3,249 | **11.7** | 687 / 313 / 400 | 714 |
+| 20,000 | 700 | 52.7 s | 13.3 | 57,850 (82.6) | 1,099 | 4.0 | 350 / 154 / 196 | 346 |
+| 50,000 | 280 | 53.3 s | 5.2 | 23,584 (84.2) | 442 | 1.6 | 138 / 76 / 66 | 121 |
+
+At 5k nodes, 200M positions is about 17 h on this machine. Peak RSS was
+286–293 MB for ~112k positions, because `datagen` holds every sample in
+memory until the end: 88 B each, so 17.6 GB for 200M. G8 makes it stream.
+The unscreened random 8-ply openings scored 60.2% for White at 5k nodes.
+
 ### Builds and tests
 
 - `ctest`: 120 C++ cases in ~16–18 s (Release); 121 from 2026-10-22 (G3).

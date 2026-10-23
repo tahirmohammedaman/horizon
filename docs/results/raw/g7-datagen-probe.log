@@ -1,0 +1,26 @@
+== 2026-10-23T15:14:36+03:00 data/bin/g14_5d599f9 nproc=14
+== nodes 5000 games 1400 threads 14 opening-plies 8 per-game 0 (all quiet positions), default adjudication 1200cp/8 plies
+datagen: 1400 games, 5000 nodes/move, 14 threads -> data/scratch/g7/probe_5000.bin
+
+1400 games in 34.472s  (40.6127 games/s)
+  W 687  D 313  B 400   adjudicated 714
+  111984 positions written (79.9886 per game, at most 0)
+wall 34.49 s, maxrss 292852 KB
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 3583488 Oct 23 15:15 data/scratch/g7/probe_5000.bin
+== nodes 20000 games 700 threads 14 opening-plies 8 per-game 0 (all quiet positions), default adjudication 1200cp/8 plies
+datagen: 700 games, 20000 nodes/move, 14 threads -> data/scratch/g7/probe_20000.bin
+
+700 games in 52.658s  (13.2933 games/s)
+  W 350  D 154  B 196   adjudicated 346
+  57850 positions written (82.6429 per game, at most 0)
+wall 52.67 s, maxrss 288432 KB
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 1851200 Oct 23 15:16 data/scratch/g7/probe_20000.bin
+== nodes 50000 games 280 threads 14 opening-plies 8 per-game 0 (all quiet positions), default adjudication 1200cp/8 plies
+datagen: 280 games, 50000 nodes/move, 14 threads -> data/scratch/g7/probe_50000.bin
+
+280 games in 53.337s  (5.24964 games/s)
+  W 138  D 76  B 66   adjudicated 121
+  23584 positions written (84.2286 per game, at most 0)
+wall 53.35 s, maxrss 285696 KB
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 754688 Oct 23 15:16 data/scratch/g7/probe_50000.bin
+== done 2026-10-23T15:16:57+03:00
