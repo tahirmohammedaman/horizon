@@ -35,6 +35,11 @@ DEFAULT_DB = Path(__file__).resolve().parent / "horizon.db"
 
 
 def cmd_add(store: Store, args) -> int:
+    if args.adjudicate:
+        # The store has no column for it, and a flag that is accepted and
+        # then ignored would put an unadjudicated result under its name.
+        print("--adjudicate is not supported by the queue yet; use run_sprt.py", file=sys.stderr)
+        return 2
     if args.simplification:
         elo0, elo1 = -3.0, 1.0
     else:

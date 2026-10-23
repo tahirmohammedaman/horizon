@@ -28,7 +28,7 @@ import time
 from dataclasses import dataclass
 
 from .engine import Engine, EngineDied
-from .match import MatchResult, PairResult, play_pair
+from .match import Adjudication, MatchResult, PairResult, play_pair
 
 # Bounded so that stopping early wastes at most this many pairs per worker.
 QUEUE_DEPTH = 2
@@ -50,6 +50,7 @@ class PoolConfig:
     referee_path: str | tuple[str, ...] | None = None
     options_a: dict[str, str] | None = None
     options_b: dict[str, str] | None = None
+    adjudication: Adjudication | None = None
 
 
 def _worker(config: PoolConfig, tasks, results) -> None:
@@ -71,7 +72,7 @@ def _worker(config: PoolConfig, tasks, results) -> None:
             index, opening = task
 
             try:
-                pair = play_pair(a, b, opening, referee, config.go)
+                pair = play_pair(a, b, opening, referee, config.go, config.adjudication)
             except EngineDied as e:
                 # The engines are gone; this worker cannot continue. Report
                 # the crash and leave -- the parent decides what that means

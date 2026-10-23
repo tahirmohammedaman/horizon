@@ -16,6 +16,7 @@ from pathlib import Path
 
 from .book import load
 from .engine import Engine
+from .match import Adjudication
 from .book import generate as generate_book
 
 DEFAULT_BOOK = Path(__file__).resolve().parent.parent / "books" / "balanced8.book"
@@ -60,6 +61,15 @@ def add_common_arguments(parser: argparse.ArgumentParser) -> None:
         "--option-b", action="append", default=[], metavar="NAME=VALUE",
         help="UCI option for engine B; repeatable",
     )
+    parser.add_argument(
+        "--adjudicate", action="store_true",
+        help="end games early when both engines agree (resign at 1000 cp for 5 moves; "
+        "draw within 10 cp for 8 moves after move 40). Record it with the result.",
+    )
+
+
+def adjudication(args) -> Adjudication | None:
+    return Adjudication() if args.adjudicate else None
 
 
 def go_command(args) -> str:

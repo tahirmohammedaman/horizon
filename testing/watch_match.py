@@ -3,7 +3,7 @@
 
     testing/watch_match.py data/g6/nodes.jsonl [--speed 6] [--plain]
 
-Follows the file `run_match.py --games` writes and replays its games in the
+Follows the file `run_match.py --games` (or `run_sprt.py --games`) writes and replays its games in the
 terminal, move by move, while the match runs. It reads the file and nothing
 else, so it costs the match nothing and can be started, stopped and started
 again at any point; it always begins from the first game in the file.
@@ -35,7 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from horizon_testing.sprt import Pentanomial  # noqa: E402
+from horizon_testing.sprt import Pentanomial, Sprt  # noqa: E402
 
 GLYPHS = {"k": "♚", "q": "♛", "r": "♜", "b": "♝", "n": "♞", "p": "♟"}
 MATE_CP = 10_000
@@ -150,6 +150,7 @@ class Match:
     go: str = ""
     pairs: int = 0
     self_play: bool = False  # datagen's sample: wins/losses are White's/Black's
+    sprt: Sprt | None = None  # run_sprt.py's bounds, for the live LLR
     started: float = 0.0
     ended: float | None = None
     summary: str = ""
@@ -167,6 +168,7 @@ class Match:
             self.a, self.b, self.go = row["a"], row["b"], row["go"]
             self.pairs, self.started = row["pairs"], row["started"]
             self.self_play = row.get("source") == "datagen" or self.a == self.b
+            self.sprt = Sprt(**row["sprt"]) if row.get("sprt") else None
             # A restarted datagen run appends a new header after the old end.
             self.ended, self.summary = None, ""
             return None
@@ -331,9 +333,13 @@ def score_line(match: Match) -> str:
                 f"={match.draws} Black {RED}+{match.losses}{RESET}   White scores {pct:.1f}%")
     elo = match.penta.elo()
     elo_text = f"Elo {elo.estimate:+.0f} ± {elo.margin:.0f}" if elo else "Elo —"
+    llr = ""
+    if match.sprt:
+        status = match.sprt.status(match.penta)
+        llr = f"   LLR {status.llr:+.2f} [{status.lower:.2f}, {status.upper:.2f}]"
     return (f"{BOLD}{match.a}{RESET}  {GREEN}+{match.wins}{RESET} ={match.draws} "
             f"{RED}-{match.losses}{RESET}   {pct:.1f}%   {BOLD}{elo_text}{RESET}"
-            f"   vs {match.b}")
+            f"   vs {match.b}{llr}")
 
 
 def progress_bar(done: int, total: int, width: int) -> str:

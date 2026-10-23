@@ -86,6 +86,66 @@ class GameRecord:
     final_fen: str = ""
 
 
+@dataclass(frozen=True)
+class Adjudication:
+    """When a game may be ended early, by both engines' own scores (D44).
+
+    Opt-in, and recorded wherever it is used: an adjudicated match is not
+    the same experiment as one played out. Each rule needs *both* engines to
+    agree, each from its own side, so one engine's misjudgement cannot end a
+    game it would have lost.
+
+    - Resign: each engine's last `resign_moves` scores say the same side is
+      ahead by at least `resign_cp`. A mate score counts as decisive.
+    - Draw: after move `draw_after`, each engine's last `draw_moves` scores
+      are within `draw_cp` of zero. A mate score never is.
+
+    A move with no score (no `info` line) breaks both streaks.
+    """
+
+    resign_cp: int = 1000
+    resign_moves: int = 5
+    draw_cp: int = 10
+    draw_moves: int = 8
+    draw_after: int = 40
+
+    def verdict(self, plies: list[Ply], moves_played: int) -> tuple[str, str] | None:
+        """(result, reason) if the game should end now, else None.
+
+        `plies` are the game's moves after the opening, in order;
+        `moves_played` is the whole game's length in plies, opening included.
+        """
+        white = [_white_view(p) for p in plies if p.fen.split()[1] == "w"]
+        black = [_white_view(p) for p in plies if p.fen.split()[1] == "b"]
+
+        n = self.resign_moves
+        if len(white) >= n and len(black) >= n:
+            last = white[-n:] + black[-n:]
+            if all(s is not None and s >= self.resign_cp for s in last):
+                return "1-0", "adjudicated resign"
+            if all(s is not None and s <= -self.resign_cp for s in last):
+                return "0-1", "adjudicated resign"
+
+        n = self.draw_moves
+        if moves_played >= 2 * self.draw_after and len(white) >= n and len(black) >= n:
+            last = white[-n:] + black[-n:]
+            if all(s is not None and abs(s) <= self.draw_cp for s in last):
+                return "1/2-1/2", "adjudicated draw"
+
+        return None
+
+
+def _white_view(ply: Ply) -> float | None:
+    """The mover's score from White's side; a mate is infinitely large."""
+    if ply.mate is not None:
+        score = float("inf") if ply.mate > 0 else float("-inf")
+    elif ply.score is not None:
+        score = float(ply.score)
+    else:
+        return None
+    return score if ply.fen.split()[1] == "w" else -score
+
+
 @dataclass
 class PairResult:
     """One opening played twice, scored from A's point of view.
@@ -116,20 +176,24 @@ def play_game(
     referee: Engine,
     go: str,
     record: GameRecord | None = None,
+    adjudication: Adjudication | None = None,
 ):
     """Returns (result, reason) where result is '1-0', '0-1' or '1/2-1/2'.
 
     When `record` is given, every move played is appended to it, and the
     result, reason and final position are filled in when the game ends.
+    `adjudication` lets the engines' scores end the game early; the rules
+    are consulted first, so a mate on the board is still a checkmate.
     """
     for engine in (white, black):
         engine.new_game()
 
     moves = list(opening)
+    if record is None:
+        record = GameRecord(white="", black="", opening=list(opening))
 
     def finish(result: str, reason: str, fen: str):
-        if record is not None:
-            record.result, record.reason, record.final_fen = result, reason, fen
+        record.result, record.reason, record.final_fen = result, reason, fen
         return result, reason
 
     for _ in range(MAX_PLIES):
@@ -141,6 +205,10 @@ def play_game(
                           status.fen)
         if status.over:
             return finish("1/2-1/2", status.result, status.fen)
+        if adjudication is not None:
+            verdict = adjudication.verdict(record.plies, len(moves))
+            if verdict:
+                return finish(*verdict, status.fen)
 
         engine = white if status.side_to_move == "white" else black
         analysis = engine.analyse(moves, go)
@@ -160,15 +228,19 @@ def play_game(
             raise IllegalMove(engine, move, status.fen, legal, moves, own)
 
         moves.append(move)
-        if record is not None:
-            record.plies.append(
-                Ply(move, status.fen, analysis.score, analysis.mate, analysis.depth)
-            )
+        record.plies.append(Ply(move, status.fen, analysis.score, analysis.mate, analysis.depth))
 
     return finish("1/2-1/2", "move limit", referee.status(moves).fen)
 
 
-def play_pair(a: Engine, b: Engine, opening: list[str], referee: Engine, go: str) -> PairResult:
+def play_pair(
+    a: Engine,
+    b: Engine,
+    opening: list[str],
+    referee: Engine,
+    go: str,
+    adjudication: Adjudication | None = None,
+) -> PairResult:
     """Play one opening twice, A with white then A with black."""
     pair = PairResult()
 
@@ -178,7 +250,7 @@ def play_pair(a: Engine, b: Engine, opening: list[str], referee: Engine, go: str
                             opening=list(opening))
 
         try:
-            outcome, reason = play_game(white, black, opening, referee, go, record)
+            outcome, reason = play_game(white, black, opening, referee, go, record, adjudication)
         except (IllegalMove, ProtocolError) as e:
             pair.failures.append(str(e))
             pair.illegal += 1

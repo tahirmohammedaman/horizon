@@ -4,6 +4,7 @@
     testing/run_sprt.py ENGINE_A ENGINE_B --nodes 20000
     testing/run_sprt.py ENGINE_A ENGINE_B --movetime 100 --simplification
     testing/run_sprt.py ENGINE_A ENGINE_A --option-a NullMove=0 --nodes 20000
+    testing/run_sprt.py ENGINE_A ENGINE_B --nodes 20000 --games data/x.jsonl --name-a new --name-b old
 
 The test asks "is A stronger than B?" and stops as soon as it can answer,
 which for a clearly good or clearly bad patch is a small fraction of the
@@ -32,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from horizon_testing import Pentanomial, PoolConfig, Sprt, run_pairs  # noqa: E402
 from horizon_testing import cli  # noqa: E402
+from horizon_testing.gamelog import GameLog  # noqa: E402
 
 
 def bar(status, width: int = 30) -> str:
@@ -59,6 +61,11 @@ def main() -> int:
     parser.add_argument("--alpha", type=float, default=0.05)
     parser.add_argument("--beta", type=float, default=0.05)
     parser.add_argument("--max-pairs", type=int, default=20000, help="game budget; games = 2 x this")
+    parser.add_argument("--games", type=Path,
+                        help="write every game to this file as JSON lines, as it finishes "
+                        "(testing/watch_match.py follows it)")
+    parser.add_argument("--name-a", default="A", help="label for engine A in --games")
+    parser.add_argument("--name-b", default="B", help="label for engine B in --games")
     args = parser.parse_args()
 
     if args.simplification:
@@ -74,12 +81,14 @@ def main() -> int:
     go = cli.go_command(args)
     options_a = cli.parse_options(args.option_a)
     options_b = cli.parse_options(args.option_b)
+    adjudication = cli.adjudication(args)
     openings = cli.openings(args, args.max_pairs)
 
     print(f"A = {args.engine_a}" + (f"  {options_a}" if options_a else ""))
     print(f"B = {args.engine_b}" + (f"  {options_b}" if options_b else ""))
     print(f"{sprt}")
-    print(f"'{go}' per move, {args.concurrency} workers, budget {2 * args.max_pairs} games")
+    print(f"'{go}' per move, {args.concurrency} workers, budget {2 * args.max_pairs} games"
+          + (", adjudicated" if adjudication else ""))
     print(f"book: {'random walks' if args.no_book else args.book}\n", flush=True)
 
     # The live status, recomputed after every pair and shared with the
@@ -108,6 +117,14 @@ def main() -> int:
             return True
         return state["status"].decided
 
+    # `pairs` 0: a sequential test has a budget, not a length, so the viewer
+    # shows the LLR instead of a progress bar and an ETA.
+    log = None
+    if args.games:
+        log = GameLog(args.games, args.name_a, args.name_b, go=go, pairs=0,
+                      adjudicate=bool(adjudication),
+                      sprt={"elo0": elo0, "elo1": elo1, "alpha": args.alpha, "beta": args.beta})
+
     result = run_pairs(
         PoolConfig(
             engine_a=args.engine_a,
@@ -116,14 +133,18 @@ def main() -> int:
             referee_path=args.referee,
             options_a=options_a,
             options_b=options_b,
+            adjudication=adjudication,
         ),
         openings,
         concurrency=args.concurrency,
         on_pair=progress,
         should_stop=should_stop,
+        on_games=log.on_games if log else None,
     )
 
     status = state["status"]
+    if log:
+        log.close(result.summary(), verdict=status.verdict, llr=status.llr)
     report(result)
     print("\n" + result.summary())
     print(f"LLR {status.llr:+.2f} against bounds [{status.lower:.2f}, {status.upper:.2f}]")

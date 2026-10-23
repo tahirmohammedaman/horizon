@@ -21,6 +21,7 @@ The layers, innermost first:
 from . import book, spsa, store, worker
 from .engine import Analysis, Engine, EngineDied, ProtocolError, Status
 from .match import (
+    Adjudication,
     GameRecord,
     IllegalMove,
     MatchResult,
@@ -36,6 +37,7 @@ from .spsa import Parameter, Schedule, Tuner, read_parameters
 from .store import Store, Test
 
 __all__ = [
+    "Adjudication",
     "Analysis",
     "Engine",
     "EngineDied",

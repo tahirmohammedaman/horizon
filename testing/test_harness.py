@@ -12,6 +12,7 @@ nobody has fired is indistinguishable from one that is broken.
 
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -21,21 +22,27 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from horizon_testing import (  # noqa: E402
+    Adjudication,
     Engine,
     EngineDied,
+    GameRecord,
     IllegalMove,
     Pentanomial,
+    Ply,
     PoolConfig,
     ProtocolError,
     Store,
     book,
+    play_game,
     play_pair,
     run_pairs,
     worker,
 )
+from horizon_testing.gamelog import GameLog  # noqa: E402
 
 ENGINE = sys.argv[1] if len(sys.argv) > 1 else str(HERE.parent / "build" / "Release" / "horizon")
 BROKEN = str(HERE / "misbehaving_engine.py")
+SCRIPTED = str(HERE / "scripted_score_engine.py")
 FAST = "go nodes 3000"
 
 
@@ -199,6 +206,155 @@ class DetectionTest(unittest.TestCase):
 
         self.assertFalse(result.clean, "a broken engine must not produce a clean result")
         self.assertEqual(result.penta.pairs, 0, "a failed pair is not an observation")
+
+
+def plies(white: list, black: list) -> list[Ply]:
+    """Alternating plies, White first, each `cp` or ("mate", n) or None.
+
+    Only the side-to-move field of the FEN matters to adjudication.
+    """
+    out = []
+    for w, b in zip(white, black):
+        for side, value in (("w", w), ("b", b)):
+            mate = value[1] if isinstance(value, tuple) else None
+            score = None if isinstance(value, tuple) else value
+            out.append(Ply("a2a3", f"8/8/8/8/8/8/8/8 {side} - - 0 1", score, mate, 1))
+    return out
+
+
+class AdjudicationRuleTest(unittest.TestCase):
+    """The rules on their own, on scripted scores (D44). Scores are each
+    engine's own view, so a White win is White +, Black -."""
+
+    rules = Adjudication()
+
+    def test_resign_needs_five_moves_from_both(self) -> None:
+        self.assertEqual(self.rules.verdict(plies([1200] * 5, [-1200] * 5), 30),
+                         ("1-0", "adjudicated resign"))
+        self.assertIsNone(self.rules.verdict(plies([1200] * 4, [-1200] * 4), 30))
+        self.assertEqual(self.rules.verdict(plies([-1000] * 5, [1000] * 5), 30),
+                         ("0-1", "adjudicated resign"))
+
+    def test_resign_needs_both_engines_to_agree(self) -> None:
+        # Both think they are winning: no one resigns.
+        self.assertIsNone(self.rules.verdict(plies([1200] * 5, [1200] * 5), 30))
+        # The loser saw one move where it was only -999.
+        self.assertIsNone(self.rules.verdict(plies([1200] * 5, [-1200] * 4 + [-999]), 30))
+        # An old disagreement no longer counts once five agreeing moves follow.
+        self.assertEqual(self.rules.verdict(plies([0] + [1200] * 5, [0] + [-1200] * 5), 30),
+                         ("1-0", "adjudicated resign"))
+
+    def test_mate_scores_are_decisive(self) -> None:
+        self.assertEqual(
+            self.rules.verdict(plies([1500, 2000, ("mate", 5), ("mate", 4), ("mate", 3)],
+                                     [-1500, -2000, ("mate", -5), ("mate", -4), ("mate", -3)]), 30),
+            ("1-0", "adjudicated resign"))
+        # A mate against the mover is a loss for the mover.
+        self.assertEqual(self.rules.verdict(plies([("mate", -2)] * 5, [("mate", 2)] * 5), 30),
+                         ("0-1", "adjudicated resign"))
+
+    def test_draw_needs_eight_level_moves_after_move_40(self) -> None:
+        level = plies([5, -10, 0, 10, 3, 0, -1, 2], [0, 0, 10, -10, 4, 0, 0, 0])
+        self.assertEqual(self.rules.verdict(level, 80), ("1/2-1/2", "adjudicated draw"))
+        self.assertIsNone(self.rules.verdict(level, 79), "not before move 40 is complete")
+        self.assertIsNone(self.rules.verdict(level[1:], 80), "seven moves are not eight")
+        self.assertIsNone(self.rules.verdict(plies([0] * 7 + [11], [0] * 8), 80))
+        self.assertIsNone(self.rules.verdict(plies([0] * 8, [0] * 7 + [("mate", 9)]), 80))
+
+    def test_a_missing_score_breaks_both_streaks(self) -> None:
+        self.assertIsNone(self.rules.verdict(plies([1200] * 4 + [None], [-1200] * 5), 30))
+        self.assertIsNone(self.rules.verdict(plies([0] * 8, [None] + [0] * 7), 90))
+
+
+class AdjudicationGameTest(unittest.TestCase):
+    """Adjudication in real games: the real engine's moves, scripted scores."""
+
+    def setUp(self) -> None:
+        self.referee = Engine(ENGINE, name="referee")
+        self.opening = openings(1)[0]
+
+    def tearDown(self) -> None:
+        self.referee.quit()
+
+    def scripted(self, mode: str) -> Engine:
+        return Engine([sys.executable, SCRIPTED, ENGINE, mode], name=mode)
+
+    def test_agreed_resign_ends_both_games_for_the_winner(self) -> None:
+        a, b = self.scripted("cp:1200"), self.scripted("cp:-1200")
+        try:
+            pair = play_pair(a, b, self.opening, self.referee, FAST, Adjudication())
+        finally:
+            a.quit()
+            b.quit()
+
+        self.assertTrue(pair.complete, pair.failures)
+        self.assertEqual(pair.points, 2.0, "A claimed the win in both games and B agreed")
+        self.assertEqual([r.result for r in pair.records], ["1-0", "0-1"])
+        for record in pair.records:
+            self.assertEqual(record.reason, "adjudicated resign")
+            self.assertEqual(len(record.plies), 10, "five moves each, then the verdict")
+            moves = record.opening + [p.move for p in record.plies]
+            self.assertEqual(record.final_fen, self.referee.status(moves).fen)
+
+    def test_level_scores_draw_at_move_40_and_not_before(self) -> None:
+        a, b = self.scripted("cp:0"), self.scripted("cp:0")
+        record = GameRecord(white="A", black="B", opening=list(self.opening))
+        try:
+            result, reason = play_game(a, b, self.opening, self.referee, FAST, record,
+                                       Adjudication())
+        finally:
+            a.quit()
+            b.quit()
+
+        self.assertEqual((result, reason), ("1/2-1/2", "adjudicated draw"))
+        self.assertEqual(len(self.opening) + len(record.plies), 80)
+
+    def test_off_by_default(self) -> None:
+        """Without the flag the scripted scores change nothing: the game is the
+        engine's own self-play game, move for move."""
+        a, b = self.scripted("cp:1200"), self.scripted("cp:-1200")
+        real_a, real_b = Engine(ENGINE, name="A"), Engine(ENGINE, name="B")
+        scripted, real = (GameRecord(white="A", black="B", opening=list(self.opening))
+                          for _ in range(2))
+        try:
+            play_game(a, b, self.opening, self.referee, FAST, scripted)
+            play_game(real_a, real_b, self.opening, self.referee, FAST, real)
+        finally:
+            for engine in (a, b, real_a, real_b):
+                engine.quit()
+
+        self.assertNotIn("adjudicated", scripted.reason)
+        self.assertEqual([p.move for p in scripted.plies], [p.move for p in real.plies])
+
+    def test_game_log_carries_the_flag_and_the_sprt(self) -> None:
+        """What `run_sprt.py --games` writes, read back by the viewer."""
+        import watch_match
+
+        config = PoolConfig(engine_a=(sys.executable, SCRIPTED, ENGINE, "cp:1200"),
+                            engine_b=(sys.executable, SCRIPTED, ENGINE, "cp:-1200"),
+                            go=FAST, referee_path=ENGINE, adjudication=Adjudication())
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "games.jsonl"
+            log = GameLog(path, "new", "old", go=FAST, pairs=0, adjudicate=True,
+                          sprt={"elo0": 0.0, "elo1": 5.0, "alpha": 0.05, "beta": 0.05})
+            result = run_pairs(config, openings(3), concurrency=2, on_games=log.on_games)
+            log.close(result.summary(), verdict="continue", llr=0.0)
+
+            rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+        self.assertEqual(rows[0]["type"], "match")
+        self.assertTrue(rows[0]["adjudicate"])
+        games = [r for r in rows if r["type"] == "game"]
+        self.assertEqual(len(games), 6)
+        self.assertTrue(all(g["reason"] == "adjudicated resign" for g in games))
+        self.assertEqual(rows[-1]["type"], "end")
+
+        match = watch_match.Match()
+        for row in rows:
+            match.add(row)
+        self.assertEqual(match.wins, 6)
+        self.assertEqual(match.penta.counts, [0, 0, 0, 0, 3])
+        self.assertIn("LLR", watch_match.score_line(match))
 
 
 class BookTest(unittest.TestCase):
