@@ -23,6 +23,7 @@ add_executable(horizon_tests
     weights_test.cpp
     nnue_test.cpp
     nnue_parity_test.cpp
+    datagen_test.cpp
 )
 
 target_link_libraries(horizon_tests PRIVATE horizon_core doctest::doctest)
@@ -33,6 +34,9 @@ target_link_libraries(horizon_tests PRIVATE horizon_core doctest::doctest)
 # not, because moving one piece to test it changes what every other piece can
 # reach.
 target_include_directories(horizon_tests PRIVATE ${CMAKE_SOURCE_DIR}/engine/src/eval/classic)
+
+# The shell subcommands (datagen, pack) are tested through their entry points.
+target_include_directories(horizon_tests PRIVATE ${CMAKE_SOURCE_DIR}/engine/src/tools)
 horizon_apply_flags(horizon_tests)
 
 # Where nnue_parity_test finds its fixture (train/dump_parity.py writes it).

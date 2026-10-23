@@ -5,6 +5,8 @@
 // a shell:
 //
 //   horizon datagen --games 20000 --nodes 5000 --out data/quiet.epd
+//   horizon datagen --net nets/gen0/final.hnn --positions 200000000
+//       --per-game 0 --format packed --out data/gen1   (a shard per thread)
 //   horizon texel --data data/quiet.epd --out tuned.h
 //   horizon pack --out data/lichess.bin < positions.txt
 //   horizon unpack data/lichess.bin 10

@@ -8,6 +8,10 @@ terminal, move by move, while the match runs. It reads the file and nothing
 else, so it costs the match nothing and can be started, stopped and started
 again at any point; it always begins from the first game in the file.
 
+It also follows the sample of games `horizon datagen --sample-games` writes:
+one game in N of a self-play run, in the same format, scored as White
+against Black, since both sides are the same net.
+
 Games reach the file when their pair finishes, so the board is a replay of
 a game that has just ended, not one still in progress. Decisive games are
 replayed first. The engines' own scores drive the eval bar, from White's
@@ -77,7 +81,8 @@ class Game:
                 cp = score or 0
             evals.append(cp if fen.split()[1] == "w" else -cp)
         return cls(
-            number=row["pair"] * 2 + row["game"] + 1,
+            # datagen numbers its games itself: one in N is sampled.
+            number=row.get("number", row["pair"] * 2 + row["game"] + 1),
             pair=row["pair"],
             white=row["white"],
             black=row["black"],
@@ -105,7 +110,8 @@ class Game:
         comeback. Zero for a draw or a win from the front."""
         if not self.winner:
             return 0
-        side, sign = ("w", 1) if self.winner == self.white else ("b", -1)
+        # By the result, not the name: in self-play both sides have the same one.
+        side, sign = ("w", 1) if self.result == "1-0" else ("b", -1)
         own = (sign * e for e, fen in zip(self.evals, self.fens) if fen.split()[1] == side)
         return max(0, -min(own, default=0))
 
@@ -143,6 +149,7 @@ class Match:
     b: str = "B"
     go: str = ""
     pairs: int = 0
+    self_play: bool = False  # datagen's sample: wins/losses are White's/Black's
     started: float = 0.0
     ended: float | None = None
     summary: str = ""
@@ -159,6 +166,9 @@ class Match:
         if kind == "match":
             self.a, self.b, self.go = row["a"], row["b"], row["go"]
             self.pairs, self.started = row["pairs"], row["started"]
+            self.self_play = row.get("source") == "datagen" or self.a == self.b
+            # A restarted datagen run appends a new header after the old end.
+            self.ended, self.summary = None, ""
             return None
         if kind == "end":
             self.ended, self.summary = row["time"], row["summary"]
@@ -167,6 +177,11 @@ class Match:
         game = Game.from_line(row)
         self.games.append(game)
         self.endings[game.reason] = self.endings.get(game.reason, 0) + 1
+        if self.self_play:
+            self.wins += game.result == "1-0"
+            self.losses += game.result == "0-1"
+            self.draws += game.result not in ("1-0", "0-1")
+            return game
         if game.winner == self.a:
             self.wins += 1
         elif game.winner == self.b:
@@ -279,7 +294,9 @@ def colour_for(game: Game, hero: str) -> str:
 
 
 def headline(game: Game, hero: str) -> str:
-    if game.winner:
+    if game.white == game.black:
+        text = {"1-0": "White won", "0-1": "Black won"}.get(game.result, "Drawn")
+    elif game.winner:
         loser = game.black if game.winner == game.white else game.white
         side = "White" if game.winner == game.white else "Black"
         text = f"{game.winner} beat {loser} as {side}"
@@ -309,6 +326,9 @@ def storylines(match: Match) -> list[str]:
 def score_line(match: Match) -> str:
     played = match.wins + match.losses + match.draws
     pct = 100 * (match.wins + 0.5 * match.draws) / played if played else 50.0
+    if match.self_play:
+        return (f"{BOLD}{match.a}{RESET} self-play   White {GREEN}+{match.wins}{RESET} "
+                f"={match.draws} Black {RED}+{match.losses}{RESET}   White scores {pct:.1f}%")
     elo = match.penta.elo()
     elo_text = f"Elo {elo.estimate:+.0f} ± {elo.margin:.0f}" if elo else "Elo —"
     return (f"{BOLD}{match.a}{RESET}  {GREEN}+{match.wins}{RESET} ={match.draws} "
@@ -380,7 +400,7 @@ def render(match: Match, replay: Replay, recent: list[Game]) -> str:
     game = replay.game
     if game is None:
         out.append("")
-        out.append("  Waiting for the first pair to finish…")
+        out.append("  Waiting for the first game to finish…")
     else:
         hero = match.a
         ply = replay.ply
@@ -392,7 +412,8 @@ def render(match: Match, replay: Replay, recent: list[Game]) -> str:
 
         mover = game.white if fen.split()[1] == "w" else game.black
         info = [
-            f"{BOLD}Game #{game.number}{RESET}  (pair {game.pair + 1})",
+            f"{BOLD}Game #{game.number}{RESET}"
+            + ("  (sampled)" if match.self_play else f"  (pair {game.pair + 1})"),
             f"♔ {game.white}   ♚ {game.black}",
             "",
             f"Book: {' '.join(game.opening)}",
@@ -422,7 +443,7 @@ def render(match: Match, replay: Replay, recent: list[Game]) -> str:
     out.append(" " + score_line(match))
     out.append(" " + progress_bar(played, match.total, 40) +
                (f"   ~{clock(match.elapsed() / played * (match.total - played))} to go"
-                if played and not match.ended else ""))
+                if played and match.total and not match.ended else ""))
     ends = "  ·  ".join(f"{k} {v}" for k, v in sorted(match.endings.items(), key=lambda x: -x[1]))
     out.append(f" {DIM}{ends}{RESET}")
     out.append("")
@@ -441,8 +462,10 @@ def render(match: Match, replay: Replay, recent: list[Game]) -> str:
 
 
 def plain(match: Match, game: Game) -> str:
-    return (f"{len(match.games):5d}/{match.total}  {headline(game, match.a):60s}"
-            f"  {match.a} +{match.wins} ={match.draws} -{match.losses}")
+    total = match.total or "?"
+    tally = (f"White +{match.wins} ={match.draws} Black +{match.losses}" if match.self_play
+             else f"{match.a} +{match.wins} ={match.draws} -{match.losses}")
+    return f"{len(match.games):5d}/{total}  {headline(game, match.a):60s}  {tally}"
 
 
 def main() -> int:
