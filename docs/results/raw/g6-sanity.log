@@ -1,0 +1,51 @@
+== gen0 vs gen0 start 2026-10-23T14:56:55+03:00
+A = data/bin/g14_5d599f9  {'EvalFile': '/mnt/c/Users/tahir/projects/horizon/nets/gen0/final.hnn', 'EvalMode': 'NNUE'}
+B = data/bin/g14_5d599f9  {'EvalFile': '/mnt/c/Users/tahir/projects/horizon/nets/gen0/final.hnn', 'EvalMode': 'NNUE'}
+250 pairs, 'go nodes 20000' per move, 14 workers
+book: /mnt/c/Users/tahir/projects/horizon/testing/books/balanced8.book
+
+      40 games    50.0%                                     10s
+      80 games    50.0%                                     16s
+     120 games    50.0%                                     22s
+     160 games    50.0%                                     28s
+     200 games    50.0%                                     35s
+     240 games    50.0%                                     43s
+     280 games    50.0%                                     48s
+     320 games    50.0%                                     56s
+     360 games    50.0%                                     62s
+     400 games    50.0%                                     69s
+     440 games    50.0%                                     77s
+     480 games    50.0%                                     82s
+
+500 games (250 pairs) in 84s
+A +125 =250 -125   50.0%
+pentanomial: LL 0  LD 0  LW/DD 250  WD 0  WW 0
+endings: {'draw-repetition': 108, 'checkmate': 280, 'draw-material': 36, 'draw-fifty': 58, 'move limit': 16, 'stalemate': 2}
+illegal moves: 0   crashes: 0
+== gen0 vs gen0 exit 0 2026-10-23T14:58:19+03:00
+== swapped (Classic as A) start 2026-10-23T14:58:19+03:00
+A = data/bin/g14_5d599f9
+B = data/bin/g14_5d599f9  {'EvalFile': '/mnt/c/Users/tahir/projects/horizon/nets/gen0/final.hnn', 'EvalMode': 'NNUE'}
+250 pairs, 'go nodes 20000' per move, 14 workers
+book: /mnt/c/Users/tahir/projects/horizon/testing/books/balanced8.book
+
+      40 games    11.2%   -358.8 +/- 581.0 Elo (40 games)       5s
+      80 games     8.8%   -407.3 +/- 173.1 Elo (80 games)      10s
+     120 games     8.3%   -416.6 +/- 115.7 Elo (120 games)      15s
+     160 games     9.7%   -387.8 +/- 90.8 Elo (160 games)      19s
+     200 games    11.8%   -350.3 +/- 74.0 Elo (200 games)      23s
+     240 games    12.9%   -331.5 +/- 62.2 Elo (240 games)      28s
+     280 games    11.6%   -352.7 +/- 60.6 Elo (280 games)      31s
+     320 games    11.4%   -356.1 +/- 56.0 Elo (320 games)      36s
+     360 games    11.2%   -358.8 +/- 52.7 Elo (360 games)      40s
+     400 games    11.2%   -358.8 +/- 49.4 Elo (400 games)      44s
+     440 games    11.6%   -353.0 +/- 45.8 Elo (440 games)      48s
+     480 games    11.5%   -355.2 +/- 44.0 Elo (480 games)      53s
+
+500 games (250 pairs) in 56s
+A +22 =72 -406   11.6%
+pentanomial: LL 177  LD 37  LW/DD 30  WD 5  WW 1
+endings: {'checkmate': 458, 'draw-repetition': 12, 'move limit': 14, 'draw-fifty': 11, 'draw-material': 5}
+illegal moves: 0   crashes: 0
+Elo(A - B) = -352.8 +/- 43.2 Elo (500 games)
+== swapped exit 0 2026-10-23T14:59:15+03:00

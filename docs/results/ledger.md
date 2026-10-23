@@ -116,6 +116,23 @@ New machine: Ryzen 9 7940HS, WSL2 Fedora 43, `processors=14`. Raw:
 |---|---|---|---|---|---|---|---|---|
 | 46 | `c4b7c80` vs itself (G14 Release, bench 3,977,846) | match | 500 | 50.0% exactly | sanity ✓ | 52 s | 14 | throughput check: **9.6 games/s**. All 250 pairs LW/DD, as an identical deterministic pair must be; 362 checkmates |
 
+## M11 — gen0 plays (2026-10-23)
+
+One binary, `data/bin/g14_5d599f9` (G14 Release at `5d599f9`, bench
+3,977,846), both sides. **gen0** = `EvalFile=nets/gen0/final.hnn` (sha256
+`08fe7d94…ac07`) + `EvalMode=NNUE`, AVX-512 path; **Classic** = no options
+(the M9 evaluation). Only the evaluation differs. Raw:
+[`raw/g6-gate-matches.log`](raw/g6-gate-matches.log),
+[`raw/g6-sanity.log`](raw/g6-sanity.log); every game of rows 47–48 in
+`raw/g6-{nodes,movetime}-games.jsonl.gz`. Study: [gen0](studies/gen0.md).
+
+| # | A vs B | kind | games | Elo | verdict | time | c | notes |
+|---|---|---|---|---|---|---|---|---|
+| 47 | **M11 gate**: gen0 vs Classic | match | 1000 | **+347.8 ± 30.0** (88.1%) | gate ✓ | 100 s | 14 | games +840 =82 −78; 918 checkmates, 32 move-limit draws |
+| 48 | gen0 vs Classic, **equal time 50 ms/move** | match | 1000 | **+365.9 ± 29.9** (89.1%) | — | 697 s | 7 | games +848 =87 −65; NPS is equal (1.01×), so equal time ≈ equal nodes |
+| 49 | gen0 vs itself | match | 500 | 50.0% exactly | sanity ✓ | 84 s | 14 | all 250 pairs LW/DD: NNUE play is deterministic and the options reach both sides |
+| 50 | Classic vs gen0 (row 47 with sides swapped) | match | 500 | −352.8 ± 43.2 (11.6%) | sanity ✓ | 56 s | 14 | mirrors row 47: no A/B asymmetry in the harness |
+
 ---
 
 ## Cumulative, Classic lineage
@@ -131,3 +148,9 @@ where the strength came from.
 | M5 → M7 (handcrafted eval) | +457 | row 17 |
 | M7 → `ce48607` (quiet checks) | +10 | row 26 |
 | `ce48607` → M9 (Texel + threats + passed pawns) | +113 | row 44 |
+
+## NN lineage
+
+| step | Elo over previous | measured by |
+|---|---|---|
+| M9 Classic → gen0 (same search, NNUE eval) | +348 (equal nodes), +366 (equal time) | rows 47, 48 |

@@ -1,0 +1,11 @@
+load before: 0.04 0.01 0.00 1/309 204
+data/bin/g14_5d599f9, 16 bench positions, depth 13, 3 rounds
+
+  round 1  Classic     3977846 nodes    1068 ms      3725 knps
+  round 1  NNUE        2032589 nodes     551 ms      3689 knps
+  round 2  Classic     3977846 nodes    1078 ms      3690 knps
+  round 2  NNUE        2032589 nodes     561 ms      3623 knps
+  round 3  Classic     3977846 nodes    1119 ms      3555 knps
+  round 3  NNUE        2032589 nodes     558 ms      3643 knps
+
+median  Classic 3690 knps   NNUE 3643 knps   Classic/NNUE = 1.01x

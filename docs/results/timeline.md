@@ -91,6 +91,9 @@ Per-epoch time was not logged. Full logs in [`raw/`](raw/).
 | M9 | 14 workers, 20k nodes | 800 games in 93–98 s (≈8.4 games/s) |
 | M9 close | 8 workers, 20k nodes | 1630 games in 384 s (4.2 games/s) |
 | G14, 2026-10-22 | Ryzen 9 7940HS, WSL2, 14 workers, 20k nodes, self-play `c4b7c80` | 500 games in 52 s (**9.6 games/s**; Yoga at 14 workers ≈ 8.4) |
+| G6, 2026-10-23 | 14 workers, 20k nodes, gen0 vs Classic, recording every game (`--games`) | 1000 games in 100 s (10.0 games/s) |
+| G6, 2026-10-23 | 7 workers, 50 ms/move, gen0 vs Classic | 1000 games in 697 s (1.4 games/s) |
+| G6, 2026-10-23 | 14 workers, 20k nodes, gen0 vs itself | 500 games in 84 s (6.0 games/s; 220 of 500 drawn, so longer games) |
 
 ### Lichess evaluation database (M10 training data)
 
@@ -126,6 +129,21 @@ engine equals the integer reference on 1000/1000 positions on scalar, AVX2
 and AVX-512. Against fp32 it is mean 16.18 cp and max 52.1 cp, which is over
 the 15 cp mean budget (see the
 [groundwork study](studies/nnue-groundwork.md)).
+
+### NNUE search speed (G6), 2026-10-23
+
+`testing/nps.py`: the 16 bench positions to depth 13, a fresh table per
+position, Classic and NNUE alternated over 3 rounds on one binary
+(`g14_5d599f9`), idle machine (load 0.04). NNUE ran the AVX-512 path. Raw:
+[`raw/g6-nps.log`](raw/g6-nps.log).
+
+| mode | nodes (depth 13) | median NPS |
+|---|---|---|
+| Classic | 3,977,846 (= the bench signature) | 3,690 knps |
+| NNUE, gen0 | 2,032,589 | 3,643 knps |
+
+Classic/NNUE = **1.01×** (M11 allows 10×). The smoke-net figure of 1.65×
+was one position on the Yoga under load, on AVX2.
 
 ### Training throughput (G4), 2026-10-22
 

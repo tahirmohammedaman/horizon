@@ -13,6 +13,7 @@ that a later write-up (M15) can be built from facts rather than memory.
 | [`studies/m7-classic-eval.md`](studies/m7-classic-eval.md) | building the handcrafted evaluation one SPRT at a time |
 | [`studies/m9-tuning.md`](studies/m9-tuning.md) | Texel and SPSA: what worked, what did not, the Storm[1] investigation, closing the gate |
 | [`studies/nnue-groundwork.md`](studies/nnue-groundwork.md) | M10/M11 engine and trainer groundwork: parity, speed, data pipeline |
+| [`studies/gen0.md`](studies/gen0.md) | M11: the first trained net against Classic, +348 / +366 Elo; with a replay page of highlight games |
 | [`studies/bugs-found-by-playing.md`](studies/bugs-found-by-playing.md) | the bugs no unit test found, and what found them |
 | [`commit-map.md`](commit-map.md) | old commit hashes (as printed in `raw/` and in `data/bin/` names) to the published history (D41) |
 | [`raw/`](raw/) | the original tool output behind the numbers, verbatim except that absolute paths were made repo-relative |

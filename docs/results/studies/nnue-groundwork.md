@@ -6,9 +6,9 @@ the G14 ran the AVX-512 path for the first time, and it passes. It also
 trained on CUDA, which found a corrupt-record bug in the data (below).
 **What remains:** the real gen0 training run.
 
-This page will be extended with the gen0 training run: data, hyperparameters,
-wall time, loss curve, parity on all three SIMD paths, and Elo against
-Classic.
+The gen0 training run (data, hyperparameters, wall time, loss curve, parity
+on all three SIMD paths) is in the timeline, "gen0 training run", and its
+Elo against Classic is in the [gen0 study](gen0.md).
 
 ## Architecture
 
