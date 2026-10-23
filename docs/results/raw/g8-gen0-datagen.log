@@ -1,0 +1,52 @@
+== 2026-10-23T15:40:44+03:00 a489564+wip nproc=14
+Nodes searched  : 3977846
+== datagen gen0, D44 settings, stop at 400k positions
+net nets/gen0/final.hnn (781b23c9), avx512, games named gen0
+datagen: 400000 positions, 5000 nodes/move, 14 threads, seed 1 -> data/scratch/g8/measure (one shard per thread)
+[    30s] games 716  positions 94258  3136 pos/s (11.29M/h)  W 191 D 307 B 218  adjudicated 133  openings rejected 339
+[    60s] games 1470  positions 190600  3172 pos/s (11.42M/h)  W 410 D 644 B 416  adjudicated 243  openings rejected 668
+[    90s] games 2229  positions 289523  3216 pos/s (11.58M/h)  W 654 D 950 B 625  adjudicated 358  openings rejected 1073
+[   120s] games 3001  positions 389622  3245 pos/s (11.68M/h)  W 901 D 1264 B 836  adjudicated 473  openings rejected 1423
+
+3091 games in 1.2e+02s  (25 games/s)
+  W 932  D 1305  B 854   adjudicated 486
+  402733 positions written (1.3e+02 per game, at most 0)
+  3.3e+03 positions/s, White scores 51%, 1471 openings rejected, 14 games sampled
+wall 123.94 s, maxrss 279208 KB
+total 12608
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 938848 Oct 23 15:42 t00-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 929728 Oct 23 15:42 t01-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 842656 Oct 23 15:42 t02-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 933120 Oct 23 15:42 t03-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 921216 Oct 23 15:42 t04-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 926176 Oct 23 15:42 t05-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 936320 Oct 23 15:42 t06-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 928416 Oct 23 15:42 t07-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 908160 Oct 23 15:42 t08-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 910784 Oct 23 15:42 t09-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 944320 Oct 23 15:42 t10-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 911584 Oct 23 15:42 t11-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 945376 Oct 23 15:42 t12-s1.bin
+-rwxrwxrwx 1 cyberhelmet cyberhelmet 910752 Oct 23 15:42 t13-s1.bin
+== done 2026-10-23T15:42:50+03:00
+records 402733
+exact duplicates 1 (0.00%)
+board duplicates 30602 (7.60%)
+most repeated boards: [28, 20, 20]
+results (0 B, 1 D, 2 W): {0: 96842, 1: 200308, 2: 105583}
+    1/?  #1    White won, adjudicated resign, 30 moves                 White +1 =0 Black +0
+    2/?  #2    Black won, adjudicated resign, 49 moves                 White +1 =0 Black +1
+    3/?  #3    Drawn, draw-repetition, 53 moves                        White +1 =1 Black +1
+    4/?  #4    Drawn, draw-material, 59 moves                          White +1 =2 Black +1
+    5/?  #5    Drawn, draw-repetition, 60 moves                        White +1 =3 Black +1
+    6/?  #6    Drawn, draw-repetition, 64 moves                        White +1 =4 Black +1
+    7/?  #7    Black won, adjudicated resign, 65 moves                 White +1 =4 Black +2
+    8/?  #8    Black won, adjudicated resign, 84 moves                 White +1 =4 Black +3
+    9/?  #9    White won, adjudicated resign, 76 moves                 White +2 =4 Black +3
+   10/?  #10   Drawn, draw-material, 90 moves                          White +2 =5 Black +3
+   11/?  #11   Black won, checkmate, 97 moves                          White +2 =5 Black +4
+   12/?  #12   Black won, checkmate, 121 moves                         White +2 =5 Black +5
+   13/?  #15   White won, checkmate, 144 moves                         White +3 =5 Black +5
+   14/?  #26   Drawn, ply cap, 205 moves                               White +3 =6 Black +5
+
+3091 games, W 932 D 1305 B 854

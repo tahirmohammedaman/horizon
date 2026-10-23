@@ -265,7 +265,43 @@ At 5k nodes, 200M positions is about 17 h on this machine. Peak RSS was
 memory until the end: 88 B each, so 17.6 GB for 200M. G8 makes it stream.
 The unscreened random 8-ply openings scored 60.2% for White at 5k nodes.
 
+### gen0 self-play datagen (G8), 2026-10-23
+
+`horizon datagen` after G8 (`1176c5d`, copied to `data/bin/g14_1176c5d`):
+gen0 NNUE (`781b23c9`, AVX-512), the D44 settings: `--nodes 5000
+--threads 14 --per-game 0 --format packed --opening-plies 8
+--opening-plies-max 10 --opening-max-score 150`, streamed to one shard per
+thread. In WSL on the idle G14 ([script](raw/g8-gen0-datagen.sh),
+[raw](raw/g8-gen0-datagen.log)). Two runs: the 2-minute measurement, and
+the launcher test (`data\gen1-datagen.ps1`: start, stop after 21 s, start
+again, natural end; [raw](raw/g8-launcher-test.log)).
+
+| run | games | wall | positions (per game) | pos/s | M pos/h | W / D / B | White scores | adjudicated | walks rejected |
+|---|---|---|---|---|---|---|---|---|---|
+| measurement, seed 1 | 3,091 | 124 s | 402,733 (130.3) | 3,245 at 120 s | **11.68** | 932 / 1305 / 854 | 51.3% | 486 | 1,471 (32%) |
+| launcher, 2nd start | 2,564 | 98.2 s | 330,392 (128.9) | 3,364 | 12.13 | 743 / 1148 / 673 | 51.4% | 435 | 1,225 (32%) |
+
+- **Throughput equals the G7 Classic probe** (11.7M/h), so 200M positions
+  is still about 17 h. NNUE games are longer: 130 recorded positions per
+  game against Classic's 80, 25 games/s against 40.6.
+- **The screen works:** White's score went from 60.2% (unscreened 8-ply,
+  Classic, G7) to 51.3%. It re-draws about one walk in three.
+- **Memory:** peak RSS 279 MB for 400k positions. It no longer grows with
+  the run (records go to disk as each game ends); not measured at 200M.
+- **Duplicates** over the 402,733 records of the measurement: 1 exact
+  (0.00%), 30,602 boards seen before (7.60%; occupancy + pieces + side to
+  move). Over the launcher test's 402,023: 8.17%. The most repeated boards
+  (30–32 copies) are late endgames, ply 150+, about ±3 pawns, mostly drawn,
+  in 15 different shards: different games reaching the same position.
+  About two thirds of duplicate pairs are near each other in one shard,
+  that is, a position repeated inside one game short of threefold.
+- **Stop** (SIGTERM through the launcher): games in progress finished, the
+  report matched the records on disk (71,631), exit 0. The restart took a
+  new seed and made only the remaining 328,369. A third start reported the
+  target reached. The task's `wsl.exe` runs under Task Scheduler
+  (`svchost`), not under the Claude session.
+
 ### Builds and tests
 
-- `ctest`: 120 C++ cases in ~16–18 s (Release); 121 from 2026-10-22 (G3).
+- `ctest`: 120 C++ cases in ~16–18 s (Release); 121 from 2026-10-22 (G3); 125 from 2026-10-23 (G8, `datagen_test`), 10.3 s.
 - `testing/test_stats.py --slow` (simulated SPRT error rates): ~4 min.

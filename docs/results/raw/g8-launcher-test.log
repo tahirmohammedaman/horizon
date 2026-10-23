@@ -1,0 +1,40 @@
+# G8 launcher test, 2026-10-23: data\gen1-datagen.ps1 start/stop/start (natural end)/run again (target reached),
+# -Out data/scratch/g8/launch -Positions 400000. Below: the run's own log, then the shard checks.
+== 2026-10-23T15:46:51+03:00 run: data/bin/g14_1176c5d, nets/gen0/final.hnn, seed 1792759611, 0 records present, 400000 to go
+net nets/gen0/final.hnn (781b23c9), avx512, games named gen0
+datagen: 400000 positions, 5000 nodes/move, 14 threads, seed 1792759611 -> data/scratch/g8/launch (one shard per thread)
+stop requested: finishing the games in progress
+
+stopped: 553 games in 21.3s  (25.9 games/s)
+  W 173  D 243  B 137   adjudicated 83
+  71631 positions written (129.5 per game, at most 0)
+  3357.7 positions/s, White scores 53.3%, 243 openings rejected, 14 games sampled
+== 2026-10-23T15:47:12+03:00 exit 0, 71631 records in data/scratch/g8/launch
+== 2026-10-23T15:47:23+03:00 run: data/bin/g14_1176c5d, nets/gen0/final.hnn, seed 1792759643, 71631 records present, 328369 to go
+net nets/gen0/final.hnn (781b23c9), avx512, games named gen0
+datagen: 328369 positions, 5000 nodes/move, 14 threads, seed 1792759643 -> data/scratch/g8/launch (one shard per thread)
+[    30s] games 778  positions 101223  3369 pos/s (12.13M/h)  W 217 D 367 B 194  adjudicated 133  openings rejected 367
+[    60s] games 1562  positions 202542  3372 pos/s (12.14M/h)  W 453 D 710 B 399  adjudicated 267  openings rejected 717
+[    90s] games 2349  positions 303308  3370 pos/s (12.13M/h)  W 676 D 1058 B 615  adjudicated 405  openings rejected 1133
+
+2564 games in 98.2s  (26.1 games/s)
+  W 743  D 1148  B 673   adjudicated 435
+  330392 positions written (128.9 per game, at most 0)
+  3363.6 positions/s, White scores 51.4%, 1225 openings rejected, 14 games sampled
+== 2026-10-23T15:49:01+03:00 exit 0, 402023 records in data/scratch/g8/launch
+== 2026-10-23T15:49:14+03:00 target reached: 402023 records in data/scratch/g8/launch
+
+== py -3.12 g8-duplicates.py data/scratch/g8/launch
+records 402023
+exact duplicates 1 (0.00%)
+board duplicates 32845 (8.17%)
+most repeated boards: [32, 32, 31]
+results (0 B, 1 D, 2 W): {0: 89405, 1: 210780, 2: 101838}
+== py -3.12 g8-topboards.py data/scratch/g8/launch
+32 copies in 15 shards; plies [163, 169, 171, 175, 177, 191] ... scores [285, 287, 290, 293, 295, 296] results [1, 2] rule50 [12, 14, 18, 22, 27, 28, 34, 35]
+32 copies in 15 shards; plies [157, 161, 165, 171, 199, 203] ... scores [293, 299, 300, 301, 303, 304] results [1, 2] rule50 [4, 8, 16, 26, 28, 30, 34, 46]
+31 copies in 15 shards; plies [156, 174, 178, 206, 210, 232] ... scores [271, 290, 291, 293, 296, 299] results [1] rule50 [3, 15, 19, 21, 25, 29, 31, 39]
+30 copies in 14 shards; plies [148, 160, 170, 172, 174, 198] ... scores [-320, -319, -313, -312, -311, -310] results [1] rule50 [28, 29, 30, 32, 37, 38, 42, 44]
+adjacent duplicate pairs: same shard within 300 records 21950 ; otherwise 10895
+== process chain of the run's wsl.exe while running (Windows)
+wsl.exe(9864) <- powershell.exe(9280) <- conhost.exe(14832) <- svchost.exe(2956) <- services.exe(1716) <- wininit.exe(1592)

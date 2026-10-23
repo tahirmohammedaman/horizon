@@ -1,0 +1,52 @@
+    8 | //   horizon datagen --net nets/gen0/final.hnn --positions 200000000 --per-game 0 \
+    8 | //   horizon datagen --net nets/gen0/final.hnn --positions 200000000 --per-game 0 \
+    8 | //   horizon datagen --net nets/gen0/final.hnn --positions 200000000 --per-game 0 \
+[4/8] Building CXX object CMakeFiles/horizon_core.dir/engine/src/tools/datagen.cpp.o
+In file included from /mnt/c/Users/tahir/projects/horizon/engine/src/tools/datagen.cpp:64:
+    8 | //   horizon datagen --net nets/gen0/final.hnn --positions 200000000 --per-game 0 \
+[5/8] Building CXX object tests/CMakeFiles/horizon_tests.dir/datagen_test.cpp.o
+In file included from /mnt/c/Users/tahir/projects/horizon/tests/datagen_test.cpp:24:
+    8 | //   horizon datagen --net nets/gen0/final.hnn --positions 200000000 --per-game 0 \
+        Start  21: datagen - Classic self-play streams whole games into per-thread shards
+ 21/125 Test  #21: datagen - Classic self-play streams whole games into per-thread shards .............   Passed    0.42 sec
+        Start  22: datagen - NNUE self-play with the parity fixture's net
+ 22/125 Test  #22: datagen - NNUE self-play with the parity fixture's net .............................   Passed    0.55 sec
+        Start  23: datagen - a net that cannot be loaded is refused
+ 23/125 Test  #23: datagen - a net that cannot be loaded is refused ...................................   Passed    0.01 sec
+        Start  24: datagen - --positions stops the run once that many are written
+ 24/125 Test  #24: datagen - --positions stops the run once that many are written .....................   Passed    0.21 sec
+100% tests passed, 0 tests failed out of 125
+Total Test time (real) =  10.31 sec
+[doctest] test cases:     125 |     125 passed | 0 failed | 1 skipped
+[doctest] assertions: 1077884 | 1077884 passed | 0 failed |
+[doctest] Status: SUCCESS!
+Nodes searched  : 3977846
+Nodes/second    : 3728065
+== Classic datagen unchanged (pre-G8 data/bin/g14_5d599f9 vs new build, same seeds; data/scratch/g8/ref.sh + same.sh)
+epd identical; packed identical (shards t00+t01+t02 == old single file); book epd identical
+#!/bin/bash
+# G8: Classic datagen reference outputs from the pre-G8 binary.
+set -e
+cd /mnt/c/Users/tahir/projects/horizon
+BIN=data/bin/g14_5d599f9
+D=data/scratch/g8
+$BIN datagen --games 30 --nodes 2000 --threads 3 --seed 11 --per-game 12 --out $D/ref.epd > $D/ref-epd.txt
+$BIN datagen --games 30 --nodes 2000 --threads 3 --seed 11 --per-game 0 --format packed --out $D/ref.bin > $D/ref-bin.txt
+$BIN datagen --games 20 --nodes 2000 --threads 2 --seed 3 --book testing/books/balanced8.book --out $D/ref-book.epd > $D/ref-book.txt
+sha256sum $D/ref.epd $D/ref.bin $D/ref-book.epd
+tail -3 $D/ref-epd.txt $D/ref-bin.txt $D/ref-book.txt
+#!/bin/bash
+# G8: Classic datagen must be unchanged for the same seed (Texel's path).
+set -e
+cd /mnt/c/Users/tahir/projects/horizon
+BIN=build/Release/horizon
+D=data/scratch/g8
+rm -rf $D/new.epd $D/newbin $D/new-book.epd
+$BIN datagen --games 30 --nodes 2000 --threads 3 --seed 11 --per-game 12 --out $D/new.epd > $D/new-epd.txt
+$BIN datagen --games 30 --nodes 2000 --threads 3 --seed 11 --per-game 0 --format packed --out $D/newbin > $D/new-bin.txt
+$BIN datagen --games 20 --nodes 2000 --threads 2 --seed 3 --book testing/books/balanced8.book --out $D/new-book.epd > $D/new-book.txt
+cmp $D/ref.epd $D/new.epd && echo "epd identical"
+cat $D/newbin/t00-s11.bin $D/newbin/t01-s11.bin $D/newbin/t02-s11.bin | cmp - $D/ref.bin && echo "packed identical (shards t00+t01+t02 == old single file)"
+cmp $D/ref-book.epd $D/new-book.epd && echo "book epd identical"
+sha256sum $D/ref.epd $D/ref.bin $D/ref-book.epd
+cat $D/new-bin.txt
