@@ -329,9 +329,22 @@ packed --opening-plies 8 --opening-plies-max 10 --opening-max-score 150
   positions** (129.2 per game, 3,451.7/s = 12.43M/h overall), W 54,236 /
   D 80,985 / B 50,581 (White 51.0%), 30,383 adjudicated, 87,668 openings
   rejected, 378 games sampled. Exit 0, whole shards.
-- **Resumed 2026-10-26 09:29:46** with `gen1-datagen.ps1 start` (scheduled
-  task, headless): seed 1792996186, 176,003,119 positions to go, about
-  14.8 h at 11.9M/h. Expected end around 00:20 on 2026-10-27.
+- **Resumed 2026-10-26 09:29:46** (seed 1792996186). **Stopped after
+  315 s by an outside signal**: the log shows datagen's own "stop
+  requested", whole games, exit 0, 990,156 positions (3,143.5/s). Nobody
+  ran `stop`, and the Windows logs show nothing that explains it (a
+  Defender definitions update and an Office reconfiguration that minute;
+  no WSL update or service restart). The WSL distro had shut down
+  afterwards. Cause not found.
+- **The launcher now resumes by itself** ([copy](raw/g10-gen1-datagen.ps1)).
+  `run` restarts the WSL side whenever it returns, unless `stop` left a
+  flag file, the run lasted under 60 s, or it has restarted 50 times.
+  Tested on a 2M target ([raw](raw/g10-launcher-restart-test.log)): a direct
+  SIGTERM after 92 s → "restarting in 30 s" → a new seed with only the
+  missing positions; then `stop` → no restart, task idle, no process.
+- **Resumed again 2026-10-26 09:43:45** (seed 1792997025): 24,987,037
+  present, 175,012,963 to go, about 14.7 h at 11.9M/h. Expected end
+  around 00:30 on 2026-10-27.
 
 ### Builds and tests
 

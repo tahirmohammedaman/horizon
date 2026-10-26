@@ -1,0 +1,25 @@
+== 2026-10-26T09:39:56+03:00 run: data/bin/g14_1176c5d, nets/gen0/final.hnn, seed 1792996796, 0 records present, 2000000 to go
+net nets/gen0/final.hnn (781b23c9), avx512, games named gen0
+datagen: 2000000 positions, 5000 nodes/move, 14 threads, seed 1792996796 -> data/scratch/g10-launcher-test (one shard per thread)
+[    30s] games 859  positions 105715  3520 pos/s (12.67M/h)  W 259 D 364 B 236  adjudicated 143  openings rejected 444
+[    60s] games 1672  positions 211442  3520 pos/s (12.67M/h)  W 499 D 742 B 431  adjudicated 257  openings rejected 816
+[    90s] games 2519  positions 316651  3518 pos/s (12.66M/h)  W 740 D 1106 B 673  adjudicated 401  openings rejected 1217
+stop requested: finishing the games in progress
+
+stopped: 2561 games in 91.6s  (27.9 games/s)
+  W 751  D 1121  B 689   adjudicated 411
+  322191 positions written (125.8 per game, at most 0)
+  3515.7 positions/s, White scores 51.2%, 1233 openings rejected, 14 games sampled
+== 2026-10-26T09:41:28+03:00 exit 0, 322191 records in data/scratch/g10-launcher-test
+== 2026-10-26T09:41:28+03:00 task: run returned after 92 s (exit 0) without a stop request; restarting in 30 s
+== 2026-10-26T09:41:59+03:00 run: data/bin/g14_1176c5d, nets/gen0/final.hnn, seed 1792996919, 322191 records present, 1677809 to go
+net nets/gen0/final.hnn (781b23c9), avx512, games named gen0
+datagen: 1677809 positions, 5000 nodes/move, 14 threads, seed 1792996919 -> data/scratch/g10-launcher-test (one shard per thread)
+[    30s] games 822  positions 106300  3539 pos/s (12.74M/h)  W 238 D 363 B 221  adjudicated 123  openings rejected 347
+stop requested: finishing the games in progress
+
+stopped: 1065 games in 39.0s  (27.3 games/s)
+  W 308  D 476  B 281   adjudicated 167
+  138585 positions written (130.1 per game, at most 0)
+  3557.3 positions/s, White scores 51.3%, 462 openings rejected, 14 games sampled
+== 2026-10-26T09:42:38+03:00 exit 0, 460776 records in data/scratch/g10-launcher-test
