@@ -1,0 +1,33 @@
+1995 sampled games (one in 500 of the run)
+
+== how they ended
+   432  1-0      checkmate
+   391  1/2-1/2  draw-repetition
+   384  0-1      checkmate
+   246  1/2-1/2  draw-fifty
+   164  1-0      adjudicated resign
+   156  0-1      adjudicated resign
+   142  1/2-1/2  draw-material
+    75  1/2-1/2  ply cap
+     5  1/2-1/2  stalemate
+
+== depth per move at 5000 nodes: 337830 moves, mean 9.94, median 8.0, min 3, max 245
+
+== drawn by fifty-move rule or ply cap: 321; with one side >= a rook up at the end: 223
+    35  KRvK
+    33  KQvK
+    30  KvKR
+    19  KvKQ
+    15  KRNvK
+    14  KvKRB
+    11  KvKRN
+     7  KRBvK
+     7  KRPvK
+     5  KQNvK
+     4  KBNvK
+     3  KPvKQ
+     3  KvKBB
+     2  KPvKRNP
+     2  KvKBN
+
+3 of 223 saw a mate score at some point in the game

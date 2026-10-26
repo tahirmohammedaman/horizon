@@ -14,6 +14,7 @@ that a later write-up (M15) can be built from facts rather than memory.
 | [`studies/m9-tuning.md`](studies/m9-tuning.md) | Texel and SPSA: what worked, what did not, the Storm[1] investigation, closing the gate |
 | [`studies/nnue-groundwork.md`](studies/nnue-groundwork.md) | M10/M11 engine and trainer groundwork: parity, speed, data pipeline |
 | [`studies/gen0.md`](studies/gen0.md) | M11: the first trained net against Classic, +348 / +366 Elo; with a replay page of highlight games |
+| [`studies/gen1-datagen-games.md`](studies/gen1-datagen-games.md) | why the gen1 self-play games look weak: 5k nodes, random openings, and gen0 failing won endgames (16.9% of gen1 is lone-king endings, mostly labelled draws) |
 | [`studies/bugs-found-by-playing.md`](studies/bugs-found-by-playing.md) | the bugs no unit test found, and what found them |
 | [`commit-map.md`](commit-map.md) | old commit hashes (as printed in `raw/` and in `data/bin/` names) to the published history (D41) |
 | [`raw/`](raw/) | the original tool output behind the numbers, verbatim except that absolute paths were made repo-relative |

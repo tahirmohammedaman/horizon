@@ -345,6 +345,15 @@ packed --opening-plies 8 --opening-plies-max 10 --opening-max-score 150
 - **Resumed again 2026-10-26 09:43:45** (seed 1792997025): 24,987,037
   present, 175,012,963 to go, about 14.7 h at 11.9M/h. Expected end
   around 00:30 on 2026-10-27.
+- **Stopped 2026-10-26 18:34:09** with `gen1-datagen.ps1 stop` (flag file
+  present, no restart): this stretch ran 31,824.3 s, 831,164 games
+  (26.1/s), 107,270,444 positions (129.1 per game, 3,370.7/s), W 242,319 /
+  D 362,153 / B 226,692 (White 50.9%), 135,681 adjudicated, 393,889
+  openings rejected. Exit 0, **132,257,481 of 200,000,000 records** in
+  `data/gen1/`. The same day,
+  [`studies/gen1-datagen-games.md`](studies/gen1-datagen-games.md) found
+  16.9% of those records are lone-king endings gen0 could not win, mostly
+  labelled draws.
 
 ### Builds and tests
 

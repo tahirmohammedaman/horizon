@@ -1,0 +1,223 @@
+14|draw-fifty|-5|KPvKRP|100|8/8/4k2p/5r1P/8/8/6K1/8 w - - 0 61
+7100|draw-fifty|-8|KvKRB|100|6b1/6k1/5r2/8/8/8/8/3K4 w - - 0 84
+13717|draw-fifty|8|KRBvK|100|3k4/1R6/8/1B6/1K6/8/8/8 b - - 0 109
+13741|ply cap|9|KRNPvK|51|8/6P1/4NK2/8/3R4/1k6/8/8 b - - 0 179
+13932|draw-fifty|8|KRNvK|100|8/1N6/R3k3/8/8/3K4/8/8 b - - 0 96
+14142|draw-fifty|-6|KBvKRNP|100|8/8/8/2p1r3/5kn1/8/1K6/5B2 b - - 0 64
+14344|draw-fifty|5|KRvK|100|8/6k1/8/8/8/8/5R2/4K3 b - - 0 51
+20684|draw-fifty|-5|KvKR|100|r7/8/8/2k5/8/5K2/8/8 w - - 0 92
+27928|draw-fifty|-9|KvKQ|100|8/8/8/8/6K1/8/5k2/6q1 w - - 0 119
+28126|draw-fifty|9|KQvK|100|8/3k4/8/6K1/8/8/Q7/8 b - - 0 77
+35158|draw-fifty|-8|KvKRN|100|8/6k1/1r6/3n4/8/8/8/4K3 w - - 0 51
+41730|draw-fifty|-8|KvKRB|100|8/8/8/3K4/1b6/1k6/8/5r2 w - - 0 87
+42049|ply cap|-8|KvKRB|93|8/8/b4k2/8/5K2/8/8/3r4 w - - 0 159
+42305|draw-fifty|-5|KvKR|100|8/8/4r3/8/7k/3K4/8/8 w - - 0 85
+48375|ply cap|-5|KvKR|58|2r5/7k/8/8/8/8/K7/8 w - - 0 176
+49165|draw-fifty|5|KRvK|100|8/3K4/8/2R5/6k1/8/8/8 b - - 0 67
+49184|draw-fifty|-5|KvKR|100|8/4k3/4r3/8/8/8/8/3K4 w - - 0 128
+56299|draw-fifty|-5|KvKR|100|8/8/6k1/8/K7/4r3/8/8 w - - 0 49
+62865|draw-fifty|-9|KvKQ|100|8/5K2/8/8/7q/8/6k1/8 w - - 0 74
+63449|draw-fifty|9|KQvK|100|8/8/8/8/7Q/8/2K4k/8 b - - 0 52
+69977|ply cap|-7|KvKRPP|1|8/8/8/5pk1/8/8/pr6/3K4 w - - 0 205
+70686|draw-fifty|-8|KvKRN|100|8/7k/8/8/2r5/4K2n/8/8 w - - 0 75
+77378|draw-fifty|5|KRvK|100|8/2k5/8/8/3R4/8/2K5/8 b - - 0 78
+83212|draw-fifty|-8|KvKRB|100|8/1bk5/8/8/8/8/r7/4K3 w - - 0 146
+83843|ply cap|6|KBNvK|94|3N4/6K1/6B1/8/8/8/1k6/8 w - - 0 158
+91046|draw-fifty|-5|KvKR|100|8/8/6k1/8/2r5/8/5K2/8 w - - 0 57
+91334|ply cap|5|KBPPvK|79|8/5k2/8/8/5PK1/6P1/1B6/8 b - - 0 165
+105078|ply cap|6|KRPvK|53|1R6/6K1/6P1/k7/8/8/8/8 b - - 0 178
+119096|ply cap|-8|KPvKRNP|4|8/3k4/8/6n1/p5P1/3r4/1K6/8 w - - 0 204
+126450|ply cap|8|KRBvK|67|8/8/4k3/8/8/8/2R5/K1B5 b - - 0 171
+146937|draw-fifty|-5|KvKR|100|8/3K1k2/r7/8/8/8/8/8 w - - 0 113
+147199|ply cap|-7|KvKBNP|10|4n3/1p6/1k6/8/8/8/K5b1/8 w - - 0 201
+147453|draw-fifty|8|KRNvK|100|8/8/8/6k1/8/7R/7N/K7 b - - 0 63
+161216|ply cap|9|KQvK|87|1Q6/8/2K5/8/8/8/2k5/8 b - - 0 161
+167324|draw-fifty|-8|KvKRN|100|8/8/5nk1/8/8/3K4/5r2/8 w - - 0 123
+167366|draw-fifty|5|KRvK|100|8/8/8/k7/8/4K3/8/3R4 b - - 0 80
+167995|draw-fifty|9|KQvK|100|8/8/8/8/2k5/4K3/8/1Q6 b - - 0 136
+168130|draw-fifty|9|KQvK|100|8/8/8/3Q1K2/8/3k4/8/8 b - - 0 65
+168363|draw-fifty|5|KRvK|100|k7/8/8/4R3/8/8/K7/8 b - - 0 118
+168525|draw-fifty|-8|KvKRN|100|n7/8/4k3/8/8/7r/4K3/8 w - - 0 57
+174383|draw-fifty|8|KRNvK|100|8/8/5k2/8/8/7N/5K2/4R3 b - - 0 94
+174583|draw-fifty|-6|KvKBN|100|8/7k/8/8/4K3/7b/8/7n w - - 0 97
+175245|draw-fifty|12|KQNvK|100|8/4k3/8/2Q5/8/4N3/5K2/8 b - - 0 72
+175764|draw-fifty|-8|KPvKQ|100|8/8/3k2PK/4q3/8/8/8/8 b - - 0 73
+182686|ply cap|9|KQvK|63|8/8/3k4/8/8/5Q2/1K6/8 b - - 0 174
+6|draw-fifty|-9|KvKQ|100|8/8/3k4/5K2/8/8/8/3q4 w - - 0 60
+9|draw-fifty|5|KRvK|100|8/8/8/5k2/1K6/8/8/R7 w - - 0 77
+11|draw-fifty|6|KNNvK|100|8/8/1k6/8/8/8/N1K5/N7 b - - 0 76
+6875|draw-fifty|-5|KvKR|100|k7/4r3/8/8/8/6K1/8/8 b - - 0 125
+10|draw-fifty|-5|KvKR|100|8/8/5k2/8/7r/8/6K1/8 w - - 0 62
+14|draw-fifty|9|KQvK|100|7Q/8/2k5/8/8/8/2K5/8 b - - 0 72
+7035|draw-fifty|9|KQvK|100|4Q3/8/5K2/8/8/8/8/7k b - - 0 74
+14085|ply cap|-9|KvKRNP|3|6r1/8/2n5/1k6/7K/1p6/8/8 w - - 0 204
+28034|ply cap|-9|KvKQ|16|8/8/8/8/4K3/8/4k3/5q2 w - - 0 198
+28172|draw-fifty|-8|KvKRB|100|7b/8/6k1/8/5r2/8/7K/8 w - - 0 83
+34764|draw-fifty|5|KRvK|100|6k1/8/8/8/8/6K1/8/7R w - - 0 120
+35630|draw-fifty|5|KRvK|100|2k5/8/8/8/8/3K4/8/7R b - - 0 128
+41961|ply cap|-12|KvKQN|45|8/8/8/3n4/8/1K6/4k3/3q4 w - - 0 183
+48708|draw-fifty|9|KQvK|100|Q7/8/8/1K6/8/8/5k2/8 b - - 0 87
+48871|draw-fifty|5|KRvK|100|8/5k2/6R1/6K1/8/8/8/8 b - - 0 55
+49316|draw-fifty|5|KRvK|100|8/8/4R3/8/2K5/8/5k2/8 b - - 0 105
+56581|draw-fifty|5|KRvK|100|8/8/4R3/8/8/8/3k2K1/8 b - - 0 131
+62390|draw-fifty|9|KQvK|100|5Q2/8/6K1/8/3k4/8/8/8 b - - 0 132
+62853|draw-fifty|8|KRNvK|100|6N1/8/8/1k6/6K1/8/2R5/8 w - - 0 78
+63479|draw-fifty|-5|KvKR|100|8/8/3k4/8/8/8/4K3/7r w - - 0 88
+63591|ply cap|-8|KvKRN|74|1n6/3k4/3r4/8/3K4/8/8/8 w - - 0 169
+69839|draw-fifty|8|KRNvK|100|7N/k7/8/8/5K2/8/1R6/8 b - - 0 68
+70738|draw-fifty|5|KRvK|100|8/8/5R2/8/7k/8/8/7K w - - 0 98
+76244|draw-fifty|5|KRvK|100|5k2/8/8/8/1K2R3/8/8/8 b - - 0 73
+77690|ply cap|-6|KvKRP|92|8/8/1r6/8/6p1/K4k2/8/8 w - - 0 160
+96690|ply cap|9|KQvK|67|3k4/8/8/4Q3/8/3K4/8/8 b - - 0 171
+97498|draw-fifty|9|KQvK|100|5Q2/8/8/4K3/8/7k/8/8 w - - 0 74
+97901|draw-fifty|-8|KvKRN|100|7k/2K4n/8/8/8/3r4/8/8 w - - 0 124
+98550|draw-fifty|-5|KvKR|100|8/1r6/8/6k1/8/4K3/8/8 w - - 0 71
+105182|draw-fifty|-6|KvKBB|100|7b/4k3/4b3/8/8/8/3K4/8 w - - 0 133
+112061|ply cap|-10|KvKRNPP|34|8/8/8/p7/1p6/4rn2/8/1K5k w - - 0 188
+117561|draw-fifty|9|KBNNvK|100|7N/8/2k5/5B2/5N2/2K5/8/8 b - - 0 61
+120577|draw-fifty|9|KQvK|100|Q7/8/8/1k6/5K2/8/8/8 b - - 0 68
+126665|draw-fifty|5|KRvK|100|3k4/8/5K2/8/8/3R4/8/8 b - - 0 82
+126694|draw-fifty|-5|KvKR|100|8/8/3k4/8/2r5/8/8/2K5 w - - 0 123
+127354|draw-fifty|5|KRvK|100|3k4/6R1/8/8/8/1K6/8/8 b - - 0 103
+132413|draw-fifty|6|KBNvK|100|4k3/8/5N2/8/6K1/2B5/8/8 b - - 0 114
+138958|draw-fifty|5|KRvK|100|4k3/8/8/1K6/8/3R4/8/8 b - - 0 87
+139691|ply cap|-9|KvKBBN|45|4k3/7b/7b/1n6/8/8/4K3/8 w - - 0 183
+141009|draw-fifty|-5|KvKR|100|8/1r6/6k1/8/8/8/8/2K5 w - - 0 65
+146548|ply cap|6|KRPvK|58|8/8/8/1k3PK1/8/8/8/2R5 b - - 0 176
+146670|draw-fifty|12|KQNvK|100|3Q4/4K3/4N3/4k3/8/8/8/8 b - - 0 98
+152396|draw-fifty|-9|KvKQ|100|8/8/4k3/8/8/8/5K2/q7 w - - 0 67
+155774|draw-fifty|9|KQvK|100|5K2/8/8/Q7/8/8/8/3k4 b - - 0 76
+167951|draw-fifty|9|KQvK|100|8/8/2k5/8/2Q5/8/8/K7 b - - 0 76
+174524|ply cap|6|KRPvK|63|8/8/k4KP1/8/8/8/1R6/8 b - - 0 174
+180383|draw-fifty|-5|KvKR|100|8/8/8/3k4/8/7r/4K3/8 w - - 0 85
+182573|draw-fifty|5|KRvK|100|8/8/1R2k3/8/7K/8/8/8 b - - 0 109
+183881|draw-fifty|-9|KvKQ|100|8/8/8/8/5K2/2k5/8/1q6 w - - 0 129
+193646|draw-fifty|-5|KvKR|100|8/1k6/8/1r6/8/2K5/8/8 w - - 0 132
+196938|draw-fifty|-5|KvKR|100|7r/8/8/8/8/8/3k2K1/8 w - - 0 65
+197716|draw-fifty|-6|KvKBN|100|8/1b2k3/5n2/6K1/8/8/8/8 w - - 0 54
+204042|draw-fifty|-9|KvKQ|100|8/8/8/3K4/k7/8/8/3q4 w - - 0 59
+209275|draw-fifty|-8|KvKRB|100|8/1k6/2b2r2/8/8/2K5/8/8 w - - 0 60
+209835|draw-fifty|8|KRNvK|100|8/4k3/1K5R/2N5/8/8/8/8 b - - 0 90
+210461|draw-fifty|5|KRvK|100|8/1R6/8/8/8/5K2/k7/8 b - - 0 148
+211155|ply cap|5|KNPPvK|17|1k6/8/8/8/1PP5/2NK4/8/8 b - - 0 197
+216777|draw-fifty|-5|KvKR|100|8/8/8/8/4K3/r5k1/8/8 w - - 0 68
+218167|draw-fifty|-9|KvKQ|100|8/8/8/4K3/8/8/3k4/4q3 w - - 0 81
+221621|draw-fifty|8|KRBvK|100|8/8/3k4/8/2R5/8/2B1K3/8 b - - 0 46
+222661|draw-fifty|8|KRNvK|100|7N/8/2K5/8/3k4/8/8/R7 b - - 0 65
+223356|ply cap|-6|KvKBB|84|8/k2b2K1/8/8/1b6/8/8/8 w - - 0 163
+226412|draw-fifty|-5|KvKR|100|8/8/8/6k1/8/1r6/5K2/8 w - - 0 63
+245955|ply cap|6|KRPvK|3|8/6K1/1k4P1/8/8/8/2R5/8 b - - 0 204
+246526|draw-fifty|9|KQvK|100|7Q/6K1/8/8/3k4/8/8/8 b - - 0 66
+256356|ply cap|6|KRPvK|23|8/8/3R4/4K3/2k3P1/8/8/8 b - - 0 193
+259814|ply cap|-8|KPvKRNP|64|2K5/8/2n5/2Pk4/8/5p2/6r1/8 w - - 0 173
+259889|draw-fifty|-9|KvKQ|100|8/1q6/8/8/7k/8/6K1/8 w - - 0 57
+281218|draw-fifty|8|KRNvK|100|8/2k5/8/R1N5/8/1K6/8/8 b - - 0 97
+286864|draw-fifty|-9|KvKQ|100|8/8/8/8/7K/4k3/8/5q2 w - - 0 79
+287196|draw-fifty|5|KRvK|100|8/8/8/4R3/8/3k4/7K/8 w - - 0 61
+296217|draw-fifty|-8|KvKRB|100|8/8/8/8/1K6/8/k7/5br1 w - - 0 119
+304791|ply cap|12|KQNvK|69|7Q/5NK1/8/1k6/8/8/8/8 b - - 0 171
+307339|draw-fifty|9|KQvK|100|3Q4/8/4K3/8/8/3k4/8/8 b - - 0 130
+310619|draw-fifty|-6|KvKNN|100|8/8/8/2n5/4n3/3k4/8/4K3 w - - 0 88
+312428|draw-fifty|8|KRBvK|100|8/8/6k1/8/8/8/1B1KR3/8 b - - 0 59
+314160|draw-fifty|-5|KvKR|100|8/8/8/8/8/3k4/r7/3K4 w - - 0 73
+316091|ply cap|-7|KPvKBBPP|98|8/8/7b/4pk2/6p1/5bP1/5K2/8 w - - 0 157
+316364|draw-fifty|9|KQvK|100|7Q/8/4K3/8/2k5/8/8/8 b - - 0 47
+319227|ply cap|7|KRBvKP|92|8/8/8/5B2/7k/p7/6R1/K7 w - - 0 159
+321223|draw-fifty|5|KRvK|100|8/4k2R/8/8/8/8/8/3K4 b - - 0 89
+321959|draw-fifty|-8|KvKRB|100|7b/8/8/5k2/r7/8/8/4K3 w - - 0 78
+322012|draw-fifty|9|KQvK|100|8/2k5/8/8/7Q/3K4/8/8 b - - 0 128
+328645|draw-fifty|5|KRvK|100|8/3k4/1R6/K7/8/8/8/8 b - - 0 73
+335768|draw-fifty|5|KRvK|100|8/2k5/8/8/8/3R1K2/8/8 b - - 0 118
+336144|ply cap|-8|KvKRN|92|kr6/8/n7/8/8/2K5/8/8 w - - 0 159
+336734|draw-fifty|-9|KvKQ|100|8/2K5/8/8/8/3k4/8/q7 w - - 0 99
+352954|draw-fifty|-5|KvKR|100|3r2k1/8/6K1/8/8/8/8/8 b - - 0 110
+357182|draw-fifty|-5|KvKR|100|4k3/8/8/8/8/4K3/8/5r2 w - - 0 60
+360438|draw-fifty|-8|KvKRB|100|8/8/7b/8/8/5r2/8/3K2k1 w - - 0 102
+360668|draw-fifty|9|KQvK|100|8/k7/8/8/1Q6/8/7K/8 b - - 0 145
+371423|draw-fifty|-9|KvKQ|100|8/8/8/2q5/8/4k3/2K5/8 w - - 0 74
+376883|draw-fifty|5|KRvK|100|8/1k6/8/8/7K/8/3R4/8 b - - 0 119
+384301|draw-fifty|12|KQNvK|100|5Q2/4K3/2N5/8/4k3/8/8/8 b - - 0 112
+395742|ply cap|5|KRvK|43|8/8/2R5/8/3k4/1K6/8/8 b - - 0 184
+397394|draw-fifty|-8|KvKRB|100|4b2k/8/3r4/8/8/8/4K3/8 w - - 0 77
+409876|draw-fifty|-5|KvKR|100|8/3k4/8/r1K5/8/8/8/8 w - - 0 80
+412477|draw-fifty|8|KRBNvKB|100|7B/k4b2/8/8/1R6/8/3N4/4K3 b - - 0 67
+413101|draw-fifty|5|KRvK|100|8/3k4/8/8/8/8/5R2/3K4 b - - 0 154
+419112|ply cap|-5|KvKR|99|3k4/5K2/2P5/8/8/8/6r1/8 b - - 0 156
+425119|ply cap|-7|KPvKRPPP|95|8/5k2/8/6pp/4r1p1/6P1/5K2/8 w - - 0 158
+427306|ply cap|-6|KvKBB|88|k7/8/5b2/5b2/8/8/3K4/8 w - - 0 161
+435366|draw-fifty|-9|KvKQ|100|7k/7q/4K3/8/8/8/8/8 w - - 0 121
+441049|draw-fifty|-8|KvKRN|100|kn6/8/1r1K4/8/8/8/8/8 w - - 0 100
+451463|draw-fifty|8|KRNvK|100|8/k7/8/3R4/8/NK6/8/8 b - - 0 75
+451894|draw-fifty|-5|KvKR|100|2r5/8/8/3k4/5K2/8/8/8 w - - 0 75
+458943|draw-fifty|5|KRvK|100|8/8/8/8/7R/k7/8/K7 w - - 0 104
+467861|ply cap|8|KRNvK|95|8/N7/R7/8/2k5/8/3K4/8 b - - 0 158
+469224|draw-fifty|-8|KvKRN|100|8/8/8/8/8/1kr5/1n2K3/8 w - - 0 89
+469784|draw-fifty|8|KRBvK|100|8/4k3/8/8/8/3R4/B7/K7 b - - 0 90
+475285|draw-fifty|8|KRNvK|100|8/8/5k2/8/8/N7/3R4/K7 w - - 0 92
+476600|ply cap|12|KQNvK|25|5Q1N/8/k2K4/8/8/8/8/8 b - - 0 193
+479407|draw-fifty|9|KQvK|100|6Q1/8/8/8/5K2/8/1k6/8 b - - 0 56
+480687|draw-fifty|5|KRvK|100|5R2/8/8/3k4/8/8/4K3/8 b - - 0 71
+490842|draw-fifty|-8|KPvKQ|100|8/6P1/5K2/7q/8/8/3k4/8 b - - 0 130
+491066|draw-fifty|9|KQvK|100|8/8/3Q2k1/8/K7/8/8/8 b - - 0 121
+495547|draw-fifty|-5|KvKR|100|8/8/8/8/8/1k5r/4K3/8 w - - 0 64
+497917|draw-fifty|5|KRvK|100|7R/3k4/8/8/8/8/8/3K4 b - - 0 87
+503198|draw-fifty|5|KRvK|100|8/6k1/8/4R3/6K1/8/8/8 b - - 0 70
+507602|draw-fifty|-8|KvKRN|100|8/8/1k6/8/8/8/3K3n/5r2 w - - 0 56
+508217|draw-fifty|-9|KvKQ|100|8/4k3/8/7q/8/2K5/8/8 w - - 0 82
+511163|ply cap|-9|KvKRBP|15|2r5/8/8/5b2/8/k7/1p1K4/8 w - - 0 198
+516407|ply cap|-6|KvKRP|81|8/8/3K4/8/2r5/8/pk6/8 w - - 0 165
+516837|draw-fifty|9|KQvK|100|7Q/8/8/8/6k1/8/8/4K3 b - - 0 63
+521729|draw-fifty|9|KQvK|100|5Q2/6K1/8/4k3/8/8/8/8 b - - 0 86
+522405|draw-fifty|5|KRvK|100|8/2k5/8/4R3/1K6/8/8/8 b - - 0 113
+522414|ply cap|-5|KvKBPP|84|6k1/8/8/6pp/8/8/6K1/b7 w - - 0 163
+523222|draw-fifty|9|KQvK|100|8/8/7k/3Q4/8/2K5/8/8 b - - 0 53
+525677|draw-fifty|8|KRBvK|100|3k4/8/R7/8/4K3/8/8/7B b - - 0 101
+541880|draw-fifty|-10|KPPvKRNNP|100|8/3nk2p/7P/4P3/6rn/8/4K3/8 b - - 0 56
+550461|draw-fifty|6|KBNvK|100|8/2k5/8/2K5/8/8/8/NB6 b - - 0 85
+551965|ply cap|-9|KvKRBP|96|8/8/1b6/1r6/8/7p/6k1/2K5 w - - 0 158
+555512|draw-fifty|-8|KvKRB|100|8/5k2/3r1b2/8/8/5K2/8/8 w - - 0 67
+557440|draw-fifty|9|KQvK|100|8/8/6k1/8/8/3K4/5Q2/8 b - - 0 85
+565679|draw-fifty|8|KRBvK|100|8/8/8/3k4/8/8/3BR3/K7 b - - 0 114
+572617|draw-fifty|-9|KvKQ|100|8/8/8/5K2/2k5/8/8/6q1 w - - 0 70
+575535|draw-fifty|6|KBBvK|100|8/8/8/2K5/4B1k1/4B3/8/8 b - - 0 69
+579715|draw-fifty|8|KRNvK|100|8/8/8/5k2/8/3KR3/8/1N6 b - - 0 132
+584724|draw-fifty|5|KRvK|100|2k5/8/1R6/8/8/2K5/8/8 b - - 0 61
+585720|draw-fifty|9|KQvK|100|1Q6/8/2k5/8/8/5K2/8/8 w - - 0 63
+585998|draw-fifty|5|KRvK|100|8/8/8/8/2k5/8/8/2K2R2 b - - 0 69
+598799|draw-fifty|9|KQvK|100|1Q6/8/3K1k2/8/8/8/8/8 b - - 0 78
+602810|draw-fifty|-8|KvKRB|100|2K4b/7r/8/8/8/8/6k1/8 w - - 0 141
+603083|ply cap|6|KRPvK|2|8/8/4PK2/8/8/8/R7/3k4 b - - 0 204
+603281|ply cap|-8|KPvKQ|33|k7/P7/8/4K3/8/8/2q5/8 b - - 0 188
+608386|draw-fifty|-9|KvKQ|100|8/8/2k2q2/8/8/4K3/8/8 w - - 0 83
+610434|draw-fifty|-8|KvKRB|100|7b/7k/4r3/8/8/5K2/8/8 w - - 0 77
+614244|draw-fifty|-5|KvKR|100|8/5k2/3r4/8/8/8/8/2K5 w - - 0 123
+621355|draw-fifty|-9|KvKQ|100|8/4K3/8/8/5k2/8/8/7q w - - 0 52
+622093|draw-fifty|6|KNNPvKP|100|8/8/1k6/p1N5/P3N3/6K1/8/8 b - - 0 61
+624698|draw-fifty|6|KQvKN|100|8/8/1n1k4/8/8/1Q6/8/7K b - - 0 57
+631302|draw-fifty|8|KRNvK|100|6k1/8/8/8/8/6K1/8/5RN1 b - - 0 83
+639747|ply cap|6|KRPvK|41|8/8/1k3K1P/8/8/8/2R5/8 b - - 0 184
+647190|draw-fifty|-5|KvKR|100|8/7r/1k6/3K4/8/8/8/8 w - - 0 114
+650237|draw-fifty|9|KQvK|100|8/3k4/8/8/8/8/1Q6/1K6 b - - 0 75
+652711|ply cap|9|KQvK|83|6k1/8/7Q/8/8/3K4/8/8 b - - 0 164
+655265|ply cap|-9|KvKQ|28|8/1q6/6k1/8/8/8/K7/8 w - - 0 191
+669535|ply cap|9|KRBPvK|61|1R6/8/8/6P1/8/k5K1/8/4B3 b - - 0 175
+670120|draw-fifty|5|KRvK|100|R7/8/1k6/8/8/8/3K4/8 b - - 0 114
+675372|draw-fifty|9|KQvK|100|1Q6/8/2k5/8/8/8/2K5/8 b - - 0 81
+681802|draw-fifty|-5|KvKR|100|8/8/8/8/2K5/1r6/1k6/8 w - - 0 91
+696807|draw-fifty|5|KRvK|100|6k1/3K4/8/8/8/8/5R2/8 b - - 0 71
+705916|ply cap|-11|KvKRBN|16|8/8/8/8/K7/2r2k2/8/4b1n1 w - - 0 198
+706370|draw-fifty|-8|KvKRN|100|8/1n6/1k6/8/2K5/5r2/8/8 w - - 0 120
+717390|draw-fifty|-9|KvKQ|100|8/2k5/8/7K/8/8/6q1/8 w - - 0 135
+723958|ply cap|-6|KvKBPPP|55|8/8/4k3/4b1pp/2p5/8/3K4/8 w - - 0 178
+729084|draw-fifty|9|KQvK|100|8/8/8/2Q5/4K3/8/2k5/8 b - - 0 72
+732811|draw-fifty|-5|KvKR|100|8/4k3/8/1K6/r7/8/8/8 b - - 0 107
+734968|draw-fifty|5|KRvK|100|8/8/8/8/8/1K5k/8/6R1 b - - 0 112
+735502|draw-fifty|9|KQvK|100|1Q6/8/4k3/1K6/8/8/8/8 b - - 0 118
+740979|ply cap|6|KBNvK|8|1B6/3k1K2/7N/8/8/8/8/8 b - - 0 201
+750813|ply cap|-9|KvKRNP|47|8/8/8/5n2/2K5/4rp2/6k1/8 w - - 0 182
+766834|ply cap|-17|KvKQRN|6|8/8/1r6/8/8/K3n3/5kp1/8 w - - 0 202
+775298|draw-fifty|-5|KvKR|100|8/8/5k2/8/3r4/8/2K5/8 w - - 0 103
+776573|draw-fifty|-8|KvKRB|100|5r1b/8/8/6k1/8/8/7K/8 w - - 0 84
+778794|draw-fifty|8|KRNvK|100|8/4N3/8/3R4/5k2/3K4/8/8 b - - 0 126
+784086|draw-fifty|-5|KBPPvKQP|100|8/4B3/4p3/4Pk2/8/4PK2/8/7q w - - 0 99
+784980|draw-fifty|8|KRNvK|100|8/8/2k5/8/K7/1N1R4/8/8 b - - 0 132
