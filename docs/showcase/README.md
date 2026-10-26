@@ -11,6 +11,7 @@ from memory at the end (D46).
 |---|---|
 | [`stories.md`](stories.md) | the story bank: surprising results, bugs, failed ideas, discoveries, one entry each, in project order |
 | [`games.md`](games.md) | games worth showing, verified by hand, with their move lists and where the full record lives |
+| [`recordings.md`](recordings.md) | footage for the planned video: terminal recordings of real runs, their sources in [`recordings/`](recordings/) (D47) |
 
 ## How an entry is written
 
@@ -42,6 +43,11 @@ truthfully beats a better one embellished.
   without help.
 - `testing/export_games.py` turns chosen games into a self-contained replay
   page, the obvious form for the site's game sections.
+- **Footage for the video** (D47): record live runs with
+  `testing/record_run.sh` (headless, real time, one house style; never a
+  screen capture). Its `.cast.gz` source goes in `recordings/`, the `.mp4`
+  outside git, and a row in `recordings.md`. See that page for what is
+  worth recording.
 - Pictures worth keeping as they happen: loss curves (`train/watch_train.py`
   draws them from the log), Elo by generation, the eval graph of a
   favourite game.

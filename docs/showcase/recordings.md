@@ -1,0 +1,48 @@
+# Recordings
+
+Footage for the planned YouTube video (D47), kept as it happens like the
+stories and games. Every clip is a terminal recording of a real run, made
+headless with `testing/record_run.sh` and drawn in one house style
+(2560×1440, 30 fps, JetBrains Mono, a dark theme), never a capture of the
+screen. So it runs in real time, can't be covered or locked out, and every
+clip in the video matches.
+
+- The **source** of each clip is its `.cast.gz` in
+  [`recordings/`](recordings/): every byte the program wrote, and when. It
+  is small and tracked, so a clip can be drawn again at any time:
+  `testing/record_run.sh --render recordings/X.cast.gz OUT.mp4`.
+- The **video** (`.mp4`) lives outside git, in `HORIZON_MEDIA_DIR`: on the
+  G14, `C:\Users\tahir\Videos\horizon\<date>-<name>\`.
+
+## What to record
+
+The moments that happen once, while they happen:
+
+- a long run at full tilt: datagen or a match with every core busy
+  (`htop`, the log below it);
+- a live viewer: `testing/watch_match.py` on a match, SPRT or datagen
+  sample, `train/watch_train.py` on a training log;
+- a milestone result arriving: the SPRT line crossing its bound, the
+  first net that beats the last one, a loss curve flattening;
+- a bug on screen before its fix, when it can be shown safely.
+
+Replays of finished files can be recorded later just the same, so a missed
+live moment is not lost if its games file or log was kept.
+
+```bash
+# in WSL / the toolbox, from the repo root; NAME, SECONDS, then the command
+testing/record_run.sh --note "gen1 self-play, live" gen1-selfplay 180 -- \
+    python3 testing/watch_match.py data/gen1-games.jsonl
+testing/record_run.sh --below "tail -n 7 -f data/gen1-datagen.log" \
+    --note "all 14 cores busy" gen1-htop 120 -- htop
+```
+
+`record_run.sh` appends a row below; replace "(describe me)" if no `--note`
+was given.
+
+## The clips
+
+| Date | Name | Length | What's on screen | Command |
+|---|---|---|---|---|
+| 2026-10-26 | `gen1-selfplay-viewer` | 3:05 | gen1 datagen, live, 5h24m into its start: sampled gen0-vs-gen0 games move by move, the eval bar, the running tally (White +435 =640 Black +378), end reasons, latest results, storylines | `python3 testing/watch_match.py data/gen1-games.jsonl` |
+| 2026-10-26 | `gen1-htop-datagen` | 2:06 | the same run: all 14 cores at ~100%, the 14 `datagen` workers (gen0 net, 5000 nodes), load ~15; below, the log at 12.36M positions/h | `htop`; below: `tail -n 7 -f data/gen1-datagen.log` |
