@@ -14,7 +14,12 @@ checkpoints included), measured to the log's last write; before the first
 epoch of a start it falls back to the pos/s of the epochs so far.
 
 `--plain` prints one line per epoch instead, `--once` draws the screen once
-and exits. Needs Python 3.10+ and no packages; it runs on Windows too.
+and exits. `--replay SECONDS` plays a finished log back as a time-lapse of
+that length, for the video (D47): the training time is compressed evenly,
+each stop is a short pause, and the header says it is a replay. The
+launcher stamps only starts and stops, so the epochs of one start are
+spread evenly between its stamps, the same assumption the ETA makes.
+Needs Python 3.10+ and no packages; it runs on Windows too.
 """
 
 from __future__ import annotations
@@ -26,7 +31,7 @@ import shutil
 import sys
 import time
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 BLOCKS = " ▁▂▃▄▅▆▇█"
@@ -174,15 +179,18 @@ def best(series: list[Epoch], key) -> Epoch:
     return min(series, key=key)
 
 
-def render(run: Run, mtime: float, width: int) -> str:
+def render(run: Run, mtime: float, width: int, now: datetime | None = None,
+           banner: str = "") -> str:
     # Measured to the log's last write: that is when the last epoch ended,
     # and "now" would count the epoch in progress as done.
     measured = datetime.fromtimestamp(mtime)
+    now = now or datetime.now()
     out = []
     state_colour = {"running": GREEN, "finished": CYAN, "died": RED}.get(run.state, YELLOW)
     out.append(f"{BOLD}Training{RESET}  {state_colour}{run.state}{RESET}"
-               + (f"   {DIM}last write {clock((datetime.now() - measured).total_seconds())} ago{RESET}"
-                  if run.state == "running" else ""))
+               + (f"   {DIM}last write {clock((now - measured).total_seconds())} ago{RESET}"
+                  if run.state == "running" else "")
+               + (f"   {YELLOW}{banner}{RESET}" if banner else ""))
     out.append(f" {DIM}{run.command[: width - 2]}{RESET}")
     out.append("")
 
@@ -213,8 +221,8 @@ def render(run: Run, mtime: float, width: int) -> str:
                f"    {CYAN}valid{RESET} {last.valid:.6f}  {DIM}best {bv.valid:.6f} @ {bv.number}{RESET}")
     if run.first_started:
         running = run.state == "running"
-        until = datetime.now() if running else (run.ended or measured)
-        trained = run.trained + ((datetime.now() - run.started).total_seconds()
+        until = now if running else (run.ended or measured)
+        trained = run.trained + ((now - run.started).total_seconds()
                                  if running and run.started else 0.0)
         out.append(f" {DIM}from {run.first_started:%Y-%m-%d %H:%M}"
                    + ("" if running else f" to {until:%Y-%m-%d %H:%M}")
@@ -246,6 +254,89 @@ def plain_line(run: Run, epoch: Epoch, mtime: float) -> str:
             f"  {epoch.rate:,.0f} pos/s{eta}")
 
 
+def timeline(text: str) -> list[tuple[datetime, str]]:
+    """Each line of a log with the time it was written, as far as the log
+    tells: launcher lines carry their own stamp; the epochs between two
+    stamps are spread evenly between them; other lines take the time of
+    the line before (a start, or the last epoch)."""
+    out: list[tuple[datetime, str]] = []
+    pending: list[str] = []
+    last: datetime | None = None
+
+    def flush(until: datetime) -> None:
+        epochs = sum(1 for line in pending if EPOCH.match(line.strip()))
+        when, k = last or until, 0
+        for line in pending:
+            if EPOCH.match(line.strip()):
+                k += 1
+                when = (last or until) + (until - (last or until)) * k / epochs
+            out.append((when, line))
+        pending.clear()
+
+    for line in text.splitlines():
+        m = EVENT.match(line.strip())
+        try:
+            when = datetime.fromisoformat(m.group(1)).replace(tzinfo=None) if m else None
+        except ValueError:
+            when = None
+        if when is None:
+            pending.append(line)
+            continue
+        flush(when)
+        out.append((when, line))
+        last = when
+    if pending and last:
+        flush(last)
+    return out
+
+
+def replay(log: Path, seconds: float, every: float) -> None:
+    """Play a finished log back in `seconds`: running time compressed
+    evenly, each gap between a stop and the next start a short pause."""
+    lines = timeline(log.read_text(encoding="utf-8", errors="replace"))
+    pause = 1.5
+    running, total, t0, starts = False, 0.0, None, 0
+    for when, line in lines:  # the training time, to set the scale
+        if running and t0:
+            total += (when - t0).total_seconds()
+        if m := EVENT.match(line.strip()):
+            running = m.group(2).startswith("start:")
+            starts += running
+        t0 = when
+    scale = max(1e-9, seconds - pause * max(0, starts - 1)) / max(1.0, total)  # real s per log s
+
+    offsets, real, running, t0 = [], 0.0, False, None
+    for when, line in lines:
+        if t0 is not None:
+            real += (when - t0).total_seconds() * scale if running else (pause if when > t0 else 0.0)
+        offsets.append(real)
+        m = EVENT.match(line.strip())
+        if m:
+            running = m.group(2).startswith("start:")
+        t0 = when
+    banner = f"replay ×{1 / scale:,.0f} of {log.name}"
+
+    sys.stdout.write("\x1b[?25l\x1b[2J")
+    begin, shown = time.monotonic(), 0
+    while True:
+        elapsed = time.monotonic() - begin
+        while shown < len(lines) and offsets[shown] <= elapsed:
+            shown += 1
+        if shown:
+            run = parse("\n".join(line for _, line in lines[:shown]))
+            when, at = lines[shown - 1][0], offsets[shown - 1]
+            now = when + timedelta(seconds=(elapsed - at) / scale) if run.state == "running" else when
+            screen = render(run, when.timestamp(), shutil.get_terminal_size((100, 40)).columns,
+                            now=now, banner=banner)
+            sys.stdout.write("\x1b[H" + "\n".join(line + "\x1b[K" for line in screen.split("\n"))
+                             + "\x1b[J")
+            sys.stdout.flush()
+        if shown == len(lines) and elapsed > offsets[-1] + 5:
+            break
+        time.sleep(every)
+    sys.stdout.write(RESET + "\x1b[?25h\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -253,6 +344,8 @@ def main() -> int:
     parser.add_argument("--plain", action="store_true", help="one line per epoch")
     parser.add_argument("--once", action="store_true", help="draw once and exit")
     parser.add_argument("--every", type=float, default=5.0, help="seconds between reads")
+    parser.add_argument("--replay", type=float, metavar="SECONDS",
+                        help="play a finished log back as a time-lapse this long")
     args = parser.parse_args()
 
     if os.name == "nt":
@@ -265,6 +358,10 @@ def main() -> int:
                     args.log.stat().st_mtime)
         except FileNotFoundError:
             return Run(), time.time()
+
+    if args.replay:
+        replay(args.log, args.replay, min(args.every, 0.2))
+        return 0
 
     if args.plain:
         shown = 0

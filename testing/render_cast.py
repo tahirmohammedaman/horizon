@@ -46,6 +46,10 @@ ANSI = {  # normal, bright
     'white': ((200, 204, 212), (240, 242, 245)),
 }
 PIECES = range(0x2654, 0x2660)
+# Block elements as (top, bottom, % of foreground): drawn as rectangles, so
+# a bar made of them has no seams between cells.
+BLOCK_FILL = {ch: (1 - k / 8, 1, 100) for k, ch in enumerate('▁▂▃▄▅▆▇█', start=1)}
+BLOCK_FILL.update({'▀': (0, 0.5, 100), '░': (0, 1, 25), '▒': (0, 1, 50), '▓': (0, 1, 75)})
 LINE = 1.3  # line height, in font sizes
 
 
@@ -153,7 +157,12 @@ class Painter:
                     d.rectangle([px, py, px + cw + 1, py + ch], fill=bg)
                 if not c.data or c.data == ' ':
                     continue
-                if ord(c.data[0]) in PIECES:
+                if c.data in BLOCK_FILL:  # bars: solid, seamless rectangles
+                    top, bottom, alpha = BLOCK_FILL[c.data]
+                    col = tuple((a * alpha + b * (100 - alpha)) // 100 for a, b in zip(fg, bg))
+                    d.rectangle([int(px), int(py + ch * top), int(px + cw) + 1, int(py + ch * bottom)],
+                                fill=col)
+                elif ord(c.data[0]) in PIECES:
                     d.text((px + cw / 2, py + ch / 2), c.data, font=self.pieces, fill=fg, anchor='mm')
                 else:
                     font = self.fonts[c.bold] if ord(c.data[0]) in self.covered else self.fallback

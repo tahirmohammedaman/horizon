@@ -27,7 +27,16 @@ The moments that happen once, while they happen:
 - a bug on screen before its fix, when it can be shown safely.
 
 Replays of finished files can be recorded later just the same, so a missed
-live moment is not lost if its games file or log was kept.
+live moment is not lost if its games file or log was kept:
+`testing/watch_match.py` on an archived games file,
+`train/watch_train.py --replay SECONDS LOG` for a time-lapse of a training
+log, `train/watch_gpu.py --replay CSV` for recorded `nvidia-smi` samples.
+A replay says so on screen and in its row here. Never mock data: footage
+shows what happened.
+
+For the GPU, start a sampler next to a training run and watch or record it:
+`nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,power.draw --format=csv -l 1 > data/<run>-gpu.csv`,
+then `train/watch_gpu.py data/<run>-gpu.csv`.
 
 ```bash
 # in WSL / the toolbox, from the repo root; NAME, SECONDS, then the command
@@ -46,3 +55,5 @@ was given.
 |---|---|---|---|---|
 | 2026-10-26 | `gen1-selfplay-viewer` | 3:05 | gen1 datagen, live, 5h24m into its start: sampled gen0-vs-gen0 games move by move, the eval bar, the running tally (White +435 =640 Black +378), end reasons, latest results, storylines | `python3 testing/watch_match.py data/gen1-games.jsonl` |
 | 2026-10-26 | `gen1-htop-datagen` | 2:06 | the same run: all 14 cores at ~100%, the 14 `datagen` workers (gen0 net, 5000 nodes), load ~15; below, the log at 12.36M positions/h | `htop`; below: `tail -n 7 -f data/gen1-datagen.log` |
+| 2026-10-26 | `gen0-train-timelapse` | 2:37 | gen0 training (G5), time-lapse replay of the real log: 200 epochs, 8h06m of training on the RTX 4060 in 2.5 min; loss curves falling, ~690k pos/s, the stops and restarts as they happened | `python3 train/watch_train.py --replay 150 docs/results/raw/g5-gen0-train.log` |
+| 2026-10-26 | `gen0-gpu-starved` | 1:16 | the GPU waiting for the CPU (G4), replay of real data: 52 s of nvidia-smi samples with no DataLoader workers (busy 0-53%, mean 29.7%, at 0% in 6 of 27 samples, 3 of them before training began), then the workers sweep: mean GPU busy 37% to 69%, 319k to 666k pos/s (2.1x) | `bash -c python3\ train/watch_gpu.py\ --replay\ docs/results/raw/g4-probe-gpu-before.csv\ \&\&\ python3\ train/watch_gpu.py\ --sweep\ docs/results/raw/g4-probe-workers.log\ --ceiling\ 728531` |
