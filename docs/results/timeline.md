@@ -323,9 +323,15 @@ packed --opening-plies 8 --opening-plies-max 10 --opening-max-score 150
   2026-10-24. G10 records the full run (wall time, stops, the final report).
 - The harness tests (25 cases, 42 s) and an 8-game smoke SPRT ran beside it
   in its first ten minutes. They made no visible difference to throughput.
-- Survival check (open since G8): this session launched the run. G10
-  checks that the log has progress lines timestamped after the session
-  ended.
+- **Survived its session.** The launching session ended around 17:00, and
+  the run kept going until it was **stopped by the user at 18:38:33**
+  (2026-10-23): 6,952.2 s, 185,802 games (26.7/s), **23,996,881
+  positions** (129.2 per game, 3,451.7/s = 12.43M/h overall), W 54,236 /
+  D 80,985 / B 50,581 (White 51.0%), 30,383 adjudicated, 87,668 openings
+  rejected, 378 games sampled. Exit 0, whole shards.
+- **Resumed 2026-10-26 09:29:46** with `gen1-datagen.ps1 start` (scheduled
+  task, headless): seed 1792996186, 176,003,119 positions to go, about
+  14.8 h at 11.9M/h. Expected end around 00:20 on 2026-10-27.
 
 ### Builds and tests
 

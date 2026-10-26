@@ -1,0 +1,126 @@
+# Games worth showing
+
+Each game here was found by `testing/find_stories.py` or the replay-page
+highlights, then **checked by hand** against the recorded moves and both
+engines' own scores. Scores are each engine's view of its own position, in
+pawns; ±100 is how the record shows a forced mate. "Game N" is the number
+in its games file, which `export_games.py` and `watch_match.py` use too.
+
+Files: `20k` = [`raw/g6-nodes-games.jsonl.gz`](../results/raw/g6-nodes-games.jsonl.gz)
+(gen0 vs Classic, 20,000 nodes/move, ledger row 47); `50ms` =
+[`raw/g6-movetime-games.jsonl.gz`](../results/raw/g6-movetime-games.jsonl.gz)
+(50 ms/move, row 48); `gen1` = `data/gen1-games.jsonl`, gen0's self-play
+samples (to be archived as `raw/g10-gen1-games.jsonl.gz`). The replay page
+for rows 47–48 is [`studies/gen0-replays.html`](../results/studies/gen0-replays.html).
+
+---
+
+### Thirteen moves (20k, game 599): gen0 sacrifices on move five
+
+gen0 (White) against Classic, from a random opening in which Black had
+played ...f5 and ...Nh6.
+
+`1.d3 f5 2.d4 b6 3.Na3 a5 4.Nb5 Nh6` (book) **5.Bxh6** gxh6 6.e4 Kf7
+7.Qh5+ Kg8 8.Nf3 Nc6 9.d5 Nb4 **10.Ne5** Nd3+ 11.Bxd3 Qe8 12.Qxe8 a4
+13.Qf7#
+
+- **For the fan:** gen0 gives up a bishop for a knight on move five to
+  tear open Black's king, and is sure of it straight away: it scores its
+  own position at +3.1, and Classic agrees it is losing (−2.5). On move 10
+  gen0 announces a forced mate. Classic's queen falls on move 12, but by
+  then nothing would have saved it.
+- **Under the hood:** the quickest win in either gen0 match. It also shows
+  the screening problem: an unscreened random walk (...f5, ...b6, ...a5,
+  ...Nh6) handed Black a position that was close to lost before the
+  engines took over. The match book (`balanced8`, D28) keeps lines a
+  depth-8 search scores within ±50 cp, but it was generated at M6 by the
+  material-only engine, for which "level" means "nobody has hung a piece
+  yet". Lines that are positionally lost still pass. Regenerating the book
+  with the current evaluation is a cheap improvement.
+
+### Mate by a knight promotion (20k, game 7)
+
+gen0 (White) against Classic, 55 moves. The ending: gen0 has a rook, a
+bishop and a pawn on f7. Classic's last rook sits on f8.
+
+… 51.f7 Rf8 52.Re8 b5 53.Rxf8 b4 54.Rg8 b3 **55.f8=N#**
+
+- **For the fan:** the pawn reaches the last rank and becomes a *knight*,
+  not a queen, and it is checkmate. It's one of chess's rarest finishes,
+  and gen0 played it unprompted.
+- **Under the hood:** the engine has no special rule for underpromotion.
+  It searches all four promotions like any other moves and plays the first
+  mate it finds. A queen may have mated here too; that was not checked.
+  59 of the 2000 games against Classic had an underpromotion by one side
+  or the other, most of them to a rook. Why a rook each time (avoiding a
+  stalemate, or just an equal choice) has not been checked.
+
+### "I'm winning", then mated (50ms, game 446): Classic's king walk
+
+Classic (White) against gen0, 15 moves, from another bad random opening
+(`1.f3 g5 2.Nc3 f6 3.Nh3 Bg7 4.Na4 b6`).
+
+5.Nc3 d5 6.d4 Bxh3 7.gxh3 e6 8.e4 Ne7 9.f4 O-O 10.fxg5 c5 11.gxf6 Ng6
+**12.fxg7** Qh4+ 13.Kd2 Qf4+ 14.Ke2 Qf2+ 15.Kd3 **c4#**
+
+- **For the fan:** White's pawn has eaten its way to g7, one step from
+  becoming a queen, and Classic rates its position **+2.4**. gen0 sees a
+  forced mate in that same instant. Four checks drive White's king up the
+  board to d3, and a humble pawn push, ...c4, finishes it.
+- **Under the hood:** gen0 reports mate at depth 9. Classic, on the same
+  search, still scored the position as winning. That is a recognition gap
+  of the kind measured in [gen0.md](../results/studies/gen0.md) ("gen0
+  sees it coming"), at its most extreme. It's also a mate by a pawn move,
+  which `find_stories.py` flags.
+
+### Ten pawns down, and both engines agree Black wins (50ms, game 958)
+
+Classic (White) against gen0, 81 moves. From move 26 to move 36 White is
+10 to 14 pawns of material ahead: a rook, extra pieces, and a pawn on b7.
+
+- **For the fan:** by the material count it should be over for Black. It
+  is, but the other way round. gen0's queen and knight are hunting White's
+  king, and gen0 scores the position at −6 for White.
+  Classic, holding all that extra material, *agrees* it is losing (−3.6 to
+  −4.5 by its own score). The material comes back piece by piece, and Black
+  mates on move 81.
+- **Under the hood:** found by the "believed sacrifice" detector: the
+  winner stays three or more pawns down for at least four of its own moves
+  while its own score says winning. Checked move by move. It is a good
+  showcase for why engines don't just count material, and why a material
+  heuristic is a poor proxy for who is winning.
+
+### Mate with the most common first move in chess (50ms, game 299)
+
+gen0 (White) against Classic, 43 moves. Queen, knight and pawns against
+Black's king, out in the centre, and four pawns: … 42.Qc7 Kd5 **43.e4#**.
+
+- **For the fan:** the e-pawn, which in most games moves on the very first
+  move, hasn't moved all game. It moves at last on move 43, two squares, and
+  it is checkmate.
+
+### The biggest comeback (20k, game 119)
+
+gen0 (White) against Classic, 63 moves. Classic's own score had it 5.2
+pawns down at its worst. In a rook-and-knight endgame gen0's own score
+drops from +2.5 on move 45 to −2.3 on move 46: it had missed something.
+Classic gives up its rook to push the h-pawn through to a queen
+(47...Rxg3 48.fxg3 h1=Q), and wins.
+
+- **Under the hood:** one of only 78 games gen0 lost at 20k nodes, and the
+  replay page's "biggest comeback" pick. A good illustration that a net
+  much stronger on average still has blind spots, here a passed rook pawn.
+
+---
+
+## Self-play (gen1 data, gen0 against itself)
+
+From the first 378 sampled games (one in 500 played). Candidates still to
+be checked by hand:
+
+- **Knight underpromotions:** game 83843 (108.g8=N, a 204-move draw), game
+  118574 (57...h1=N, Black won in 153 moves).
+- **Longest draw:** game 20735, 205 moves, ended at the ply cap.
+- **Longest win:** game 69469, 198 moves.
+- **A believed sacrifice:** game 35097, the winner nine pawns of material
+  down for four moves and scoring +2.9 to +4.8.

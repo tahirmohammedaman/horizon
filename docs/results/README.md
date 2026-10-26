@@ -18,6 +18,10 @@ that a later write-up (M15) can be built from facts rather than memory.
 | [`commit-map.md`](commit-map.md) | old commit hashes (as printed in `raw/` and in `data/bin/` names) to the published history (D41) |
 | [`raw/`](raw/) | the original tool output behind the numbers, verbatim except that absolute paths were made repo-relative |
 
+The stories and games that the public site will be built from (a learning
+showcase, for chess fans and ML people alike) are kept beside this record
+in [`../showcase/`](../showcase/README.md).
+
 Design reasoning lives in the (internal) decision log and is referenced here
 as `Dnn`; this directory holds what was *measured*.
 

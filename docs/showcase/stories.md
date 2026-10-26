@@ -1,0 +1,381 @@
+# Story bank
+
+In project order. Each entry: **the hook** (for the chess fan), **under the
+hood** (for the technical reader), **evidence**. See [README](README.md)
+for the rules. Entries up to G9 were mined from the studies and the
+session record on 2026-10-26.
+
+---
+
+## Rules and bugs
+
+### The castling move that forgot it gave check
+
+**The hook.** About once in 700 games the engine crashed in the middle of
+a game. The cause was castling. When a king castles, the rook jumps to the
+other side of it, and sometimes that rook lands giving check along the
+back rank. The engine didn't notice. So the opponent, not knowing it was
+in check, made an ordinary move, and the next move captured its king, which
+chess doesn't allow, and the program fell over.
+
+**Under the hood.** `gives_check(O-O)` looked the rook's destination up in
+a table of checking squares computed *before* the move, with the king still
+on e1. A rook check along the first rank runs through the square the
+castling itself empties, so the table said no. `do_move` trusted the flag
+to set the checkers bitboard, the opponent generated non-evasions, `legal()`
+let them through (it only tests pins for non-king moves), and the king was
+captured. Perft, the standard move-generation test, was exact on every
+published position, because in all of them the enemy king is on the far
+rank, where a castled rook can only check down a file. Found by playing
+1500 games, then pinned down by a reference generator that decides legality
+by making the move and asking whether the king is attacked.
+
+**Evidence.** [`studies/bugs-found-by-playing.md`](../results/studies/bugs-found-by-playing.md),
+HISTORY "Bugs found and fixed" #5.
+
+### The engine that played two moves late
+
+**The hook.** In about one game in 600, and never the same game twice, the
+engine started playing nonsense. It hadn't gone mad. It was answering the
+question before last. It had said its move twice, the referee took the
+second copy as its answer to the *next* question, and from then on every
+move it played was meant for a position two plies old.
+
+**Under the hood.** Two threads wrote to `std::cout` without a lock: the
+search thread (`info`, `bestmove`) and the main thread, which answers
+`isready` at once, as UCI requires. And `std::cin` is tied to `std::cout`,
+so every `getline` flushed from the main thread, and the race fired on
+every command read. The output was duplicated, not corrupted. The fix was
+one mutex and `cin.tie(nullptr)`. The harness now checks "one `go`, one
+`bestmove`": the broken build breaks it **703 times in 337 games**, the
+fixed one **0 times in 1400**.
+
+**Evidence.** HISTORY "Bugs found and fixed" #6; D23.
+
+### Drawn one move too early
+
+**The hook.** The improved engine (M4) looked only modestly better than the
+old one, +91 Elo. The search was fine. The rule for draws by repetition
+fired one move early, so games the new engine was winning were being
+called drawn. With the rule fixed, the same comparison gave **+248**.
+
+**Under the hood.** Threefold repetition is easy to get off by one, and an
+early draw doesn't crash anything. It just pulls every result towards 50%.
+The equal-time measurement taken before the fix (+89 ± 17) is still owed a
+re-run.
+
+**Evidence.** Ledger rows 1–2; HISTORY "Numbers worth remembering".
+
+### Thirty-five pieces on a chessboard
+
+**The hook.** A chess game starts with 32 pieces and can never have more.
+The Lichess evaluation database, 409.7 million positions analysed by
+Stockfish, has 11,639 positions with 33 to 63 pieces on the board. They come
+from the analysis board, where people set up whatever they like. One of them
+crashed the first GPU training run.
+
+**Under the hood.** The packed training record holds at most 32 pieces as
+4-bit codes in 16 bytes. `Position::set` accepted the illegal setups, and
+`horizon pack` wrote the extra nibbles past the end of the field, past the
+whole 32-byte struct from 40 pieces up. Epoch 1 missed the bad record by
+luck of the shuffle, and epoch 2 hit it. Now `pack` refuses them and counts
+them, and a test feeds it a 33- and a 40-piece FEN.
+
+**Evidence.** [`studies/nnue-groundwork.md`](../results/studies/nnue-groundwork.md),
+"A data bug found by the first CUDA run"; [`datasets.md`](../results/datasets.md), "Correction".
+
+---
+
+## Search
+
+### Five tricks, worth more together than apart
+
+**The hook.** A chess engine looks at far fewer moves than people imagine.
+It finds them by skipping most of the tree. Horizon's M5 search added five
+classic ways of skipping and got **+350 Elo** stronger. Switch any one of
+them off, though, and the rest pick up most of the slack. Measured one at
+a time they add up to only +192.
+
+**Under the hood.** One binary, every technique behind a UCI switch, 500
+games each at 20k nodes. Late-move pruning +87, reverse futility +64,
+null move +40, futility +13, LMR −12. Single-feature ablation understates
+every feature, because the others compensate. Node counts at depth 7: M3
+72.4M, M4 11.6M, **M5 198k**, 365× fewer than M3. NPS fell from 13.4M to
+~1.0M, because each node does more work.
+
+**Evidence.** [`studies/m5-search-ablation.md`](../results/studies/m5-search-ablation.md); ledger rows 3–8.
+
+### A prediction that came true
+
+**The hook.** One of the five tricks, late-move reductions, made the engine
+*weaker* (−12). It stayed in anyway, with a written prediction: it would
+start paying once the engine knew more chess than just counting material.
+After the handcrafted evaluation and its tuning, the same switch measured
+**+35.3 ± 14.6**. That's a 47-Elo swing from a change that touched no search
+code at all.
+
+**Under the hood.** LMR searches late moves shallower, trading depth for
+breadth. With a material-only evaluation there is little to trade on: most
+quiet positions score the same. Futility was in the same position. It went
+from +13 to +9.3 ± 6.7, which took **7142 games** to resolve, more than any
+500-game match could. Prediction written at M5, confirmed by SPRT at M9.
+
+**Evidence.** [`studies/m5-search-ablation.md`](../results/studies/m5-search-ablation.md), "the prediction checked"; ledger rows 34–38.
+
+---
+
+## Teaching it chess by hand (HorizonClassic)
+
+### Knowing where pieces belong is worth 337 Elo
+
+**The hook.** The first thing the handcrafted evaluation learned was simply
+which squares each piece likes: knights in the centre, rooks on open
+files. That alone was worth **+337 Elo**, more than mobility, pawn structure
+and king safety put together.
+
+**Under the hood.** Piece-square tables take the engine out of a regime
+where nothing else can be measured: without them a knight on e5 and one on
+a1 are worth the same, so every later term would be judged in positions
+reached by accident. A better evaluation also made the search *cheaper*.
+The bench went from 4.02M nodes to 3.19M at the same depth as the
+evaluation learned to tell positions apart. Each of the four groups was
+its own SPRT. The gate (+250 over material-only) was accepted in **120
+games, all 120 ending in checkmate**.
+
+**Evidence.** [`studies/m7-classic-eval.md`](../results/studies/m7-classic-eval.md); ledger rows 11–17.
+
+### King safety made it 255 Elo worse
+
+**The hook.** Adding "keep your king safe" made the engine **255 Elo
+weaker**. There were two bugs. A safety limit was reached in almost every
+ordinary middlegame, so it was no longer a safety net but a big random
+number. And the most common pawn shield there is, a pawn right in front of
+the castled king, scored zero.
+
+**Under the hood.** Both kings' danger exceeded the cap, so two values
+that should have largely cancelled were each clipped to 600: a rook's worth
+of swing out of nothing. "A cap is a backstop against the impossible; once
+it is routine it is a constant with a sign." The shelter table was written
+one slot low. The same code also had a `1ULL << 64`, undefined behaviour,
+whenever the black king stood on rank 8, which is to say in the starting
+position. The mirror-symmetry test caught it on its first run. Fixed, king
+safety measured **+50.5 ± 17.6**.
+
+**Evidence.** [`studies/m7-classic-eval.md`](../results/studies/m7-classic-eval.md), "King safety went in twice"; D30, D31.
+
+### The tuner that believed a hundred positions
+
+**The hook.** Automatic tuning of the evaluation, fitting about 950 numbers
+to the results of 1.18 million positions, made the engine **199 Elo
+weaker**, while every statistic said it was improving. It had taken a few
+rare situations, seen in a hundred positions each, completely at their
+word.
+
+**Under the hood.** Texel tuning minimises the error between
+`sigmoid(K·eval)` and the game result, and the error fell a smooth 8.9%.
+Adam normalises each parameter's step by its own gradient. A weight that
+fires in a hundred positions has a tiny gradient *because the evidence is
+tiny*, and Adam divides that out. `Storm[1]` went from −20 to +191. The fix
+was support-aware steps (√support, a minimum support, a held-out split by
+game). Even then the fit overshot, and applying it at **half strength** was
+best (+49). A test with 4.4× more data left the optimum shrink exactly
+where it was, so the overshoot is *bias* in the proxy, not variance (D37).
+
+**Evidence.** [`studies/m9-tuning.md`](../results/studies/m9-tuning.md), Part 1; D33, D37.
+
+### The number that looked like a bug and won
+
+**The hook.** One tuned value looked plainly wrong. It *rewarded* an enemy
+pawn that had marched right up next to your king. Two separate datasets
+produced it to within one point. It was tested anyway: the "wrong" value
+against the sensible-looking one. **The "wrong" value won**, by 8 Elo over
+8726 games. It made sense once someone looked at what the feature
+measured. A pawn that far forward has already passed your shield. It can't
+open a file, your king usually blocks it, and it is a target. Stockfish's
+tuned table has the same sign.
+
+**Under the hood.** A lesson about reading fitted parameters: when a
+weight looks wrong, check what the feature actually measures before
+reaching for a statistical explanation such as collinearity. Two
+independent fits agreeing to within one centipawn was the data being
+consistent, not a warning. The one whole-position test "downstream" of it
+turned out to use a position with no black pawns at all.
+
+**Evidence.** [`studies/m9-tuning.md`](../results/studies/m9-tuning.md), "Storm[1]: the anomaly that was not"; D38, D39.
+
+### The bitboard nobody read
+
+**The hook.** Tuning hit a ceiling at +37 Elo. The jump came from two
+ideas the tuner couldn't invent: noticing threats (+53) and understanding
+passed pawns (+42). The passed-pawn information had been computed on every
+move since M7 "for the terms that want it". Nothing had ever read it.
+
+**Under the hood.** A converged tuner is a statement about the feature
+set: it can only weight features that exist. Two datasets 4.4× apart
+converged on the same Elo. The gate went +38 (rejected) → +78 with threats
+(rejected) → **+112.6 ± 8.1** with passed pawns (accepted over 5810 games).
+The tuning itself was SPSA over 46 search scalars, 32,000 games in 84
+minutes. It proposed three single-digit changes and failed its own SPRT
+(−6.7).
+
+**Evidence.** [`studies/m9-tuning.md`](../results/studies/m9-tuning.md), Parts 2–5; ledger rows 38–45.
+
+---
+
+## Measuring honestly
+
+### Exactly 50%: the experiment that measured nothing
+
+**The hook.** Two careful 500-game experiments came back at exactly 50.0%,
+with every pair of games a mirror image. That looked like "the feature does
+nothing". In fact the feature had never been switched off. The program
+quietly ignored the setting, and the experiment pitted the engine against
+itself.
+
+**Under the hood.** Tunables are UCI options only in a `HORIZON_TUNE`
+build. A plain Release build accepted `futility_max_depth=0` and ignored
+it. The signature is now a rule: an exact 50% with the whole pentanomial in
+the LW/DD bucket means the two sides are identical. Its cousin was the
+"tune" build that CMake compiled with **no optimisation at all**, 11.6×
+slower, because `tune` is not a build type it knows (D27). It cost more
+wall time than any bug.
+
+**Evidence.** [`studies/m5-search-ablation.md`](../results/studies/m5-search-ablation.md), "A measurement that silently measured nothing"; D27.
+
+### Random openings aren't fair
+
+**The hook.** To get variety, engines start games from random openings.
+But random moves are bad moves. **39%** of random eight-ply walks (four
+moves each) are already lost for one side, and unscreened walks in self-play scored
+**60%** for White. Horizon screens every opening with a quick search and
+throws away anything worse than ±1.5 pawns, which brought White's share
+down to **51%**. The screen re-draws about one walk in three.
+
+**Under the hood.** Paired openings (each opening played twice, colours
+swapped) cancel the bias in matches. Self-play training data has no pair,
+so a biased opening becomes a biased label. A fixed book was not an option
+either. At fixed nodes the search is deterministic, so 3000 book lines
+would give at most 3000 distinct games across 200M positions.
+
+**Evidence.** [`results/README.md`](../results/README.md), "Openings"; timeline "Datagen throughput probe (G7)" and "gen0 self-play datagen (G8)"; D44, D45.
+
+### Testing the testers
+
+**The hook.** How do you know the referee would catch a cheat? Horizon has
+a deliberately broken engine. It plays illegal moves, answers twice, or
+crashes, on demand, and every detector in the harness has to catch it. The
+statistics were checked the same way. A thousand simulated tests per
+setting showed the SPRT is wrong 4.3% and 4.0% of the time, against the
+promised 5%.
+
+**Under the hood.** "An untested detector is not evidence of anything; it
+is just as likely to be silently disabled as the bug is to be absent."
+`misbehaving_engine.py` (illegal / duplicate / crash), and since G9
+`scripted_score_engine.py`, a proxy that plays the real engine's moves but
+reports scripted scores, which drives the adjudication tests. Mutations
+(a missing colour flip, a one-sided verdict, each threshold moved by one)
+were all caught.
+
+**Evidence.** [`results/README.md`](../results/README.md), "Method"; `testing/test_harness.py`.
+
+---
+
+## The neural net
+
+### A net that learned from Stockfish's homework
+
+**The hook.** The first neural network was expected to be *weaker* than
+the hand-tuned engine. The plan said to be patient, since nets get
+better through self-play. It came out **+366 Elo stronger** at equal time,
+winning 848 of 1000 games and losing 65. It wasn't a harness mistake.
+Against itself it scores exactly 50%, and with the sides swapped the
+result mirrors.
+
+**Under the hood.** gen0 is 768→512×2→1 with SCReLU, trained for 200 epochs
+(20B positions) on 242M Lichess positions labelled by Stockfish. So it is a
+*distillation* of a far stronger evaluator, which a few dozen hand-tuned
+terms can't match. It is no slower either: 3,643 vs 3,690 knps on AVX-512,
+1.01×, so equal time (+366) and equal nodes (+348) agree. The open
+question for M12 is whether self-play can take a net past the teacher it
+was distilled from.
+
+**Evidence.** [`studies/gen0.md`](../results/studies/gen0.md); ledger rows 47–50.
+
+### It sees it coming six moves earlier
+
+**The hook.** In gen0's wins, it knew it was winning (by two pawns or
+more) a median of **6.5 moves** before the hand-written engine realised it
+was losing. That happened in 98.5% of them. The old engine always realised
+in the end.
+
+**Under the hood.** Measured from both engines' own reported scores in
+every recorded game. It is a lead in *recognition*, not in accuracy: the
+two evaluations don't share a centipawn scale, so ±2 pawns isn't the same
+confidence on both.
+
+**Evidence.** [`studies/gen0.md`](../results/studies/gen0.md), "What the games look like"; `raw/g6-*-games.jsonl.gz`.
+
+### Is the fast engine computing the same thing as the trainer?
+
+**The hook.** The net is trained with precise decimals and played with
+small whole numbers, for speed. They disagreed by about 10 centipawns, a
+tenth of a pawn. Was that a bug, or just rounding? An independent
+re-implementation of the whole-number arithmetic matched the engine
+*exactly*, on 1000 of 1000 positions, on all three instruction sets the
+engine supports. And the rounding error predicted on paper came out at
+about 10 centipawns.
+
+**Under the hood.** `nnue_parity_test` asks two questions (D36): engine vs
+an integer reference, **exact**, which catches arithmetic and SIMD bugs;
+engine vs fp32, within 15 cp mean / 60 cp max, which catches feature
+layout and weight order, where mistakes cost hundreds of cp. Rounding the
+output weights costs about SCALE/QB/√12·√(Σa⁴), roughly 10 cp. Both
+detectors were proven by breaking the engine on purpose: swapped output
+halves fail 999 of 1000 checks at 450 cp, and a wrong castling-rook square
+fails on the first castle. gen0: exact on scalar, AVX2 and AVX-512; fp32
+mean 10.36 cp.
+
+**Evidence.** [`studies/nnue-groundwork.md`](../results/studies/nnue-groundwork.md), "Parity"; timeline "gen0 training run".
+
+### The GPU was waiting for the CPU
+
+**The hook.** The graphics card was busy only 30% of the time. The rest of
+the time it waited for the processor to unpack chess positions for it.
+Three helper processes doing the unpacking made training more than **3×
+faster**.
+
+**Under the hood.** Decoding the 32-byte records into feature indices ran
+at ~220k pos/s single-threaded, against a GPU ceiling of 728k. DataLoader
+workers took training from 210k to 666k pos/s. gen0's 200 epochs (20B
+positions) then took 8 h 06 min of training. Elapsed time was 22 h 22 min,
+with an unexplained overnight stop and a run killed by closing an empty
+terminal window: a scheduled task that runs a console program opens it in
+Windows Terminal, and closing that window kills it. Since then long runs go
+under `conhost --headless`.
+
+**Evidence.** timeline "Training throughput (G4)" and "gen0 training run".
+
+---
+
+## Self-play (M12, in progress)
+
+### 185,802 games against itself, and counting
+
+**The hook.** To train its successor, gen0 plays itself, a lot. In the
+first two hours: **185,802 games**, about 27 a second on 14 processor
+threads, with every game a fresh, screened opening. White scored 51.0%.
+One game in six was resigned early: the score had said one side was 12
+pawns up for eight plies running. The target is 200 million positions.
+
+**Under the hood.** 5,000 nodes per move. Every quiet position is kept (129
+per game) and labelled with gen0's score and the game's result. gen1 is
+trained on these blended with λ = 0.7, plus the 242M Lichess positions
+(D44). Each thread streams whole games to its own shard as they end, so a
+stop loses only the games in progress. The first stretch, on 2026-10-23,
+ran 6,952 s to 23,996,881 positions, and was resumed on 2026-10-26. The
+run survived the end of the session that launched it, because it runs
+under Task Scheduler, not a terminal. In G8's 400k-position test, 7.6% of
+boards were repeats, mostly late endgames reached by different games and
+positions repeated within a game.
+
+**Evidence.** timeline "gen0 self-play datagen (G8)" and "gen1 self-play datagen run (G9 launch)"; `data/gen1-datagen.log` (to be archived as `raw/g10-*`).
