@@ -48,6 +48,9 @@ for b in Release Debug Sanitize; do
 done
 if [ $ok -ne 1 ]; then stamp "PARITY FAILED: stopping (see data/g11-parity.log)"; exit 10; fi
 stamp "parity: all three builds pass"
+# Footage: the parity gate passing for gen1 (a re-run of the Release test).
+testing/record_run.sh --note "G11 gate: nnue_parity_test with the gen1 net, scalar vs SIMD, Release build (it also passed on Debug and Sanitize)" \
+    g11-parity 25 -- build/Release/tests/horizon_tests -tc="nnue_parity*" -s >> data/g11-record.log 2>&1
 
 # --- sprt -------------------------------------------------------------------
 stamp "sprt: gen1 vs gen0 start"
@@ -68,9 +71,17 @@ wait $rec
 
 # --- classic ----------------------------------------------------------------
 stamp "classic: gen1 vs Classic start"
+rm -f data/g11-classic-games.jsonl
 $PY testing/run_match.py $BIN $BIN $GEN1 --nodes 20000 --concurrency 14 --pairs 500 \
-    --games data/g11-classic-games.jsonl --name-a gen1 --name-b Classic > data/g11-classic.log 2>&1 \
-    || { stamp "classic: exit $?"; }
+    --games data/g11-classic-games.jsonl --name-a gen1 --name-b Classic > data/g11-classic.log 2>&1 &
+match=$!
+# Footage: fixed nodes again, so recording beside it is free.
+sleep 15
+testing/record_run.sh --note "gen1 vs HorizonClassic, live: the net against the handcrafted eval, 20k nodes, 14 workers" \
+    g11-classic-live 120 -- python3 testing/watch_match.py data/g11-classic-games.jsonl >> data/g11-record.log 2>&1 &
+rec=$!
+wait $match || stamp "classic: exit $?"
+wait $rec
 stamp "classic: $(grep -E 'Elo' data/g11-classic.log | tail -1)"
 
 # --- movetime ---------------------------------------------------------------
@@ -89,6 +100,11 @@ stamp "endings: $(tail -1 data/g11-playout-gen1-5k.log)"
 NET=nets/gen1/final.hnn python3 docs/results/raw/g10-promotion-probe.py data/gen1-games.jsonl \
     > data/g11-promotion-probe-gen1.log 2>&1
 stamp "endings: probe $(grep '^r:' data/g11-promotion-probe-gen1.log)"
+# Footage: does gen1 still prefer a new rook to a new queen? Top gen1, below gen0.
+testing/record_run.sh --below "NET=nets/gen0/final.hnn python3 docs/results/raw/g10-promotion-probe.py data/gen1-games.jsonl" --below-rows 10 \
+    --note "the underpromotion probe again, after the lone-king fix: every underpromotion in the gen1 samples, promoted both ways (top: gen1; below: gen0)" \
+    g11-promotion-probe 60 -- env NET=nets/gen1/final.hnn python3 docs/results/raw/g10-promotion-probe.py data/gen1-games.jsonl \
+    >> data/g11-record.log 2>&1
 
 # Footage: the whole training run as a time-lapse, like gen0's clip.
 testing/record_run.sh --note "gen1 training, time-lapse replay of the real log: 200 epochs on Lichess + gen0 self-play" \
