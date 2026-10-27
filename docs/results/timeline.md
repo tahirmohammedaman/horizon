@@ -354,6 +354,85 @@ packed --opening-plies 8 --opening-plies-max 10 --opening-max-score 150
   [`studies/gen1-datagen-games.md`](studies/gen1-datagen-games.md) found
   16.9% of those records are lone-king endings gen0 could not win, mostly
   labelled draws.
+- **Resumed by the user 2026-10-27 09:05:45** (seed 1793081145):
+  132,257,481 present, 67,742,519 to go. It ran 19,658.8 s, 524,313 games
+  (26.7/s), 67,744,637 positions (129.2 per game, 3,446.0/s), W 152,602 /
+  D 228,718 / B 142,993 (White 50.9%), 85,624 adjudicated, 247,408
+  openings rejected. Exit 0 at **14:33:18 with 200,002,118 records**. The
+  launcher restarted it once (it had not seen a stop flag), the new run
+  found the target reached after 2 s, and the launcher stopped for good.
+  That is the only automatic restart in the log.
+
+**The whole run (G10):** 4 starts, 56 shards, 1 automatic restart (the
+harmless one above), no outside stops after 2026-10-26's.
+
+| | |
+|---|---|
+| datagen time (sum of the 4 stretches) | 58,750.3 s = **16.32 h** (elapsed 2026-10-23 16:42 → 2026-10-27 14:33, with stops) |
+| games | 1,548,969 (26.4/s) |
+| positions | **200,002,118**, 129.1 per game |
+| throughput | 3,404 pos/s = **12.26M pos/h** (G7 estimated 11.7M/h, G9 measured 11.91M/h at 570 s) |
+| results | W 451,390 / D 675,197 / B 422,382, White scores 50.9%, 43.6% drawn |
+| adjudicated (resign) | 252,926 (16.3% of games) |
+| opening walks rejected | 732,593 |
+| games sampled | 3,131 |
+| machine | G14, WSL `FedoraLinux-43`, 14 threads, `data/bin/g14_1176c5d`, gen0 `781b23c9` |
+
+Log: [`raw/g10-gen1-datagen.log`](raw/g10-gen1-datagen.log).
+
+### gen1 data fix and gen1 training run (G10), 2026-10-27
+
+**Lone-king fix** (D48; `train/fix_lone_king.py data/gen1 data/gen1-fixed
+--keep 0.1 --seed 0`): **74 s** on Windows for all 56 shards. Of
+200,002,118 records, **29,650,845 (14.8%)** are a bare king against at least a
+rook or a queen (16,765,376 labelled draw, 56.5%; 6,671,925 white win;
+6,213,544 black win). Every one was relabelled a win for the stronger side,
+2,963,414 kept (10%), **173,314,687 records written** (5.55 GB).
+[Log](raw/g10-fix-lone-king.log). The count study's wider rule (two minors
+count too) gives 33,840,224 (16.92%) at 200M
+([log](raw/g10-bare-king-count-200m.log)).
+
+gen0's scores on the 2.96M kept records, from the stronger side
+([script](raw/g10-lone-king-scores.py), [log](raw/g10-lone-king-scores.log)):
+median +570 cp, 10th percentile +305, 2.5% exactly 0 (draws found in search),
+none negative. The training target at λ 0.7 now has median 0.864 (1 is a
+certain win).
+
+**Smoke** (2026-10-27 16:05, [log](raw/g10-smoke-train.log)): Lichess plus 3
+fixed shards, 2 epochs × 200 batches on CUDA, 36 s: train 0.016067 →
+0.010907, valid 0.010759 → 0.009484, 571k pos/s on the second epoch, exit 0.
+λ per row ([log](raw/g10-lambda-check.log)): Lichess rows have no result (λ
+forced to 1), every self-play row has one (λ 0.7).
+
+**Launch:** `powershell -File data\gen1.ps1 start` at **2026-10-27
+16:06:13** (+03:00), task `horizon-gen1`, log `data/gen1-train.log`
+([launcher copy](raw/g10-gen1.ps1)). Config: `train.py --out nets\gen1
+--epochs 200 --lam 0.7 --workers 3 --data data\lichess.bin` plus the 56
+fixed shards in name order, defaults otherwise (batch 16,384, 6,104 batches
+per epoch, lr 1e-3 → 1e-5 cosine, wd 0.01, holdout 1%, seed 0, as gen0's
+`config.json`). **411,194,486 training records** in 57 files, drawn in
+proportion to size: Lichess 58.3%, self-play 41.7%. A GPU log
+(`nvidia-smi` every 5 s) runs beside it into `data/gen1-gpu.csv`.
+
+The validation set (1,864,247 records: the first 2^17 of each file's 1% tail)
+is mostly self-play, so its loss is **not comparable to gen0's** valid
+column, which was Lichess only.
+
+| epoch | train | valid | pos/s | beside it |
+|---|---|---|---|---|
+| 1 | 0.008830 | 0.009139 | 647,317 | the first duplicate count (thrashing, killed) |
+| 2 | 0.007440 | 0.008681 | 671,900 | the same |
+| 3 | 0.007122 | 0.008494 | 697,204 | duplicate count and promotion probes |
+| 4 | 0.006963 | 0.008471 | 682,739 | — |
+| 5 | 0.006841 | 0.008395 | 697,046 | footage recording begins |
+| 6 | 0.006857 | 0.008376 | 629,853 | recording and rendering in WSL, the lone-king fix re-run |
+| 7 | 0.006748 | 0.008324 | 647,807 | the same |
+| 8 | 0.006726 | 0.008232 | 636,418 | the same (all clips done 16:28:20) |
+
+Unloaded, the run makes ~690–697k pos/s, about 155 s an epoch; the
+footage work beside it cost about 8%. GPU over the first 15 minutes: 93.6%
+mean busy, 561 MiB, ~57–65 W (`gen1-gpu-live` clip). Expected end ~00:45 on
+2026-10-28. G11 records the full run.
 
 ### Builds and tests
 

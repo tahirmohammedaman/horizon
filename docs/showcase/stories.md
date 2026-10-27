@@ -359,7 +359,7 @@ under `conhost --headless`.
 
 ## Self-play (M12, in progress)
 
-### 185,802 games against itself, and counting
+### 1.5 million games against itself
 
 **The hook.** To train its successor, gen0 plays itself, a lot. In the
 first two hours: **185,802 games**, about 27 a second on 14 processor
@@ -378,4 +378,74 @@ under Task Scheduler, not a terminal. In G8's 400k-position test, 7.6% of
 boards were repeats, mostly late endgames reached by different games and
 positions repeated within a game.
 
-**Evidence.** timeline "gen0 self-play datagen (G8)" and "gen1 self-play datagen run (G9 launch)"; `data/gen1-datagen.log` (to be archived as `raw/g10-*`).
+**Evidence.** timeline "gen0 self-play datagen (G8)" and "gen1 self-play datagen run (G9 launch)"; [`raw/g10-gen1-datagen.log`](../results/raw/g10-gen1-datagen.log).
+
+**How it ended (G10, 2026-10-27).** The run finished at **200,002,118
+positions from 1,548,969 games**: 16.3 hours of play spread over four
+days and four starts, at 12.26M positions an hour. White won 451,390,
+Black 422,382, and 675,197 (43.6%) were drawn. One game in six
+(252,926) was resigned early. The archive of the full run is in
+[`raw/g10-gen1-datagen.log`](../results/raw/g10-gen1-datagen.log) and
+`datasets.md`.
+
+### A queen up, and it can't win
+
+**The hook.** Watching gen0's self-play, the user said the endgames looked
+"almost random". They were. Give gen0 a won ending against a bare king,
+including king and queen against king (the first mate any chess player
+learns), and at 5,000 nodes it won only 59 of the 223 the study replayed. In its own training data, **one position in seven**
+turned out to be a lone king against a rook or a queen, and more than half
+of those were labelled *draws*. Left as they were, they'd have taught the
+next net that a queen up is a draw.
+
+**Under the hood.** gen0 learned from Lichess positions, and humans resign
+these endings, so in 242M positions a lone king against a rook or more
+appears 1,236 times. gen0 rates a whole extra queen at +4.6 pawns and has no
+pull toward the corner, so a depth-8 search finds nothing to improve and
+shuffles until the fifty-move rule. Same positions, same search: Classic
+converts 94%, gen0 26%, and ten times the nodes only takes gen0 to 52%. At
+200M records the count was **29,650,845 (14.8%)**, 56.5% of them labelled
+draws. The fix (D48) relabels them as wins for the stronger side and keeps
+a random tenth: 2.96M records, still 2,400 times what Lichess had. It
+can't fix the score half of the label: gen0's own scores there have a
+median of +5.7 pawns and still no slope. Whether gen1 learns to *win* these
+endings, and not only that it should, is something G11 can measure.
+Repeated boards fell from 22.4% to 13.4% of the data, so these endings were
+nearly half of all the duplication.
+
+**Evidence.** [`studies/gen1-datagen-games.md`](../results/studies/gen1-datagen-games.md);
+[`raw/g10-fix-lone-king.log`](../results/raw/g10-fix-lone-king.log),
+[`raw/g10-lone-king-scores.log`](../results/raw/g10-lone-king-scores.log),
+[`raw/g10-duplicates.log`](../results/raw/g10-duplicates.log),
+[`raw/g10-duplicates-fixed.log`](../results/raw/g10-duplicates-fixed.log); D48;
+`games.md`, games 83843, 69469 and 20735.
+
+### It would rather have a rook
+
+**The hook.** When a pawn reaches the last rank you can choose any piece,
+and you almost always take a queen. In 3,131 sampled self-play games gen0
+**underpromoted 153 times**: 124 to a rook, 20 to a knight, 9 to a bishop.
+Ask gen0 to evaluate each position both ways, and in **106 of the 124 rook
+cases it prefers the rook to the queen**, by a median of 1.6 pawns. The
+handcrafted engine, given the same positions, prefers the queen every
+single time, by 4.6 pawns.
+
+**Under the hood.** Each underpromotion in the samples was played both
+ways (`=Q` and the piece chosen), then given the engine's static `eval` and
+a 5,000-node search, both from the promoting side's view. gen0: rook minus
+queen, median +158 cp; knight minus queen, median −62 cp; bishop minus
+queen, median +271 cp (8 of 9 prefer the bishop). Classic: queen ahead in
+153 of 153 cases, by medians of 455 (vs rook), 785 (vs knight) and 722 cp
+(vs bishop). The control rules out a sign error in the probe. Why gen0 does
+this is not known. A guess, not tested: Lichess's quiet filter removes
+every position whose best move is a capture, so a newly promoted queen
+that is about to be taken, or about to take, rarely appears in gen0's
+training data, and the net extrapolates. Most of these promotions came in
+games the promoting side went on to win (106 of 153). So it's an
+inefficiency more than a blunder. G11 can rerun the same probe on gen1.
+
+**Evidence.** [`raw/g10-promotion-probe.py`](../results/raw/g10-promotion-probe.py),
+[gen0 log](../results/raw/g10-promotion-probe.log),
+[Classic log](../results/raw/g10-promotion-probe-classic.log),
+[`raw/g10-underpromotions.log`](../results/raw/g10-underpromotions.log);
+`games.md`, game 83843.

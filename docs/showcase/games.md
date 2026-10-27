@@ -9,8 +9,10 @@ in its games file, which `export_games.py` and `watch_match.py` use too.
 Files: `20k` = [`raw/g6-nodes-games.jsonl.gz`](../results/raw/g6-nodes-games.jsonl.gz)
 (gen0 vs Classic, 20,000 nodes/move, ledger row 47); `50ms` =
 [`raw/g6-movetime-games.jsonl.gz`](../results/raw/g6-movetime-games.jsonl.gz)
-(50 ms/move, row 48); `gen1` = `data/gen1-games.jsonl`, gen0's self-play
-samples (to be archived as `raw/g10-gen1-games.jsonl.gz`). The replay page
+(50 ms/move, row 48); `gen1` = [`raw/g10-gen1-games.jsonl.gz`](../results/raw/g10-gen1-games.jsonl.gz),
+gen0's self-play samples (all 3,131, archived 2026-10-27).
+In `gen1`, game numbers restart at each datagen start, and 27 repeat; the
+numbers below are all from the first start (seed 1792762961, the file's first 380 lines). The replay page
 for rows 47–48 is [`studies/gen0-replays.html`](../results/studies/gen0-replays.html).
 
 ---
@@ -115,12 +117,75 @@ Classic gives up its rook to push the h-pawn through to a queen
 
 ## Self-play (gen1 data, gen0 against itself)
 
-From the first 378 sampled games (one in 500 played). Candidates still to
-be checked by hand:
+From all 3,131 sampled games (one in 500 played), archived as
+[`raw/g10-gen1-games.jsonl.gz`](../results/raw/g10-gen1-games.jsonl.gz);
+`find_stories.py` output in
+[`raw/g10-find-stories.md`](../results/raw/g10-find-stories.md). These are
+5,000-node games from random openings, so the openings are odd on purpose and
+the endgames are weak; [the study](../results/studies/gen1-datagen-games.md)
+explains why.
 
-- **Knight underpromotions:** game 83843 (108.g8=N, a 204-move draw), game
-  118574 (57...h1=N, Black won in 153 moves).
-- **Longest draw:** game 20735, 205 moves, ended at the ply cap.
-- **Longest win:** game 69469, 198 moves.
-- **A believed sacrifice:** game 35097, the winner nine pawns of material
-  down for four moves and scoring +2.9 to +4.8.
+### A rook, a bishop and a knight against a lone king, and a draw (gen1, game 83843)
+
+White has king, rook, bishop and a pawn on g7. Black has only a king.
+
+… 107.g7 Kb5 **108.g8=N** Ka4 109.Rb6 Ka3 110.Bg6 Ka2 … (50 moves of
+rook, bishop and knight against a bare king) … **157.Rb2??** Kxb2, and
+K+B+N against K runs to the 400-ply cap: **½–½**.
+
+- **For the fan:** a pawn that could have become a queen becomes a knight.
+  White then has three pieces against a lone king for fifty moves and
+  never finds a mate. Finally it puts its rook next to the enemy king,
+  which takes it. Bishop and knight can still mate in theory, but it's one
+  of the hardest mates in chess, and it doesn't happen.
+- **Under the hood:** gen0's own score stays between +2.8 and +9.1 for all
+  50 moves after the promotion, never a mate score. That is the flat
+  lone-king evaluation the study found. It made gen0's self-play label
+  forced wins as draws, and G10 relabelled those records (D48). Why a
+  knight: probing the position (below, "a rook rather than a queen") gives
+  gen0's static eval +5.44 after g8=N and +1.09 after g8=Q. A 5,000-node
+  search from the position after g8=Q finds a forced mate. The rook was
+  lost at a halfmove clock of 97, three plies before the fifty-move rule
+  would have drawn anyway; the capture reset the clock, which is why the
+  game reached the ply cap.
+- [`raw/g10-gen1-games.jsonl.gz`](../results/raw/g10-gen1-games.jsonl.gz), game 83843;
+  [`raw/g10-promotion-probe.log`](../results/raw/g10-promotion-probe.log).
+
+### 140 moves to promote two pawns (gen1, game 69469)
+
+From move 56, White has king and two connected pawns (g and h) against a
+bare king. It plays **140 moves** before 196.g8=Q, and mates at move 198.
+
+- **For the fan:** any club player wins this in about fifteen moves.
+- **Under the hood:** ten pawn moves in 280 plies, with up to 77 halfmoves
+  (38 moves) of king shuffling between them. The fifty-move rule never
+  quite caught it. The game is a win in the data, but most of its records
+  are positions where the search saw no progress.
+- [`raw/g10-gen1-games.jsonl.gz`](../results/raw/g10-gen1-games.jsonl.gz), game 69469.
+
+### Two queens, and a draw (gen1, game 20735)
+
+Black promotes twice, 77...g1=Q and 90...c1=Q, and the game is drawn at
+the ply cap after 205 moves.
+
+- **For the fan:** it sounds like a disaster, but both promotions were
+  sound. The g-pawn was lost anyway, so it promoted and was taken (78.Kxg1).
+  The c-pawn promoted, White's knight took it, and the bishop took the
+  knight: a pawn for a knight. The real failure came later. From move 158
+  Black had king, bishop and pawn against a bare king, and in 47 moves it
+  did not win.
+- **Under the hood:** another lone-king ending at depth 8, scored at about
+  +2.3 for Black throughout. It's a ply-cap draw, so its records were draw
+  labels before the G10 fix.
+- [`raw/g10-gen1-games.jsonl.gz`](../results/raw/g10-gen1-games.jsonl.gz), game 20735.
+
+Also checked, not written up:
+
+- **Game 35097**, the "believed sacrifice": the finder's nine pawns was
+  counted in the middle of a queen trade. The real deficit was four pawns
+  for five moves (moves 14–17), while White's own score rose from +0.2 to
+  +4.8; 17...Qxa3 18.bxa3 levelled the material, and White mated at move
+  47. That's modest, and it came out of a random-opening mess.
+- **Game 118574**, 57...h1=N: gen0 scores the knight (+2.74 static) a little
+  below a queen (+3.44), and the search after each gives +2.18 and +1.67.
+  So there's no clear reason in the record, and no story.

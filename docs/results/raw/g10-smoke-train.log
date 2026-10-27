@@ -1,0 +1,7 @@
+2026-10-27T16:05:26+03:00
+246,707,073 training records in 4 file(s), 202,730 held out; device cuda
+epoch    1  train 0.016067  valid 0.010759  lr 5.05e-04  279,735 pos/s
+epoch    2  train 0.010907  valid 0.009484  lr 1.00e-05  570,609 pos/s
+wrote ..\data\scratch\gen1-smoke\final.hnn
+exit 0
+2026-10-27T16:06:02+03:00

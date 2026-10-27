@@ -132,3 +132,25 @@ it has been tested yet.
   gen0 beats Classic by +347.8 ± 30.0 at 20k nodes (ledger row 47). The
   endgame failure is real, though, and it would make any player look weak.
 - The middlegame at 5,000 nodes was not measured separately here.
+
+## What G10 did about it (2026-10-27)
+
+The run was resumed and finished at 200,002,118 records. At 200M the wider
+count (two minors count too) is 33,840,224 (16.92%,
+[log](../raw/g10-bare-king-count-200m.log)); with the rule narrowed to a
+bare king against at least a rook or a queen it is **29,650,845 (14.8%)**,
+56.5% labelled draw. The user chose to **relabel them as wins and keep a
+tenth** (D48, `train/fix_lone_king.py`): 2,963,414 kept, 173,314,687 records
+in `data/gen1-fixed/`, which gen1 trains on. Repeated boards fell from
+22.4% to 13.4% ([before](../raw/g10-duplicates.log),
+[after](../raw/g10-duplicates-fixed.log)). gen0's scores on the kept
+records are still flat (median +570 cp, 2.5% exactly 0;
+[log](../raw/g10-lone-king-scores.log)), so the score part of the target is
+unchanged. G11 can test whether gen1 converts these endings by replaying
+the 223 positions above with gen1 (`raw/g10-datagen-playout.py`).
+
+A second oddity in the same samples: gen0's static eval prefers a newly
+promoted rook to a queen in 106 of 124 cases, where Classic prefers the
+queen in all of them (`docs/showcase/stories.md`, "It would rather have a
+rook"; [probe](../raw/g10-promotion-probe.log),
+[control](../raw/g10-promotion-probe-classic.log)).

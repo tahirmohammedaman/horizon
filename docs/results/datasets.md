@@ -100,6 +100,53 @@ records the same way. The full histogram is in
 The pre-download estimate had been ~210M positions and ~3.7 GB packed; the
 database had grown, and the real yield is about twice that.
 
+## gen0 self-play, for NNUE gen1 (M12)
+
+`data/gen1/`: gen0 playing itself with `horizon datagen` (D44, D45),
+2026-10-23 → 2026-10-27 on the G14. Settings: `data/bin/g14_1176c5d`, net
+gen0 (`781b23c9`, `nets/gen0/final.hnn`), 5,000 nodes a move, 14 threads,
+openings from an 8–10-ply random walk kept only if the search scores it
+within ±150 cp, `--adjudicate` resign (1200 cp held 8 plies), every quiet
+position kept (`--per-game 0`). Records are the 32-byte packed format, each
+with gen0's score **and** the game's result. Compute: timeline, "gen1
+self-play datagen run".
+
+| | |
+|---|---|
+| shards | 56 (14 per start, 4 starts: seeds 1792762961, 1792996186, 1792997025, 1793081145) |
+| **records** | **200,002,118**, 6,400,067,776 bytes |
+| games | 1,548,969, 129.1 records each |
+| results | W 451,390 / D 675,197 / B 422,382 (White scores 50.9%) |
+| adjudicated | 252,926 games (16.3%) |
+| opening walks rejected | 732,593 |
+| exact duplicate records | 308,700 (0.15%) |
+| repeated boards (same pieces and side to move) | 44,770,659 (**22.4%**; G8's 400k-record test had 7.6%) |
+| lone king vs a rook or a queen | 29,650,845 (14.8%), 56.5% labelled draw |
+| sampled games | 3,131 in `data/gen1-games.jsonl`, archived as [`raw/g10-gen1-games.jsonl.gz`](raw/g10-gen1-games.jsonl.gz) |
+| datagen time | 16.32 h, 12.26M records/h |
+
+Logs: [`raw/g10-gen1-datagen.log`](raw/g10-gen1-datagen.log),
+[`raw/g10-duplicates.log`](raw/g10-duplicates.log) (script
+[`raw/g10-duplicates.py`](raw/g10-duplicates.py)). Why so many lone-king
+endings: [`studies/gen1-datagen-games.md`](studies/gen1-datagen-games.md).
+
+**`data/gen1-fixed/`, what gen1 trains on (D48).**
+`train/fix_lone_king.py data/gen1 data/gen1-fixed --keep 0.1 --seed 0`:
+every record where one side has only its king and the other has at least a
+rook or a queen gets the result "the stronger side wins", and a random 10%
+of those are kept. All other records are copied unchanged.
+
+| | |
+|---|---|
+| **records** | **173,314,687**, 5,546,069,984 bytes, 56 shards with the same names |
+| lone-king records | 2,963,414 kept of 29,650,845, all labelled wins |
+| exact duplicates / repeated boards | 168,985 (0.10%) / 23,197,180 (**13.4%**) |
+
+[Log](raw/g10-fix-lone-king.log), [duplicates](raw/g10-duplicates-fixed.log).
+Nearly half the repeated boards in `data/gen1/` were lone-king endings. The
+trainer draws from each file in proportion to its size, so gen1's mix is
+Lichess 58.3%, self-play 41.7%.
+
 ## Parity fixture (M10)
 
 `data/parity/`: `net.hnn` (790 KB) and `positions.txt`, the fixture

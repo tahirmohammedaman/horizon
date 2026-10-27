@@ -1,0 +1,6 @@
+3131 games, 153 underpromotions in 149 games
+piece: Counter({'r': 124, 'n': 20, 'b': 9})
+opponent has only its king: 24
+mover already ahead by a rook or more (before promoting): 34
+mover's score: mate found 17 | cp score percentiles [158, 370, 613, 842, 1633]
+mover won the game: 106 | game endings: Counter({'checkmate': 98, 'draw-fifty': 24, 'adjudicated resign': 15, 'ply cap': 10, 'draw-material': 5, 'draw-repetition': 1})

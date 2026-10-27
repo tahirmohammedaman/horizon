@@ -1,0 +1,3 @@
+data/lichess.bin: 200,000 rows, result known 0, unknown 200,000, labels [0, 0, 0, 200000] (B/D/W/unknown)
+data/gen1-fixed/t00-s1792762961.bin: 200,000 rows, result known 200,000, unknown 0, labels [50577, 93410, 56013, 0] (B/D/W/unknown)
+data/gen1-fixed/t13-s1793081145.bin: 200,000 rows, result known 200,000, unknown 0, labels [48699, 101616, 49685, 0] (B/D/W/unknown)
