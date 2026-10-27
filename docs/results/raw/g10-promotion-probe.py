@@ -7,6 +7,7 @@ to the piece chosen, and asks gen0 (data/bin/g14_1176c5d, nets/gen0/final.hnn)
 for its static eval and a 5,000-node search of the position after each. Both
 are from the promoting side's view (the engine reports the side to move's).
 MODE=Classic runs the same probe on the handcrafted eval, as a control.
+NET=nets/gen1/final.hnn probes another net (G11).
 """
 import json
 import subprocess
@@ -29,7 +30,7 @@ def until(prefix):
 send("uci"); until("uciok")
 import os
 MODE = os.environ.get("MODE", "NNUE")
-send("setoption name EvalFile value nets/gen0/final.hnn")
+send(f"setoption name EvalFile value {os.environ.get('NET', 'nets/gen0/final.hnn')}")
 send(f"setoption name EvalMode value {MODE}")
 send("isready"); until("readyok")
 

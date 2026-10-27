@@ -3,12 +3,13 @@
     python3 docs/results/raw/g10-datagen-playout.py BIN EVAL NODES STARTS > LOG
 
 STARTS is g10-datagen-shuffle-starts.txt (from g10-datagen-strength.py).
-EVAL is NNUE (gen0) or Classic. The same engine plays both sides from the
+EVAL is NNUE (the net in $NET, default gen0) or Classic. The same engine plays both sides from the
 position where the game's final fifty-move stretch began, at a fixed node
 count, until the engine's `status` reports a result. Rules are the engine's.
 """
 
 import collections
+import os
 import subprocess
 import sys
 
@@ -30,7 +31,7 @@ def until(prefix: str) -> str:
 send("uci")
 until("uciok")
 if evalmode == "NNUE":
-    send("setoption name EvalFile value nets/gen0/final.hnn")
+    send(f"setoption name EvalFile value {os.environ.get('NET', 'nets/gen0/final.hnn')}")
 send(f"setoption name EvalMode value {evalmode}")
 send("isready")
 until("readyok")
