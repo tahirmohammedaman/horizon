@@ -434,6 +434,20 @@ footage work beside it cost about 8%. GPU over the first 15 minutes: 93.6%
 mean busy, 561 MiB, ~57–65 W (`gen1-gpu-live` clip). Expected end ~00:45 on
 2026-10-28. G11 records the full run.
 
+- **Stopped 18:49:58** after epoch 66, with `gen1.ps1 stop` (the log's
+  "exit 1" is the trainer killed by `taskkill`). Windows then rebooted
+  itself at 18:51 (Kernel-Power 577, system-initiated) to finish installing
+  KB5127690, which had been staged since 2026-10-22; booted 18:51:35. This
+  was while the user was installing OpenSSH. **Resumed 18:55:30** from
+  `last.pt` at epoch 67, so only the epoch in progress was lost, plus
+  5.5 min of downtime. 675–695k pos/s afterwards.
+- The `nvidia-smi` logger died in the reboot: `data/gen1-gpu.csv` ends with
+  two `[Unknown Error]` rows at 18:50. It was restarted at 19:29 into
+  `data/gen1-gpu-2.csv`, so there's no GPU record for 18:50–19:29.
+- Valid loss has been flat at 0.0079–0.0080 from about epoch 60 while the
+  train loss keeps falling (epoch 78: train 0.006355, valid 0.007966, lr
+  6.7e-4). It's still at high learning rate; the cosine decay is to come.
+
 ### Builds and tests
 
 - `testing/test_harness.py`: 25 cases in 42 s from 2026-10-23 (G9: adjudication, run beside the 14-thread datagen).
