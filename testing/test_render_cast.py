@@ -107,6 +107,34 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(lines[-1], f"file '{frames[-1][0]}'")
         self.assertEqual(sum(1 for line in lines if line.startswith('duration')), len(frames))
 
+    def test_output_after_the_last_tick_is_drawn(self):
+        # A run shorter than a frame (g11-parity: 50 ms of test output)
+        # showed only its first line before.
+        frames, painter, _ = self.run_cast([(0.5, 'a'), (0.55, '\r\nb')])
+        self.assertEqual([round(s, 3) for _, s, _ in frames], [0.0, 0.05])
+        self.assertEqual(painter.screens[-1][1][0].data, 'b')
+        self.assertAlmostEqual(sum(d for _, _, d in frames), 0.05 + 0.1, places=6)
+
+    def test_tmux_teardown_is_not_footage(self):
+        # g11-promotion-probe: both panes ended early, so tmux left the
+        # alternate screen and printed [exited] before time was up.
+        frames, painter, _ = self.run_cast([
+            (0.5, '\x1b[?1049hsummary'),
+            (0.55, '\r\nlast line'),
+            (0.6, '\x1b[H\x1b[2J\x1b[?1049l'),
+            (0.61, '[exited]\r\n'),
+        ])
+        self.assertEqual(painter.screens[-1][1][0].data, 'l')
+        self.assertAlmostEqual(sum(d for _, _, d in frames), 0.05 + 0.1, places=6)
+        # The clear can come in an event of its own (seen with remain-on-exit).
+        _, painter, _ = self.run_cast([
+            (0.5, '\x1b[?1049hsummary'),
+            (0.6, '\x1b[1;20r\x1b[H\x1b[2J'),
+            (0.601, '\x1b[?1049l'),
+            (0.605, '[server exited]\r\n'),
+        ])
+        self.assertEqual(painter.screens[-1][0][0].data, 's')
+
     def test_tmux_status_query_does_not_crash(self):
         frames, _, _ = self.run_cast([(0.1, '\x1b[?6n\x1b[5nok')])
         self.assertEqual(len(frames), 1)

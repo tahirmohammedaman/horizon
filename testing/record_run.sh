@@ -120,7 +120,9 @@ CMD="$(printf '%q ' "$@")"
 
 # What runs inside the recorded terminal. With --below, tmux on its own
 # socket draws COMMAND above and the strip below; the server is killed when
-# time is up. Otherwise `timeout` stops COMMAND.
+# time is up, and a pane that ends sooner stays on screen until then (else
+# tmux closes it and the other pane takes its place: g11-promotion-probe).
+# Otherwise `timeout` stops COMMAND.
 INNER="$(mktemp)"
 trap 'rm -f "$INNER"' EXIT
 if [ -n "$BELOW" ]; then
@@ -130,6 +132,8 @@ cd $(printf '%q' "$ROOT")
 T="tmux -L $SOCK -f /dev/null"
 \$T new-session -d -x $COLS -y $ROWS $(printf '%q' "$CMD")
 \$T set -g status off
+\$T set -g remain-on-exit on
+\$T set -g remain-on-exit-format ''
 \$T split-window -v -l $BELOW_ROWS $(printf '%q' "$BELOW")
 (sleep $SECONDS_; \$T kill-server) &
 \$T attach

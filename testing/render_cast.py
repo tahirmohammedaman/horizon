@@ -177,6 +177,19 @@ def render(cast: str, outdir: str, width: int = 2560, height: int = 1440, fps: i
     cols, rows, events = read_cast(cast)
     if not events:
         raise SystemExit(f'{cast}: no output recorded')
+    # Leaving the alternate screen at the end (tmux or htop exiting) brings
+    # back the empty shell screen and tmux's "[exited]": teardown, not
+    # footage, so the clip ends on the output before it.
+    # tmux sometimes sends its clear in an event of its own just before.
+    leave = max((j for j, (_, data) in enumerate(events) if '\x1b[?1049l' in data), default=None)
+    if leave and not any('\x1b[?1049h' in data for _, data in events[leave:]):
+        cut = leave
+        for j in range(leave, 0, -1):
+            if events[leave][0] - events[j][0] > 0.01:
+                break
+            if '\x1b[2J' in events[j][1]:
+                cut = j
+        events = events[:cut]
     painter = painter or Painter(cols, rows, width, height)
     skip = events[0][0] if skip is None else skip
     end = events[-1][0] if until is None else min(until, events[-1][0])
@@ -203,6 +216,16 @@ def render(cast: str, outdir: str, width: int = 2560, height: int = 1440, fps: i
                 frames.append([name, t - skip])
                 last = snap
         k += 1
+    # Output after the last tick (up to `end`) would be lost: a run shorter
+    # than a frame showed only its first line (g11-parity). Draw it at `end`.
+    while i < len(events) and events[i][0] <= end:
+        stream.feed(events[i][1])
+        i += 1
+    snap = tuple(tuple(screen.buffer[y][x] for x in range(cols)) for y in range(rows))
+    if snap != last:
+        name = f'f{len(frames):06d}.png'
+        painter.draw(screen).save(os.path.join(outdir, name), compress_level=1)
+        frames.append([name, end - skip])
     out = []
     for n, (name, start) in enumerate(frames):
         stop = frames[n + 1][1] if n + 1 < len(frames) else end - skip + step
