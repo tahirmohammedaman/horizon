@@ -1,0 +1,3 @@
+wrote 1000 positions and net.hnn to data\parity
+float eval: mean |cp| 161.7, max |cp| 1511.6
+quantisation: mean |int - fp32| 7.73 cp, max 28.20 cp

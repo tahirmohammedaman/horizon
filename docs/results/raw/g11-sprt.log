@@ -1,0 +1,25 @@
+A = data/bin/g14_1176c5d  {'EvalFile': '/mnt/c/Users/tahir/projects/horizon/nets/gen1/final.hnn', 'EvalMode': 'NNUE'}
+B = data/bin/g14_1176c5d  {'EvalFile': '/mnt/c/Users/tahir/projects/horizon/nets/gen0/final.hnn', 'EvalMode': 'NNUE'}
+SPRT[0, 5] alpha=0.05 beta=0.05 bounds [-2.94, 2.94]
+'go nodes 20000' per move, 14 workers, budget 40000 games, adjudicated
+book: /mnt/c/Users/tahir/projects/horizon/testing/books/balanced8.book
+
+      50 games   LLR  +0.34 [--------------.-#-------------]   +147.2 +/- 88.6 Elo (50 games)       9s
+     100 games   LLR  +0.70 [--------------.---#-----------]   +143.1 +/- 51.7 Elo (100 games)      14s
+     150 games   LLR  +0.95 [--------------.----#----------]   +117.8 +/- 41.9 Elo (150 games)      20s
+     200 games   LLR  +1.30 [--------------.------#--------]   +113.3 +/- 35.5 Elo (200 games)      26s
+     250 games   LLR  +1.65 [--------------.--------#------]   +116.8 +/- 33.3 Elo (250 games)      32s
+     300 games   LLR  +1.92 [--------------.---------#-----]   +127.0 +/- 31.5 Elo (300 games)      38s
+     350 games   LLR  +2.14 [--------------.----------#----]   +116.3 +/- 29.2 Elo (350 games)      45s
+     400 games   LLR  +2.33 [--------------.-----------#---]   +106.6 +/- 27.3 Elo (400 games)      51s
+     450 games   LLR  +2.64 [--------------.-------------#-]   +104.2 +/- 25.8 Elo (450 games)      58s
+     490 games   LLR  +2.95 [--------------.--------------#]   +106.0 +/- 24.5 Elo (490 games)     182s
+
+490 games (245 pairs) in 182s
+A +222 =191 -77   64.8%
+pentanomial: LL 4  LD 37  LW/DD 64  WD 90  WW 50
+endings: {'adjudicated resign': 169, 'checkmate': 154, 'adjudicated draw': 27, 'draw-repetition': 73, 'draw-fifty': 44, 'draw-material': 16, 'move limit': 7}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +106.0 +/- 24.5 Elo (490 games)
+LLR +2.95 against bounds [-2.94, 2.94]
+ACCEPTED -- A is stronger than B by more than 0 Elo

@@ -1,0 +1,129 @@
+CMake Deprecation Warning at build/Release/_deps/doctest-src/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- 
+-- Horizon 0.1.0
+--   build type   : Release
+--   compiler     : GNU 15.3.1
+--   native tune  : ON
+--   PEXT sliders : ON (requested: AUTO)
+--   LTO          : ON
+--   tests        : ON
+--   tune / texel : OFF / OFF
+-- 
+-- Configuring done (2.0s)
+-- Generating done (0.4s)
+-- Build files have been written to: /mnt/c/Users/tahir/projects/horizon/build/Release
+ninja: no work to do.
+CMake Deprecation Warning at build/Debug/_deps/doctest-src/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- 
+-- Horizon 0.1.0
+--   build type   : Debug
+--   compiler     : GNU 15.3.1
+--   native tune  : ON
+--   PEXT sliders : ON (requested: AUTO)
+--   LTO          : OFF
+--   tests        : ON
+--   tune / texel : OFF / OFF
+-- 
+-- Configuring done (1.0s)
+-- Generating done (0.4s)
+-- Build files have been written to: /mnt/c/Users/tahir/projects/horizon/build/Debug
+[1/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/zobrist_test.cpp.o
+[2/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/bitboard_test.cpp.o
+[3/23] Building CXX object CMakeFiles/horizon_core.dir/engine/src/tools/pack.cpp.o
+[4/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/attacks_test.cpp.o
+[5/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/see_test.cpp.o
+[6/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/perft_test.cpp.o
+[7/23] Building CXX object CMakeFiles/horizon_core.dir/engine/src/tools/texel.cpp.o
+[8/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/movegen_test.cpp.o
+[9/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/movepick_test.cpp.o
+[10/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/tt_test.cpp.o
+[11/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/position_test.cpp.o
+[12/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/eval_test.cpp.o
+In file included from /mnt/c/Users/tahir/projects/horizon/tests/eval_test.cpp:27:
+/mnt/c/Users/tahir/projects/horizon/engine/src/eval/classic/pawns.h: In member function ‘void horizon::pawns::Table::clear()’:
+/mnt/c/Users/tahir/projects/horizon/engine/src/eval/classic/pawns.h:148:31: warning: ‘void* memset(void*, int, size_t)’ clearing an object of non-trivial type ‘std::array<horizon::pawns::Entry, 16384>::value_type’ {aka ‘struct horizon::pawns::Entry’}; use assignment or value-initialization instead [-Wclass-memaccess]
+  148 |     void clear() { std::memset(entries_.data(), 0, entries_.size() * sizeof(Entry)); }
+      |                    ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/c/Users/tahir/projects/horizon/engine/src/eval/classic/pawns.h:32:8: note: ‘std::array<horizon::pawns::Entry, 16384>::value_type’ {aka ‘struct horizon::pawns::Entry’} declared here
+   32 | struct Entry {
+      |        ^~~~~
+[13/23] Building CXX object CMakeFiles/horizon_core.dir/engine/src/uci/uci.cpp.o
+[14/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/weights_test.cpp.o
+[15/23] Building CXX object CMakeFiles/horizon_core.dir/engine/src/tools/datagen.cpp.o
+[16/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/test_main.cpp.o
+[17/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/nnue_parity_test.cpp.o
+[18/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/datagen_test.cpp.o
+[19/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/search_test.cpp.o
+[20/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/nnue_test.cpp.o
+[21/23] Linking CXX static library libhorizon_core.a
+[22/23] Linking CXX executable horizon
+[23/23] Linking CXX executable tests/horizon_tests
+CMake Deprecation Warning at build/Sanitize/_deps/doctest-src/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- 
+-- Horizon 0.1.0
+--   build type   : Sanitize
+--   compiler     : GNU 15.3.1
+--   native tune  : ON
+--   PEXT sliders : ON (requested: AUTO)
+--   LTO          : OFF
+--   tests        : ON
+--   tune / texel : OFF / OFF
+-- 
+-- Configuring done (1.0s)
+-- Generating done (0.5s)
+-- Build files have been written to: /mnt/c/Users/tahir/projects/horizon/build/Sanitize
+[1/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/zobrist_test.cpp.o
+[2/23] Building CXX object CMakeFiles/horizon_core.dir/engine/src/tools/texel.cpp.o
+[3/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/attacks_test.cpp.o
+[4/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/see_test.cpp.o
+[5/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/perft_test.cpp.o
+[6/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/weights_test.cpp.o
+[7/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/bitboard_test.cpp.o
+[8/23] Building CXX object CMakeFiles/horizon_core.dir/engine/src/tools/pack.cpp.o
+[9/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/tt_test.cpp.o
+[10/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/eval_test.cpp.o
+In file included from /mnt/c/Users/tahir/projects/horizon/tests/eval_test.cpp:27:
+/mnt/c/Users/tahir/projects/horizon/engine/src/eval/classic/pawns.h: In member function ‘void horizon::pawns::Table::clear()’:
+/mnt/c/Users/tahir/projects/horizon/engine/src/eval/classic/pawns.h:148:31: warning: ‘void* memset(void*, int, size_t)’ clearing an object of non-trivial type ‘std::array<horizon::pawns::Entry, 16384>::value_type’ {aka ‘struct horizon::pawns::Entry’}; use assignment or value-initialization instead [-Wclass-memaccess]
+  148 |     void clear() { std::memset(entries_.data(), 0, entries_.size() * sizeof(Entry)); }
+      |                    ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/c/Users/tahir/projects/horizon/engine/src/eval/classic/pawns.h:32:8: note: ‘std::array<horizon::pawns::Entry, 16384>::value_type’ {aka ‘struct horizon::pawns::Entry’} declared here
+   32 | struct Entry {
+      |        ^~~~~
+[11/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/movepick_test.cpp.o
+[12/23] Building CXX object CMakeFiles/horizon_core.dir/engine/src/uci/uci.cpp.o
+[13/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/movegen_test.cpp.o
+[14/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/nnue_parity_test.cpp.o
+[15/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/position_test.cpp.o
+[16/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/nnue_test.cpp.o
+[17/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/search_test.cpp.o
+[18/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/datagen_test.cpp.o
+[19/23] Building CXX object CMakeFiles/horizon_core.dir/engine/src/tools/datagen.cpp.o
+[20/23] Linking CXX static library libhorizon_core.a
+[21/23] Linking CXX executable horizon
+[22/23] Building CXX object tests/CMakeFiles/horizon_tests.dir/test_main.cpp.o
+[23/23] Linking CXX executable tests/horizon_tests

@@ -1,0 +1,42 @@
+# G11 NNUE parity, gen1 fixture (data/parity/, from nets/gen1/last.pt), 2026-10-28T00:35:16+03:00
+# net: a0ec599af9a5f09fcb377cbd96326ad7d8f4e8de76716b8fc716e44ef19f8131  data/parity/net.hnn
+avx512 avx512bw avx512cd avx512dq avx512f avx512ifma avx512vbmi avx512vl 
+== build/Release
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: scalar: 1000 positions; against fp32, mean |error| 7.73241 cp, max 28.2 cp at r1b1qrkb/1ppn3p/3p3P/p1nPppB1/2P1P3/2N2P1N/PP2B3/R2QK1R1 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:134: SUCCESS: CHECK( mean <= MAX_MEAN_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:135: SUCCESS: CHECK( worst <= MAX_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: avx2: 1000 positions; against fp32, mean |error| 7.73241 cp, max 28.2 cp at r1b1qrkb/1ppn3p/3p3P/p1nPppB1/2P1P3/2N2P1N/PP2B3/R2QK1R1 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:134: SUCCESS: CHECK( mean <= MAX_MEAN_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:135: SUCCESS: CHECK( worst <= MAX_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: avx512: 1000 positions; against fp32, mean |error| 7.73241 cp, max 28.2 cp at r1b1qrkb/1ppn3p/3p3P/p1nPppB1/2P1P3/2N2P1N/PP2B3/R2QK1R1 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:134: SUCCESS: CHECK( mean <= MAX_MEAN_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:135: SUCCESS: CHECK( worst <= MAX_ERROR ) is correct!
+[doctest] test cases:  1 |  1 passed | 0 failed | 125 skipped
+[doctest] assertions: 13 | 13 passed | 0 failed |
+[doctest] Status: SUCCESS!
+== build/Debug
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: scalar: 1000 positions; against fp32, mean |error| 7.73241 cp, max 28.2 cp at r1b1qrkb/1ppn3p/3p3P/p1nPppB1/2P1P3/2N2P1N/PP2B3/R2QK1R1 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:134: SUCCESS: CHECK( mean <= MAX_MEAN_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:135: SUCCESS: CHECK( worst <= MAX_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: avx2: 1000 positions; against fp32, mean |error| 7.73241 cp, max 28.2 cp at r1b1qrkb/1ppn3p/3p3P/p1nPppB1/2P1P3/2N2P1N/PP2B3/R2QK1R1 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:134: SUCCESS: CHECK( mean <= MAX_MEAN_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:135: SUCCESS: CHECK( worst <= MAX_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: avx512: 1000 positions; against fp32, mean |error| 7.73241 cp, max 28.2 cp at r1b1qrkb/1ppn3p/3p3P/p1nPppB1/2P1P3/2N2P1N/PP2B3/R2QK1R1 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:134: SUCCESS: CHECK( mean <= MAX_MEAN_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:135: SUCCESS: CHECK( worst <= MAX_ERROR ) is correct!
+[doctest] test cases:  1 |  1 passed | 0 failed | 125 skipped
+[doctest] assertions: 13 | 13 passed | 0 failed |
+[doctest] Status: SUCCESS!
+== build/Sanitize
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: scalar: 1000 positions; against fp32, mean |error| 7.73241 cp, max 28.2 cp at r1b1qrkb/1ppn3p/3p3P/p1nPppB1/2P1P3/2N2P1N/PP2B3/R2QK1R1 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:134: SUCCESS: CHECK( mean <= MAX_MEAN_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:135: SUCCESS: CHECK( worst <= MAX_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: avx2: 1000 positions; against fp32, mean |error| 7.73241 cp, max 28.2 cp at r1b1qrkb/1ppn3p/3p3P/p1nPppB1/2P1P3/2N2P1N/PP2B3/R2QK1R1 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:134: SUCCESS: CHECK( mean <= MAX_MEAN_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:135: SUCCESS: CHECK( worst <= MAX_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:129: MESSAGE: avx512: 1000 positions; against fp32, mean |error| 7.73241 cp, max 28.2 cp at r1b1qrkb/1ppn3p/3p3P/p1nPppB1/2P1P3/2N2P1N/PP2B3/R2QK1R1 b - - 0 1
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:134: SUCCESS: CHECK( mean <= MAX_MEAN_ERROR ) is correct!
+/mnt/c/Users/tahir/projects/horizon/tests/nnue_parity_test.cpp:135: SUCCESS: CHECK( worst <= MAX_ERROR ) is correct!
+[doctest] test cases:  1 |  1 passed | 0 failed | 125 skipped
+[doctest] assertions: 13 | 13 passed | 0 failed |
+[doctest] Status: SUCCESS!

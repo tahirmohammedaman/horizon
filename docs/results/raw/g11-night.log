@@ -1,0 +1,27 @@
+== 2026-10-27T19:57:30+03:00 ps1: start; waiting for gen1 training
+== 2026-10-28T00:34:59+03:00 ps1: gen1 training done: epoch  200  train 0.006408  valid 0.007444  lr 1.00e-05  669,864 pos/s
+== 2026-10-28T00:34:59+03:00 ps1: nvidia-smi logger stopped
+== 2026-10-28T00:35:04+03:00 ps1: gen1 parity fixture written to data\parity (gen0's kept in data\parity-gen0)
+== 2026-10-28T00:35:16+03:00 night-g11.sh start, 2dcc80dc6b78e9e6 nets/gen1/final.hnn
+== 2026-10-28T00:35:16+03:00 parity: build Release
+== 2026-10-28T00:35:19+03:00 parity: build Debug
+== 2026-10-28T00:35:33+03:00 parity: build Sanitize
+== 2026-10-28T00:35:55+03:00 parity: all three builds pass
+== 2026-10-28T00:35:57+03:00 sprt: gen1 vs gen0 start
+== 2026-10-28T00:39:00+03:00 sprt: exit 0 (ACCEPTED -- A is stronger than B by more than 0 Elo)
+== 2026-10-28T00:42:32+03:00 classic: gen1 vs Classic start
+== 2026-10-28T00:45:52+03:00 classic: Elo(A - B) = +497.4 +/- 43.2 Elo (1000 games)
+== 2026-10-28T00:45:52+03:00 movetime: gen1 vs gen0, 50 ms start
+== 2026-10-28T01:00:47+03:00 movetime: Elo(A - B) = +93.6 +/- 16.2 Elo (1000 games)
+== 2026-10-28T01:00:47+03:00 endings: lone-king playout with gen1
+== 2026-10-28T01:01:06+03:00 endings: == NNUE at 5000 nodes, 223 positions: won 163, draw-fifty 53, draw-material 6, stalemate 1
+== 2026-10-28T01:01:09+03:00 endings: probe r: 124 cases; static eval, queen minus r: median 133 cp, min -279, max 879; queen's static eval lower in 18
+== 2026-10-28T01:04:54+03:00 night-g11.sh done, SPRT exit 0
+== 2026-10-28T01:04:54+03:00 ps1: night-g11.sh exit 0
+== 2026-10-28T01:04:54+03:00 ps1: SPRT accepted: starting gen2 datagen
+running (pid 352699)
+23033 of 200000000 records in data/gen2
+== 2026-10-28T01:04:56+03:00 run: data/bin/g14_1176c5d, nets/gen1/final.hnn, seed 1793138696, 0 records present, 200000000 to go
+net nets/gen1/final.hnn (cca22cca), avx512, games named gen1
+datagen: 200000000 positions, 5000 nodes/move, 14 threads, seed 1793138696 -> data/gen2 (one shard per thread)
+== 2026-10-28T01:18:22+03:00 ps1: gen2 clip recorded; done

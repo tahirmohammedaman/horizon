@@ -189,3 +189,68 @@ Also checked, not written up:
 - **Game 118574**, 57...h1=N: gen0 scores the knight (+2.74 static) a little
   below a queen (+3.44), and the search after each gives +2.18 and +1.67.
   So there's no clear reason in the record, and no story.
+
+---
+
+## gen1 against its parent and against Classic (G11, 2026-10-28)
+
+Files: `sprt` = [`raw/g11-sprt-games.jsonl.gz`](../results/raw/g11-sprt-games.jsonl.gz)
+(gen1 vs gen0, 20,000 nodes, adjudicated, ledger row 52); `g1-50ms` =
+[`raw/g11-movetime-games.jsonl.gz`](../results/raw/g11-movetime-games.jsonl.gz)
+(gen1 vs gen0, 50 ms/move, row 53); `g1-20k` =
+[`raw/g11-classic-games.jsonl.gz`](../results/raw/g11-classic-games.jsonl.gz)
+(gen1 vs Classic, row 54). `find_stories.py` output:
+[`raw/g11-find-stories.md`](../results/raw/g11-find-stories.md). Replay
+page: [`studies/gen1-replays.html`](../results/studies/gen1-replays.html).
+
+### The same thirteen moves, one generation later (g1-20k, game 599)
+
+The same opening as gen0's game 599 above, and the same opponent: gen1
+(White) against Classic.
+
+`1.d3 f5 2.d4 b6 3.Na3 a5 4.Nb5 Nh6` (book) **5.Bxh6** gxh6 6.e4 Kf7
+7.Qh5+ Kg8 8.Nf3 Nc6 9.d5 Nb4 **10.Ne5** Nd3+ **11.cxd3** Qe8 12.Qxe8 a4
+13.Qf7#
+
+- **For the fan:** the child plays its parent's brilliancy. gen1 never saw
+  gen0's game, and it was trained from scratch, but it finds the same
+  bishop sacrifice on move five and the same mate on move thirteen. The
+  only difference is on move 11, where gen1 takes the knight with a pawn
+  and gen0 took it with the bishop. Either way it is mate in three.
+- **Under the hood:** Classic is deterministic at fixed nodes, so the game
+  repeats as long as White's choices do, and they match for ten moves. Both
+  nets rate the sacrifice highly (gen1 +3.43 after 5.Bxh6, gen0 +3.10), and
+  both report a forced mate from 10.Ne5. Classic still sees only −2.49 when
+  it recaptures on h6.
+- [`raw/g11-classic-games.jsonl.gz`](../results/raw/g11-classic-games.jsonl.gz), game 599;
+  [`raw/g6-nodes-games.jsonl.gz`](../results/raw/g6-nodes-games.jsonl.gz), game 599.
+
+### Mate with a new knight (g1-50ms, game 319)
+
+gen1 (White) against gen0. After the rooks come off on move 66, White has
+king and three pawns against a bare king.
+
+… 70.e7 Kb8 71.e8=Q+ Kb7 72.c6+ Kb6 73.c7 Kb7 74.Qb8+ Ka6 75.Qa8+ Kb6
+**76.c8=N#**
+
+- **For the fan:** with a queen already on the board, gen1 promotes its
+  second pawn to a *knight*, and it's checkmate. A second queen on c8 would
+  not even be check. The knight checks from c8, and every square around
+  the black king is covered: the queen covers the a-file and b7, the white
+  king c5 to c7, and the a4 pawn b5.
+- **Under the hood:** gen1's score had been a forced mate since 69.Kd6, at
+  50 ms a move. This is the kind of
+  underpromotion that's correct. gen0's habit was different: it chose
+  rooks where a queen was simply better (stories, "It would rather have a
+  rook"). In this match gen1 underpromoted 6 times in 448 promotions,
+  gen0 12 in 241.
+- [`raw/g11-movetime-games.jsonl.gz`](../results/raw/g11-movetime-games.jsonl.gz), game 319.
+
+Also checked, not written up:
+
+- **sprt, game 29**, the "collapse": gen0 (Black) reached +5.2 at
+  46...Nf3 with a knight for two pawns, but gen1's own score agreed Black
+  was better (about −3.3 to −5). gen0's score fell to +1.7 at 52...Ne1 and
+  0 at 53...Nf3 as White's c-pawn ran. gen1 queened at move 66 and mated at
+  move 81. It's a conversion failure by gen0, not a case of gen1 seeing
+  something its parent missed.

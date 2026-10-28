@@ -86,6 +86,38 @@ them, and a test feeds it a 33- and a 40-piece FEN.
 
 ---
 
+### The film that lasted a tenth of a second
+
+**The hook.** The project films its own runs for a video, by recording
+everything a program prints and drawing it frame by frame. Overnight, the
+script filmed gen1 passing its correctness test. In the morning the video
+was 11 KB, and it showed two lines of the test tool's greeting and nothing
+else. The test hadn't failed. It had *passed too fast to film*: about 50
+milliseconds, start to finish.
+
+**Under the hood.** The recording (an asciicast) was complete: all 13
+assertions, 0 positions different from the reference, `Status: SUCCESS!`.
+The renderer samples the screen at 30 frames a second and draws a frame
+when it changes, but it stopped at the last *tick* at or before the last
+output, so anything printed in the final 33 ms was never drawn. For a
+two-minute clip that loses an invisible sliver; for a 50 ms run it loses
+the whole result. Of 15 recordings, 11 had output after their last drawn
+frame; in the long clips that's at most the last 33 ms. The fix draws the final
+screen at the end. That exposed a second bug: in two-pane (tmux) clips
+whose programs ended early, the true last screen is tmux's exit, a blank
+screen and `[exited]`. The old renderer had skipped it by luck of timing.
+Now a clip ends where the program leaves the terminal's alternate screen.
+One more: when the top pane's program finished, tmux closed that pane and
+the other took its place, so the G11 promotion probe ended showing only
+gen0's numbers. Panes now stay up until time is up (`remain-on-exit`). Each
+fix has a unit test that fails without it. No run was repeated: the clips
+were redrawn from the recordings already on disk. Only the probe, two
+seconds of single-threaded work, was filmed again.
+
+**Evidence.** `testing/render_cast.py`, `testing/test_render_cast.py`,
+`testing/record_run.sh`; `recordings.md`, rows `g11-parity`,
+`g11-promotion-probe`, `g11-promotion-probe-held`.
+
 ## Search
 
 ### Five tricks, worth more together than apart
@@ -420,6 +452,14 @@ nearly half of all the duplication.
 [`raw/g10-duplicates-fixed.log`](../results/raw/g10-duplicates-fixed.log); D48;
 `games.md`, games 83843, 69469 and 20735.
 
+**Did it learn? (G11, 2026-10-28).** Mostly. The same 223 endings at the
+same 5,000 nodes: gen1 wins **163** (73%), up from gen0's 59 (26%) and
+past gen0 with ten times the thinking (115). It wins 107 that gen0 drew.
+Classic still does better (209), and king and rook against king, the
+hardest of these for a net with no feel for "drive the king to the edge",
+is still only 19 of 35 (gen0 managed 1). The relabelled endings were 0.7% of
+gen1's training records (2.96M of 411M). [log](../results/raw/g11-playout-gen1-5k.log).
+
 ### It would rather have a rook
 
 **The hook.** When a pawn reaches the last rank you can choose any piece,
@@ -449,3 +489,43 @@ inefficiency more than a blunder. G11 can rerun the same probe on gen1.
 [Classic log](../results/raw/g10-promotion-probe-classic.log),
 [`raw/g10-underpromotions.log`](../results/raw/g10-underpromotions.log);
 `games.md`, game 83843.
+
+**What gen1 thinks (G11, 2026-10-28).** On the same 124 rook cases, gen1
+prefers the queen in 106, by a median of 1.3 pawns, and the rook in only
+18. It prefers the queen to a knight in 19 of 20 and to a bishop in 7 of 9.
+In real games the habit mostly went too. Against Classic at 20,000 nodes,
+gen1 underpromoted 11 of its 537 promotions (2.0%); gen0, in the same
+match a week earlier, 30 of 443 (6.8%). One of gen1's few underpromotions
+is a knight that mates (`games.md`, game 319). Why it changed is a guess,
+untested: gen1's self-play data contains promotions and the captures that
+follow them, which the Lichess quiet filter had removed.
+[gen1 probe log](../results/raw/g11-promotion-probe-gen1.log),
+[`raw/g11-promotions.log`](../results/raw/g11-promotions.log). The clip
+`g11-promotion-probe-held` shows both nets' verdicts one above the other.
+
+### The child beats the parent
+
+**The hook.** gen1 learned from 1.5 million games gen0 played against
+itself, plus the same human-game positions gen0 learned from. Then they
+played. A statistical test that stops as soon as it is sure was sure after
+**490 games**: gen1 is about **100 Elo stronger** than its parent: it scored
+64.8% against it, winning 222 games and losing 77. At equal thinking time, 50 ms a move, it's +94 over 1000
+games, and against the hand-tuned engine gen1 scores 94.6%, where gen0
+scored 88%.
+
+**Under the hood.** Same architecture (768→512×2→1), same search, same
+binary; only the weights differ. gen1 was trained from scratch for 200
+epochs (8 h 23 min on a laptop RTX 4060, 682k positions a second, 0.43 kWh
+at the GPU board) on 242M Lichess positions and 173M self-play positions,
+with self-play targets blended 70% score, 30% game result (λ 0.7). The loss
+curve looks like gen0's: the train loss is flat from epoch 25, and the
+validation loss falls mostly in the last third, as the learning rate decays
+(0.0080 at epoch 50, 0.0074 at 200). The SPRT [0, 5]: +106.0 ± 24.5, LLR
++2.95, 245 pairs, pentanomial LL 4 / WW 50. The 50 ms match: +93.6 ± 16.2.
+vs Classic: +497.4 ± 43.2 (gen0 +347.8 ± 30.0), and the chain gen0 + gen1
+= +454 sits inside that interval. Elo by generation so far: Classic → gen0
++348, gen0 → gen1 +106.
+
+**Evidence.** ledger rows 52–54; [`studies/gen1.md`](../results/studies/gen1.md);
+timeline "gen1 training run, whole (G11)"; clips `g11-sprt-live`,
+`g11-classic-live`, `gen1-train-timelapse`.

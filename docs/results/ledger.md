@@ -141,6 +141,9 @@ One binary, `data/bin/g14_5d599f9` (G14 Release at `5d599f9`, bench
 | # | A vs B | kind | games | Elo | verdict | time | c | notes |
 |---|---|---|---|---|---|---|---|---|
 | 51 | G14 Release vs `g14_1176c5d` (the same engine), **adjudicated**, 3,000 nodes | SPRT [0, 5] | 8 | no interval (4 pairs, all LW/DD) | smoke only | 4 s | 2 | tool test of `run_sprt.py --adjudicate --games`, not a measurement; run beside the gen1 datagen. Games +3 =2 −3; endings 4 adjudicated resign, 2 checkmate, 2 fifty-move. [raw](raw/g9-sprt-smoke.log) |
+| 52 | **M12 gate, gen1**: gen1 vs gen0, **adjudicated**, 20k nodes, binary `g14_1176c5d` (bench 3977846) | SPRT [0, 5] | 490 | **+106.0 ± 24.5** (64.8%), LLR +2.95 | **accepted ✓** | 182 s (last game ended at 62 s, see notes) | 14 | games +222 =191 −77; pentanomial LL 4 LD 37 LW/DD 64 WD 90 WW 50; endings 169 adjudicated resign, 154 checkmate, 27 adjudicated draw, 73 repetition, 44 fifty-move, 16 material, 7 move limit; 0 illegal, 0 crashes. Run unattended overnight 2026-10-28 00:35:57 (`data/night-g11.sh`), recorded live beside it (fixed nodes, so no effect). The run's last 120 s are after its last game: the pool's shutdown, not play (HISTORY G11). [log](raw/g11-sprt.log), [games](raw/g11-sprt-games.jsonl.gz) |
+| 53 | gen1 vs gen0, **equal time 50 ms/move** (the headline, D12) | match | 1000 | **+93.6 ± 16.2** (63.1%) | — | 895 s | 7 | games +432 =399 −169; pentanomial LL 11 LD 57 LW/DD 181 WD 160 WW 91; endings 651 checkmate, 209 repetition, 62 fifty-move, 48 material, 26 move limit, 4 stalemate; not adjudicated; nothing else ran beside it. [log](raw/g11-movetime.log), [games](raw/g11-movetime-games.jsonl.gz) |
+| 54 | gen1 vs Classic (M9), 20k nodes | match | 1000 | **+497.4 ± 43.2** (94.6%) | — | 85 s | 14 | games +910 =72 −18; 956 checkmates; pentanomial LL 1 LD 1 LW/DD 30 WD 41 WW 427. gen0 under the same conditions: +347.8 ± 30.0 (row 47). [log](raw/g11-classic.log), [games](raw/g11-classic-games.jsonl.gz) |
 
 ---
 
@@ -163,3 +166,7 @@ where the strength came from.
 | step | Elo over previous | measured by |
 |---|---|---|
 | M9 Classic → gen0 (same search, NNUE eval) | +348 (equal nodes), +366 (equal time) | rows 47, 48 |
+| gen0 → gen1 (Lichess + gen0 self-play, λ 0.7) | +106 (equal nodes, SPRT), +94 (equal time) | rows 52, 53 |
+
+Measured directly, gen1 vs Classic is +497 ± 43 (row 54); the chain gives
++348 + 106 = +454, inside that interval.

@@ -1,0 +1,42 @@
+training: 200 epoch lines, epochs 1..200
+| epoch | train | valid | lr | pos/s |
+| 1 | 0.008830 | 0.009139 | 1.00e-03 | 647,317 |
+| 10 | 0.006655 | 0.008191 | 9.94e-04 | 727,186 |
+| 25 | 0.006448 | 0.008048 | 9.62e-04 | 692,639 |
+| 50 | 0.006423 | 0.007911 | 8.55e-04 | 687,136 |
+| 66 | 0.006418 | 0.007910 | 7.57e-04 | 708,658 |
+| 67 | 0.006385 | 0.007940 | 7.50e-04 | 694,856 |
+| 75 | 0.006426 | 0.007852 | 6.94e-04 | 674,492 |
+| 100 | 0.006370 | 0.007832 | 5.05e-04 | 671,845 |
+| 125 | 0.006368 | 0.007738 | 3.16e-04 | 673,824 |
+| 150 | 0.006398 | 0.007645 | 1.55e-04 | 669,518 |
+| 175 | 0.006376 | 0.007486 | 4.77e-05 | 679,496 |
+| 200 | 0.006408 | 0.007444 | 1.00e-05 | 669,864 |
+lowest valid 0.007442 at epoch 194; last 0.007444
+pos/s over all epochs: mean 681,778, median 677,104, min 629,853 (epoch 6), max 727,186
+pos/s epochs 9-200 (no footage work beside it): mean 682,528
+   == 2026-10-27T16:06:13 start: python -u train\train.py --out nets\gen1 --epochs 200 --lam 
+   == 2026-10-27T18:49:58 exit 1
+   == 2026-10-27T18:49:58 stopped by gen1.ps1
+   == 2026-10-27T18:55:30 start: python -u train\train.py --out nets\gen1 --epochs 200 --lam 
+   == 2026-10-28T00:34:58 exit 0
+wall 8:28:45, stopped 0:05:32, running 8:23:13
+  data/gen1-gpu.csv: skipped '2026/10/27 18:50:01.498, [Unknown Error], 0 MiB, 1.20 W'
+  data/gen1-gpu.csv: skipped '2026/10/27 18:50:06.956, [Unknown Error], 0 MiB, 1.20 W'
+  data/gen1-gpu.csv: skipped '2026/10/27 18:50:12.382, [Unknown Error], 0 MiB, 1.20 W'
+  data/gen1-gpu.csv: skipped '2026/10/27 18:50:17.848, [Unknown Error], 0 MiB, 1.20 W'
+  data/gen1-gpu.csv: skipped '2026/10/27 18:50:23.288, [Unknown Error], 0 MiB, 1.20 W'
+  data/gen1-gpu.csv: skipped '2026/10/27 18:50:28.746, [Unknown Error], 0 MiB, 1.20 W'
+data/gen1-gpu.csv: 1947 samples, 2026-10-27 16:07:31.723000 .. 2026-10-27 18:49:56.483000
+data/gen1-gpu-2.csv: 3660 samples, 2026-10-27 19:29:33.195000 .. 2026-10-28 00:34:55.978000
+GPU, 5607 samples: busy mean 94.8% (nonzero samples 5606, mean 94.8%), memory 561-593 MiB, power mean 55.8 W, max 90.8 W
+GPU board energy over the 7.80 h with samples: 0.43 kWh
+data/g11-sprt.jsonl: 490 games; plies mean 143.4, median 120.0; game ends at 2..62 s, run end 182 s
+  last 45 game end times (s): 58 58 58 58 58 58 58 58 58 59 59 59 59 59 59 59 59 59 59 59 59 60 60 60 60 60 60 60 60 61 61 61 61 61 61 62 62 62 62 62 62 62 62 62 62
+  pair 240 game 1: 189 plies, checkmate, ended 62 s
+  pair 243 game 0: 124 plies, adjudicated resign, ended 62 s
+  pair 243 game 1: 99 plies, adjudicated resign, ended 62 s
+  pair 244 game 0: 120 plies, adjudicated resign, ended 62 s
+  pair 244 game 1: 110 plies, checkmate, ended 62 s
+data/g11-classic-games.jsonl: 1000 games; plies mean 105.9, median 98.0; game ends at 2..84 s, run end 85 s
+data/g11-movetime-games.jsonl: 1000 games; plies mean 158.5, median 134.0; game ends at 7..895 s, run end 895 s

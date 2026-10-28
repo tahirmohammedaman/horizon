@@ -448,6 +448,126 @@ mean busy, 561 MiB, ~57–65 W (`gen1-gpu-live` clip). Expected end ~00:45 on
   train loss keeps falling (epoch 78: train 0.006355, valid 0.007966, lr
   6.7e-4). It's still at high learning rate; the cosine decay is to come.
 
+### gen1 training run, whole (G11), 2026-10-28
+
+**Finished 2026-10-28 00:34:58**, `wrote nets\gen1\final.hnn`, exit 0, 200
+epochs ([log](raw/g11-gen1-train.log); numbers from
+[`raw/g11-summary.py`](raw/g11-summary.py), [output](raw/g11-summary.log)).
+Wall time **8 h 28 min 45 s** from the 16:06:13 launch, of which 5 min
+32 s stopped (the reboot above), so **8 h 23 min of training**. 200 × 6,104
+× 16,384 = 20.0B positions seen. `nets/gen1/final.hnn` sha256
+`2dcc80dc…a156`, short hash `cca22cca`.
+
+| epoch | train | valid | lr | pos/s |
+|---|---|---|---|---|
+| 1 | 0.008830 | 0.009139 | 1.00e-03 | 647,317 |
+| 10 | 0.006655 | 0.008191 | 9.94e-04 | 727,186 |
+| 25 | 0.006448 | 0.008048 | 9.62e-04 | 692,639 |
+| 50 | 0.006423 | 0.007911 | 8.55e-04 | 687,136 |
+| 75 | 0.006426 | 0.007852 | 6.94e-04 | 674,492 |
+| 100 | 0.006370 | 0.007832 | 5.05e-04 | 671,845 |
+| 125 | 0.006368 | 0.007738 | 3.16e-04 | 673,824 |
+| 150 | 0.006398 | 0.007645 | 1.55e-04 | 669,518 |
+| 175 | 0.006376 | 0.007486 | 4.77e-05 | 679,496 |
+| 200 | 0.006408 | 0.007444 | 1.00e-05 | 669,864 |
+
+- Lowest valid 0.007442 at epoch 194. The train loss hardly moved after
+  epoch 25 (0.0064–0.0065), while valid fell from 0.0080 to 0.0074, most of
+  it after epoch 125 as the learning rate decayed (gen0 did the same).
+  Valid is mostly self-play, so it's not comparable with gen0's (G10).
+- **pos/s:** mean 681,778 over all epochs (median 677,104; min 629,853 at
+  epoch 6, with footage work beside it; max 727,186). Mean 682,528 over
+  epochs 9–200.
+- **GPU** ([`raw/g11-gen1-gpu.csv.gz`](raw/g11-gen1-gpu.csv.gz) 16:07–18:50,
+  [`raw/g11-gen1-gpu-2.csv.gz`](raw/g11-gen1-gpu-2.csv.gz) 19:29–00:34;
+  every 5 s, 5,607 samples): busy 94.8% mean, 561–593 MiB, 55.8 W mean
+  (max 90.8 W). Board energy over the 7.80 h with samples: **0.43 kWh**
+  (GPU board only, from `power.draw`; the 39 min without a record are not
+  in it). The logger was stopped at 00:34:59 by the night job.
+- **Time-lapse** clip `gen1-train-timelapse` (2:30, `watch_train.py --replay
+  150` on the real log), recorded at 01:01 by the night job.
+
+### G11 night job: parity, matches, endings (G11), 2026-10-28
+
+`data\night-g11.ps1` (task `horizon-g11-night`, started 2026-10-27
+19:57:30) waited for training, wrote the gen1 parity fixture, and ran
+`data/night-g11.sh` in WSL ([ps1](raw/g11-night-g11.ps1),
+[sh](raw/g11-night-g11.sh), [stamps](raw/g11-night.log)). Each stage's
+wall time, from the stamps:
+
+| stage | from | to | wall | conditions |
+|---|---|---|---|---|
+| fixture (`dump_parity.py nets\gen1\last.pt`) | 00:34:59 | 00:35:04 | 5 s | Windows, 1000 positions |
+| parity, rebuild + test ×3 builds | 00:35:16 | 00:35:55 | 39 s | Release, Debug, Sanitize |
+| SPRT gen1 vs gen0 (row 52) | 00:35:57 | 00:39:00 | 3 min 3 s | 14 workers, 20k nodes, with a 240 s clip beside it |
+| (the SPRT clip finishing) | 00:39:00 | 00:42:32 | 3 min 32 s | — |
+| gen1 vs Classic (row 54) | 00:42:32 | 00:45:52 | 3 min 20 s (match 85 s) | 14 workers, 120 s clip beside it |
+| 50 ms match (row 53) | 00:45:52 | 01:00:47 | 14 min 55 s | 7 workers, nothing beside it |
+| lone-king playout, 223 starts, gen1 5k | 01:00:47 | 01:01:06 | 19 s | 1 thread |
+| promotion probe, gen1 | 01:01:06 | 01:01:09 | 3 s | 1 thread |
+| clips (probe, time-lapse) | 01:01:09 | 01:04:54 | 3 min 45 s | — |
+
+Whole job, end of training to `night-g11.sh` exit: **29 min 56 s**.
+
+- **Parity** ([log](raw/g11-parity.log), [dump](raw/g11-dump-parity.log),
+  [build](raw/g11-build.log)): the fixture is 1000 positions from
+  `lichess.bin`, net exported from `nets/gen1/last.pt` (epoch 200).
+  **Scalar, AVX2 and AVX-512 exact against the integer reference** (0
+  positions differ) on Release, Debug and Sanitize. Against fp32: **mean
+  7.73 cp, max 28.2 cp** on every path (budget ≤ 15 / ≤ 60; gen0 had 10.36 /
+  36.53). The fixture's `net.hnn` (sha256 `a0ec599a…`) differs from
+  `final.hnn` only in its header: the last 788,557 bytes (the weights) are
+  identical, checked 2026-10-28 by hashing both tails, as G5 found for gen0.
+- **Lone-king endings** (D48; [log](raw/g11-playout-gen1-5k.log)): the same
+  223 starts as G10, `raw/g10-datagen-playout.py` with
+  `NET=nets/gen1/final.hnn`, 5,000 nodes. gen1 **won 163** (73.1%),
+  draw-fifty 53, draw-material 6, stalemate 1. Same starts: gen0 at 5k won
+  59, gen0 at 50k won 115, Classic at 5k won 209 (G10 logs). Of the 222
+  starts the logs share, gen1 won 107 that gen0 did not, and failed to win
+  3 that gen0 won. KR vs K is still the weakest: gen1 19 of 35 (gen0 1).
+- **Promotion probe** ([log](raw/g11-promotion-probe-gen1.log); same 153
+  underpromotions from gen0's samples as G10): gen1's static eval, queen
+  minus rook, **median +133 cp**, the queen lower in 18 of 124 (gen0: −158,
+  lower in 106). Knight: +504, the queen lower in 1 of 20 (gen0 9). Bishop:
+  +293, the queen lower in 2 of 9 (gen0 8).
+- **Underpromotions actually played** ([script](raw/g11-promotions.py),
+  [log](raw/g11-promotions.log)): against Classic at 20k nodes, gen1
+  underpromoted 11 of 537 promotions (2.0%); gen0 30 of 443 (6.8%) in G6's
+  same match. Against each other at 50 ms, gen1 6 of 448 (1.3%), gen0 12 of
+  241 (5.0%).
+- **Clips:** six rows on 2026-10-28 in `docs/showcase/recordings.md`; the
+  parity clip was empty and re-rendered (HISTORY G11).
+
+### gen2 self-play datagen run (G12's run), 2026-10-28
+
+Started by the night job once the SPRT accepted: `data\gen2-datagen.ps1`
+(task `horizon-gen2-datagen`; [ps1](raw/g11-gen2-datagen.ps1),
+[sh](raw/g11-gen2-datagen.sh)), **2026-10-28 01:04:56**, pid 352699, seed
+1793138696. The G9 settings with the new net: `data/bin/g14_1176c5d
+datagen --net nets/gen1/final.hnn` (`cca22cca`, AVX-512), `--nodes 5000
+--threads 14 --positions 200000000 --per-game 0 --format packed
+--opening-plies 8 --opening-plies-max 10 --opening-max-score 150
+--sample-games data/gen2-games.jsonl --sample-every 500`, into `data/gen2/`
+(14 shards), log `data/gen2-datagen.log`. Games are named gen1. A clip
+(`gen2-htop-datagen`, htop and the log, 2:00) was taken ten minutes in.
+
+| at | games | positions | M pos/h | W / D / B | adjudicated | walks rejected |
+|---|---|---|---|---|---|---|
+| 600 s | 18,497 | 1,900,632 | 11.40 | 6,214 / 6,447 / 5,836 | 5,721 | 12,048 |
+| 7,200 s | 220,351 | 22,688,501 | 11.34 | 72,450 / 78,722 / 69,179 | 66,651 | 141,193 |
+| 32,070 s (09:59) | 978,179 | 100,805,932 | **11.32** | 321,626 / 348,616 / 307,937 | 295,096 | 626,881 |
+
+- At 09:59, halfway: at 11.32M/h the remaining 99.2M take about 8.8 h, so it
+  should end around **18:45 on 2026-10-28** (an estimate). RSS 274 MiB; WSL
+  had 7.1 GB available.
+- Compared with gen0's run (gen1's data, timeline G9/G10), gen1 plays
+  itself **more decisively**: 103 positions a game (129), 35.6% draws
+  (43.6%), 30.2% of games resigned by adjudication (16.3%). More walks are
+  rejected at ±150 cp: 39% of the walks tried (G8 measured 32% for gen0).
+  White scores 50.7%.
+- G12 records the finished run, the lone-king count in it, and decides how
+  to train gen2.
+
 ### Builds and tests
 
 - `testing/test_harness.py`: 25 cases in 42 s from 2026-10-23 (G9: adjudication, run beside the 14-thread datagen).
