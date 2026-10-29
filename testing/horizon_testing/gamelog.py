@@ -2,7 +2,7 @@
 
     header  {"type": "match", "a", "b", "go", "adjudicate", "started", ...}
     game    {"type": "game", "pair", "game", "white", "black", "opening",
-             "moves", "fens", "scores", "mates", "depths", "result",
+             "moves", "fens", "scores", "mates", "depths", "ms", "result",
              "reason", "final_fen", "time"}
     end     {"type": "end", "summary", "time", ...}
 
@@ -46,6 +46,7 @@ class GameLog:
                 "scores": [p.score for p in record.plies],
                 "mates": [p.mate for p in record.plies],
                 "depths": [p.depth for p in record.plies],
+                "ms": [p.ms for p in record.plies],
                 "result": record.result,
                 "reason": record.reason,
                 "final_fen": record.final_fen,

@@ -9,6 +9,7 @@ an engine thinks.
 from __future__ import annotations
 
 import subprocess
+import time
 from collections import deque
 from dataclasses import dataclass
 
@@ -51,6 +52,7 @@ class Analysis:
     score: int | None  # centipawns, from the side to move's point of view
     mate: int | None  # moves to mate, signed; set instead of `score`
     depth: int
+    ms: int = 0  # wall time from `go` to `bestmove`, as the harness saw it
 
     @property
     def decisive(self) -> bool:
@@ -169,11 +171,15 @@ class Engine:
         """Search a position and return the move together with its score.
 
         The score comes from the last `info` line before `bestmove`, which is
-        the completed iteration's. Only the book builder needs it, but it is
-        the same round trip either way.
+        the completed iteration's. With several lines (`multipv`), only the
+        first is the engine's main line: Stockfish at a limited strength
+        searches four and reports them all, and the fourth line's score is
+        not the move it plays. The time is measured here, from sending `go`
+        to reading `bestmove`, because that is what a clock charges.
         """
         self.set_position(moves)
         self.send(go)
+        started = time.monotonic()
 
         score: int | None = None
         mate: int | None = None
@@ -184,6 +190,8 @@ class Engine:
 
             if line.startswith("info ") and " score " in line:
                 fields = line.split()
+                if "multipv" in fields and fields[fields.index("multipv") + 1] != "1":
+                    continue
                 kind = fields[fields.index("score") + 1]
                 value = int(fields[fields.index("score") + 2])
                 if kind == "mate":
@@ -195,6 +203,7 @@ class Engine:
 
             elif line.startswith("bestmove"):
                 best = line.split()[1]
+                ms = round(1000 * (time.monotonic() - started))
                 break
 
         # Synchronise before returning. One `go` must produce exactly one
@@ -207,7 +216,7 @@ class Engine:
             line = self._readline()
 
             if line.startswith("readyok"):
-                return Analysis(best=best, score=score, mate=mate, depth=depth)
+                return Analysis(best=best, score=score, mate=mate, depth=depth, ms=ms)
 
             if line.startswith("bestmove"):
                 raise ProtocolError(

@@ -357,6 +357,67 @@ class AdjudicationGameTest(unittest.TestCase):
         self.assertIn("LLR", watch_match.score_line(match))
 
 
+class ClockTest(unittest.TestCase):
+    """A real clock (`--tc`), for matches against engines calibrated on one,
+    such as Stockfish's UCI_Elo (D50). Fixed nodes and movetime never used
+    the engine's own time management; this does."""
+
+    def test_tc_becomes_a_clock_go_string(self) -> None:
+        import argparse
+
+        from horizon_testing import cli
+        from horizon_testing.match import parse_clock
+
+        args = argparse.Namespace(tc="60+0.6", movetime=None, depth=None, nodes=None)
+        self.assertEqual(cli.go_command(args), "clock 60000+600")
+        self.assertEqual(parse_clock("clock 60000+600"), (60000, 600))
+        self.assertEqual(parse_clock("clock 5000"), (5000, 0))
+        self.assertIsNone(parse_clock(FAST))
+
+    def test_only_the_main_line_score_counts(self) -> None:
+        """Stockfish at a limited strength reports four lines; the last
+        one's score is not the move it plays."""
+        engine = Engine([BROKEN, "multipv"], name="multipv")
+        try:
+            analysis = engine.analyse([], FAST)
+        finally:
+            engine.quit()
+        self.assertEqual(analysis.score, 37)
+
+    def test_a_late_move_loses_on_time(self) -> None:
+        slow = Engine([BROKEN, "slow"], name="slow")
+        good = Engine(ENGINE, name="good")
+        referee = Engine(ENGINE, name="referee")
+        record = GameRecord(white="A", black="B", opening=[])
+        try:
+            result = play_game(slow, good, [], referee, "clock 100+0", record)
+        finally:
+            for engine in (slow, good, referee):
+                engine.quit()
+        self.assertEqual(result, ("0-1", "time forfeit"))
+        self.assertEqual(record.plies, [], "the late move is not played")
+
+    def test_each_side_is_charged_its_own_time(self) -> None:
+        """A real game on a 1 s + 10 ms clock: the engine manages its time,
+        nobody flags, and each move's time is recorded."""
+        a, b, referee = Engine(ENGINE, name="A"), Engine(ENGINE, name="B"), Engine(ENGINE)
+        opening = openings(1)[0]
+        record = GameRecord(white="A", black="B", opening=list(opening))
+        try:
+            result, reason = play_game(a, b, opening, referee, "clock 1000+10", record)
+            transcript = a.transcript()
+        finally:
+            for engine in (a, b, referee):
+                engine.quit()
+
+        self.assertNotEqual(reason, "time forfeit")
+        self.assertIn("go wtime", transcript)
+        self.assertTrue(all(p.ms is not None and p.ms >= 0 for p in record.plies))
+        for parity in (0, 1):
+            mine = [p.ms for p in record.plies[parity::2]]
+            self.assertLessEqual(sum(mine), 1000 + 10 * len(mine))
+
+
 class BookTest(unittest.TestCase):
     def test_round_trip(self) -> None:
         lines = [["e2e4", "e7e5"], ["d2d4", "d7d5", "c2c4"]]

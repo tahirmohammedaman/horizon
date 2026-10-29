@@ -41,6 +41,7 @@ def add_common_arguments(parser: argparse.ArgumentParser) -> None:
     tc.add_argument("--nodes", type=int, help="fixed nodes per move (reproducible)")
     tc.add_argument("--movetime", type=int, help="fixed milliseconds per move")
     tc.add_argument("--depth", type=int, help="fixed depth per move")
+    tc.add_argument("--tc", help="a clock, BASE+INC in seconds (60+0.6): each side manages its own time")
 
     book = parser.add_argument_group("openings")
     book.add_argument("--book", default=str(DEFAULT_BOOK), help="opening book file")
@@ -73,6 +74,9 @@ def adjudication(args) -> Adjudication | None:
 
 
 def go_command(args) -> str:
+    if args.tc:
+        base, _, inc = args.tc.partition("+")
+        return f"clock {round(float(base) * 1000)}+{round(float(inc or 0) * 1000)}"
     if args.movetime:
         return f"go movetime {args.movetime}"
     if args.depth:

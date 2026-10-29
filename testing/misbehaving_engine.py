@@ -5,6 +5,8 @@
     misbehaving_engine.py duplicate    sends two bestmove lines for one go
     misbehaving_engine.py crash        exits in the middle of a game
     misbehaving_engine.py honest       answers a2a3 to everything
+    misbehaving_engine.py multipv      reports four lines per search, the main one first
+    misbehaving_engine.py slow         takes 300 ms over every move, whatever the clock
 
 The harness claims to detect an illegal move, a duplicated bestmove and a
 crash. Those claims are the reason to trust "no illegal moves in N games",
@@ -22,6 +24,7 @@ produce; it is not enough to play a game, and it is not meant to be.
 from __future__ import annotations
 
 import sys
+import time
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "honest"
 
@@ -49,7 +52,15 @@ def main() -> int:
             if MODE == "crash" and searches >= 2:
                 return 1
 
-            say("info depth 1 score cp 0 nodes 1 pv a2a3")
+            if MODE == "multipv":
+                # What Stockfish prints at a limited strength: the main line
+                # first, then weaker alternatives with their own scores.
+                for rank, cp in enumerate((37, -120, -250, -400), start=1):
+                    say(f"info depth 1 multipv {rank} score cp {cp} nodes 1 pv a2a3")
+            else:
+                say("info depth 1 score cp 0 nodes 1 pv a2a3")
+            if MODE == "slow":
+                time.sleep(0.3)
             say("bestmove a1a1" if MODE == "illegal" else "bestmove a2a3")
 
             if MODE == "duplicate":

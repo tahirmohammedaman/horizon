@@ -66,6 +66,21 @@ class Ply:
     score: int | None  # centipawns, from the mover's point of view
     mate: int | None
     depth: int
+    ms: int | None = None  # time the mover took, as the harness measured it
+
+
+def parse_clock(go: str) -> tuple[int, int] | None:
+    """(base, increment) in milliseconds for a `clock BASE+INC` go string.
+
+    A clock travels as a go string, like `go nodes N`, so that everything
+    that stores or passes a go string (the pool, the queue, the game log)
+    carries it unchanged. `play_game` turns it into `go wtime .. btime ..
+    winc .. binc ..` for each move. Any other string is sent as it is.
+    """
+    if not go.startswith("clock "):
+        return None
+    base, _, inc = go.split()[1].partition("+")
+    return int(base), int(inc or 0)
 
 
 @dataclass
@@ -184,6 +199,12 @@ def play_game(
     result, reason and final position are filled in when the game ends.
     `adjudication` lets the engines' scores end the game early; the rules
     are consulted first, so a mate on the board is still a checkmate.
+
+    With a clock (`parse_clock`), each side is charged the time from `go`
+    to `bestmove` and gets the increment after its move. A side whose time
+    runs out loses ("time forfeit"), and the move it was late with is not
+    played. Not modelled: a flag against a lone king is a draw under FIDE
+    rules; here it is a loss, which only matters if it ever happens.
     """
     for engine in (white, black):
         engine.new_game()
@@ -195,6 +216,9 @@ def play_game(
     def finish(result: str, reason: str, fen: str):
         record.result, record.reason, record.final_fen = result, reason, fen
         return result, reason
+
+    clock = parse_clock(go)
+    remaining = {"white": clock[0], "black": clock[0]} if clock else {}
 
     for _ in range(MAX_PLIES):
         status = referee.status(moves)
@@ -210,9 +234,20 @@ def play_game(
             if verdict:
                 return finish(*verdict, status.fen)
 
-        engine = white if status.side_to_move == "white" else black
-        analysis = engine.analyse(moves, go)
+        side = status.side_to_move
+        engine = white if side == "white" else black
+        command = go
+        if clock:
+            command = (f"go wtime {remaining['white']} btime {remaining['black']}"
+                       f" winc {clock[1]} binc {clock[1]}")
+        analysis = engine.analyse(moves, command)
         move = analysis.best
+
+        if clock:
+            remaining[side] -= analysis.ms
+            if remaining[side] < 0:
+                return finish("0-1" if side == "white" else "1-0", "time forfeit", status.fen)
+            remaining[side] += clock[1]
 
         legal = referee.legal_moves(moves)
         if move not in legal:
@@ -228,7 +263,8 @@ def play_game(
             raise IllegalMove(engine, move, status.fen, legal, moves, own)
 
         moves.append(move)
-        record.plies.append(Ply(move, status.fen, analysis.score, analysis.mate, analysis.depth))
+        record.plies.append(Ply(move, status.fen, analysis.score, analysis.mate, analysis.depth,
+                                analysis.ms))
 
     return finish("1/2-1/2", "move limit", referee.status(moves).fen)
 

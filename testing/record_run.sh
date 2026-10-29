@@ -17,6 +17,9 @@
 #   --below CMD        a strip under COMMAND running CMD (a log tail), via tmux
 #   --below-rows N     its height (default 8)
 #   --size COLSxROWS   the terminal (default 140x34; the video is 2560x1440)
+#   --no-render        keep the cast and the index row, draw no video now: for
+#                      clips taken beside a timed match, where rendering would
+#                      take CPU from the engines. Draw it later with --render.
 #
 # COMMAND runs from the repo root for SECONDS and is then stopped. It writes:
 #   $HORIZON_MEDIA_DIR/<date>-NAME/NAME.mp4 and NAME.cast   (not in git)
@@ -97,13 +100,14 @@ if [ "${1:-}" = "--render" ]; then
     exit 0
 fi
 
-NOTE="" BELOW="" BELOW_ROWS=8 SIZE=140x34
+NOTE="" BELOW="" BELOW_ROWS=8 SIZE=140x34 NO_RENDER=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --note) NOTE="$2"; shift 2 ;;
         --below) BELOW="$2"; shift 2 ;;
         --below-rows) BELOW_ROWS="$2"; shift 2 ;;
         --size) SIZE="$2"; shift 2 ;;
+        --no-render) NO_RENDER=1; shift ;;
         -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
         *) break ;;
     esac
@@ -150,14 +154,19 @@ asciinema rec --headless --window-size "$SIZE" --overwrite -c "bash $INNER" "$CA
 [ -s "$CAST" ] || { echo "record_run: nothing was recorded" >&2; exit 1; }
 
 # Stop at SECONDS: drops tmux's "[server exited]" and the shell's goodbye.
-render "$CAST" "$OUTDIR/$NAME.mp4" --until "$SECONDS_"
+if [ -n "$NO_RENDER" ]; then
+    LENGTH_S="$SECONDS_"
+else
+    render "$CAST" "$OUTDIR/$NAME.mp4" --until "$SECONDS_"
+fi
 
 gzip -9 -c "$CAST" > "$ROOT/docs/showcase/recordings/$STAMP-$NAME.cast.gz"
 LEN="$((LENGTH_S / 60)):$(printf '%02d' $((LENGTH_S % 60)))"
 WHAT="${NOTE:-(describe me)}"
+[ -z "$NO_RENDER" ] || WHAT="$WHAT (not yet rendered: --render with --until $SECONDS_)"
 CMD="${CMD% }"
 [ -z "$BELOW" ] || CMD="$CMD; below: $BELOW"
 printf '| %s | `%s` | %s | %s | `%s` |\n' "$STAMP" "$NAME" "$LEN" "$WHAT" "${CMD//|/\\|}" \
     >> "$ROOT/docs/showcase/recordings.md"
-echo "record_run: $OUTDIR/$NAME.mp4"
+[ -n "$NO_RENDER" ] && echo "record_run: $CAST (no video yet)" || echo "record_run: $OUTDIR/$NAME.mp4"
 echo "record_run: docs/showcase/recordings/$STAMP-$NAME.cast.gz, and a row in docs/showcase/recordings.md"
