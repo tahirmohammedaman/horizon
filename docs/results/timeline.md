@@ -619,6 +619,21 @@ Log [`raw/g12-gen2-datagen.log`](raw/g12-gen2-datagen.log).
 At ~2.5 min an epoch, 200 epochs take ~8.5 h: it should end around
 **19:15 on 2026-10-29** (an estimate). G13 records the rest.
 
+### Rating anchor set-up (G12 for G13, D50), 2026-10-29
+
+- **Stockfish 19** (`sf_19`, released 2026-09-05):
+  `stockfish-linux-x86-64-universal.tar.gz`, 81,388,977 bytes, sha256
+  `9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f`, equal to
+  the digest GitHub publishes for the asset. Extracted to `data/stockfish/`
+  (not in git); `id name Stockfish 19`, `UCI_Elo` 1320–3190.
+- **Harness:** `--tc` clock, `multipv 1` score fix, per-move `ms` in game
+  logs, `testing/anchor_rating.py`, `record_run.sh --no-render`.
+  `testing/test_harness.py`: **29 cases in 34.6 s** (4 new clock cases), run
+  beside gen2 training.
+- **Smoke:** Classic vs Stockfish UCI_Elo 2000 at 5 + 0.05, 4 games in
+  28 s, 2 workers (ledger row 55): the clock, the referee and the score
+  parsing work end to end. Not a strength measurement.
+
 ### Builds and tests
 
 - `testing/test_harness.py`: 25 cases in 42 s from 2026-10-23 (G9: adjudication, run beside the 14-thread datagen).
