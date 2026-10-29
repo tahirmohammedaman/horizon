@@ -254,3 +254,45 @@ Also checked, not written up:
   0 at 53...Nf3 as White's c-pawn ran. gen1 queened at move 66 and mated at
   move 81. It's a conversion failure by gen0, not a case of gen1 seeing
   something its parent missed.
+
+---
+
+## G12: gen1 plays itself (gen2's training data)
+
+File: `gen2` = [`raw/g12-gen2-games.jsonl.gz`](../results/raw/g12-gen2-games.jsonl.gz),
+3,897 sampled games of gen1 vs gen1 at 5,000 nodes a move (one in 500).
+Game numbers restart at each datagen start; the numbers below are from
+the first start (seed 1793138696). `find_stories.py` output:
+[`raw/g12-find-stories.md`](../results/raw/g12-find-stories.md).
+
+### A rook left hanging for eight moves (gen2, game 442256)
+
+gen1 against gen1, from a random opening walk.
+
+`1.e4 Na6 2.Na3 b5 3.f4 h6 4.Nf3 b4` (walk) 5.Nc4 Nc5 6.d3 e6 7.a3 bxa3
+8.Rxa3 Nf6 9.e5 Nd5 10.Be2 Nb6 11.Nce3 d5 12.O-O a5 13.Nd4 Nb7
+**14.f5** Bxa3 **15.Bh5** exf5 16.e6 O-O 17.Bxf7+ Rxf7 18.exf7+ Kxf7
+19.Nexf5 Bxf5 20.Nxf5 Kg8 21.Nxh6+ gxh6 22.Qg4+ Kh8 23.bxa3 Qd7
+24.Qh5 Qd6 25.Bxh6 Qe6 **26.Bf8+** Kg8 27.Qg5+ Qg6 28.Qxg6+ Kh8 29.Qg7#
+
+- **For the fan:** 13...Nb7 opens the black bishop's diagonal onto the
+  white rook on a3. White ignores it and pushes 14.f5. Black takes the rook,
+  and White *still* doesn't take back. It throws everything at the king
+  instead: a bishop on f7, knights on f5 and h6, the queen down the open
+  g-file. It only bothers to win the bishop back on move 23. By then Black's
+  king has nothing left around it. 26.Bf8+ is a discovered check: the
+  bishop steps away and the queen on h5 checks down the h-file. Mate
+  follows in three.
+- **Under the hood:** White's own score never dips. It is +1.90 after
+  14.f5, +2.06 after 15.Bh5, +5.02 after 22.Qg4+ and +8.89 after 25.Bxh6,
+  then a forced mate in 4 from 26.Bf8+. At the low point (moves 15–22)
+  White is 5 points of material down (1-3-3-5-9 count). **Checked deeper**
+  (3–4M nodes, depth 18–19; [log](../results/raw/g12-game-442256-check.log)):
+  gen1 still chooses 14.f5 (+2.28) and 15.Bh5 (+2.09). Classic, at the same
+  depth, would play 14.Ra1 (+1.25) and recapture 15.bxa3 (+0.63). Neither
+  engine finds a refutation, and both think White is better either way. So
+  this is a style the net has, attack over material, not a proven
+  brilliancy: Black's defence at 5,000 nodes was weak, and nothing here
+  shows the attack would beat a strong defender.
+- [`raw/g12-gen2-games.jsonl.gz`](../results/raw/g12-gen2-games.jsonl.gz), game 442256;
+  clip `g12-game-442256`.

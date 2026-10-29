@@ -1,0 +1,12 @@
+== NNUE, r1bqkb1r/1np2pp1/1n2p2p/p2pP3/3N1P2/R2PN3/1PP1B1PP/2BQ1RK1 w kq - 2 14
+info depth 18 seldepth 30 score cp 228 nodes 3254512 nps 1555694 hashfull 85 time 2092 pv f4f5 f8a3 e2h5 a3c5 d4e6 c8e6 f5e6 d8h4 e6f7 e8d8 e5e6 d8c8 d3d4 c5b4 e3f5 h4e4 e6e7 b4e7 f5g7
+bestmove f4f5
+== Classic, r1bqkb1r/1np2pp1/1n2p2p/p2pP3/3N1P2/R2PN3/1PP1B1PP/2BQ1RK1 w kq - 2 14
+info depth 19 seldepth 38 score cp 125 nodes 4353019 nps 1748902 hashfull 144 time 2489 pv a3a1 c7c5 d4b5 d5d4 e3c4 c8d7 b5a3 f8e7 e2f3 d8c7 c4b6 c7b6 f3e4 e8g8 a3c4 b6c7 d1h5 f7f5 e5f6
+bestmove a3a1
+== NNUE, r1bqk2r/1np2pp1/1n2p2p/p2pPP2/3N4/b2PN3/1PP1B1PP/2BQ1RK1 w kq - 0 15
+info depth 18 seldepth 34 score cp 209 nodes 3747823 nps 1566815 hashfull 91 time 2392 pv e2h5 d8h4 d4e6 a3c5 d3d4 c8e6 d4c5 e8g8 c5b6 c7b6 f5e6 f7e6 h5f3 b7c5 e3g4 c5e4 c1e3 g8h7
+bestmove e2h5
+== Classic, r1bqk2r/1np2pp1/1n2p2p/p2pPP2/3N4/b2PN3/1PP1B1PP/2BQ1RK1 w kq - 0 15
+info depth 19 seldepth 33 score cp 63 nodes 3397525 nps 1962752 hashfull 110 time 1731 pv b2a3 c7c5 d4e6 f7e6 e2h5 e8d7 d1g4 e6f5 g4g7 d7c6 e3f5 c8f5 f1f5 a8b8 c1b2 h8f8 g7h6 c6c7 h6g7 d8d7 g7f8 b8f8 
+bestmove b2a3

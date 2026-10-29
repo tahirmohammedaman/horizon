@@ -460,6 +460,20 @@ hardest of these for a net with no feel for "drive the king to the edge",
 is still only 19 of 35 (gen0 managed 1). The relabelled endings were 0.7% of
 gen1's training records (2.96M of 411M). [log](../results/raw/g11-playout-gen1-5k.log).
 
+**It knows it's winning, but not where to push (G12, 2026-10-29).** Ask
+each engine to score king and rook against king with the lone king in the
+corner, then one, two and three steps toward the centre. gen1 says 398,
+404, 373, 403 centipawns: about four pawns up, wherever the king stands.
+Classic says 659, 651, 605, 587: it is happier the closer the lone king
+is to the corner, and that slope is what lets a shallow search find the
+mate. With a queen it's the same: gen1 587–617 with no pattern, Classic
+1096 down to 1038. gen0 had neither the size (+1.4 to +2.8) nor the
+slope. So the relabelling taught gen1 *that* these endings are won, not
+*how* to win them. This is a probe of eight positions, not a study.
+gen1's own self-play still has far fewer of these endings: 4.2% of its
+positions against gen0's 14.8%. [log](../results/raw/g12-lone-king-slope.log);
+D49 has what comes next.
+
 ### It would rather have a rook
 
 **The hook.** When a pawn reaches the last rank you can choose any piece,
@@ -529,3 +543,33 @@ vs Classic: +497.4 ± 43.2 (gen0 +347.8 ± 30.0), and the chain gen0 + gen1
 **Evidence.** ledger rows 52–54; [`studies/gen1.md`](../results/studies/gen1.md);
 timeline "gen1 training run, whole (G11)"; clips `g11-sprt-live`,
 `g11-classic-live`, `gen1-train-timelapse`.
+
+### The child plays itself
+
+**The hook.** gen1, the net that beat its parent, spent 18 hours playing
+itself to make the lessons for gen2: **1.94 million games**. Its games
+look different from gen0's. They're a fifth shorter. Fewer are drawn
+(35.6% against 43.6%). Twice as many end early because both sides agree
+one of them is winning (30% against 16%). Half as many end with someone a
+rook up and shuffling until the fifty-move rule. And the endings that
+embarrassed gen0, a bare king against a rook or a queen, fell from one
+position in seven to one in twenty-four.
+
+**Under the hood.** Same binary, same 5,000 nodes a move, same opening
+screen; only the net changed (gen0 → gen1). 200,001,546 positions,
+103.1 per game (gen0: 129.1), W 638,406 / D 690,893 / B 611,412, 585,993
+adjudicated. In the 1-in-500 sampled games (3,897 against gen0's 3,131):
+fifty-move draws 6.2% (12.4%), ply-cap draws 0.7% (3.7%), checkmates
+35.3% (41.0%). Fewer games reach mate because more are resigned first:
+gen1 scores a won position higher, so the 1200 cp resign rule fires sooner.
+Repeated boards fell from 22.4% to 11.8% of the data. One thing got
+worse: it writes about 10% fewer positions an hour (11.07M against
+12.26M). Why is not measured. The run also survived a pause: the user
+stopped it overnight at 191.8M and it resumed with only the missing
+positions, because every shard holds whole games.
+
+**Evidence.** `datasets.md`, "gen1 self-play, for NNUE gen2"; timeline "gen2 self-play datagen run";
+[`raw/g12-gen2-datagen.log`](../results/raw/g12-gen2-datagen.log),
+[`raw/g12-fix-lone-king.log`](../results/raw/g12-fix-lone-king.log),
+[`raw/g12-duplicates.log`](../results/raw/g12-duplicates.log),
+[`raw/g12-find-stories.md`](../results/raw/g12-find-stories.md); `games.md`, game 442256.

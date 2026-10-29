@@ -147,6 +147,56 @@ Nearly half the repeated boards in `data/gen1/` were lone-king endings. The
 trainer draws from each file in proportion to its size, so gen1's mix is
 Lichess 58.3%, self-play 41.7%.
 
+## gen1 self-play, for NNUE gen2 (M12)
+
+`data/gen2/`: gen1 (`cca22cca`, `nets/gen1/final.hnn`) playing itself,
+2026-10-28 01:04 → 2026-10-29 10:39 on the G14, with the same settings as
+`data/gen1/` (`data/bin/g14_1176c5d`, 5,000 nodes, 14 threads, 8–10-ply
+openings screened to ±150 cp, adjudicated resign, every quiet position).
+Launched by the G11 night job after gen1's SPRT passed; paused by the user
+2026-10-28 18:24 at 191,830,548 and resumed 2026-10-29 09:54. Compute:
+timeline, "gen2 self-play datagen run".
+
+| | gen2 (gen1 plays itself) | gen1 (gen0 plays itself), for comparison |
+|---|---|---|
+| shards | 28 (14 per start, 2 starts: seeds 1793138696, 1793256844) | 56 |
+| **records** | **200,001,546**, 6,400,049,472 bytes | 200,002,118 |
+| games | **1,940,711, 103.1 records each** | 1,548,969, 129.1 each |
+| results | W 638,406 / **D 690,893 (35.6%)** / B 611,412 (White scores 50.7%) | D 43.6% |
+| adjudicated | **585,993 games (30.2%)** | 16.3% |
+| opening walks rejected | 1,240,480 | 732,593 |
+| exact duplicate records | 366,644 (0.18%) | 0.15% |
+| repeated boards | 23,501,741 (**11.75%**) | 22.4% |
+| lone king vs a rook or a queen | **8,383,235 (4.19%)**, 40.7% labelled draw | 14.8%, 56.5% draw |
+| sampled games | 3,897 in `data/gen2-games.jsonl`, archived as [`raw/g12-gen2-games.jsonl.gz`](raw/g12-gen2-games.jsonl.gz) | 3,131 |
+| datagen time | **18.07 h** (62,346 s + 2,702 s), **11.07M records/h** | 16.32 h, 12.26M/h |
+
+gen1's games are a fifth shorter, more decisive, and far less often a
+won ending shuffled to the fifty-move rule. It writes about 10% fewer
+positions an hour than gen0 did at the same node count; why is not
+measured. (A guess: gen0's data had more trivial endgame positions,
+which search fast.)
+
+Logs: [`raw/g12-gen2-datagen.log`](raw/g12-gen2-datagen.log),
+[`raw/g12-duplicates.log`](raw/g12-duplicates.log) (script
+[`raw/g10-duplicates.py`](raw/g10-duplicates.py)).
+
+**`data/gen2-fixed/`, what gen2 trains on (D48, D49).**
+`train/fix_lone_king.py data/gen2 data/gen2-fixed --keep 0.1 --seed 0`, 72 s.
+
+| | |
+|---|---|
+| **records** | **192,457,450**, 28 shards with the same names |
+| lone-king records | 839,139 kept of 8,383,235, all labelled wins |
+| exact duplicates / repeated boards | 269,139 (0.14%) / 17,796,360 (**9.25%**) |
+| gen1's score on the kept records | median **+679 cp** (gen0's on its own: +570), 10th–90th percentile 485–1101, 2.5% exactly 0 |
+
+[Log](raw/g12-fix-lone-king.log), [duplicates](raw/g12-duplicates-fixed.log),
+[scores](raw/g12-lone-king-scores.log). The scores are higher than gen0's
+but still flat in the king's position (D49's eight-position probe,
+[`raw/g12-lone-king-slope.log`](raw/g12-lone-king-slope.log)). The
+trainer's mix: Lichess 242.0M, self-play 192.5M (44.3%).
+
 ## Parity fixture (M10)
 
 `data/parity/`: `net.hnn` (790 KB) and `positions.txt`, the fixture

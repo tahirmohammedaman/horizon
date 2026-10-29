@@ -568,6 +568,57 @@ datagen --net nets/gen1/final.hnn` (`cca22cca`, AVX-512), `--nodes 5000
 - G12 records the finished run, the lone-king count in it, and decides how
   to train gen2.
 
+**Paused and finished (G12).** Stopped by the user at 2026-10-28 18:24:03
+(`gen2-datagen.ps1 stop`, exit 0) after 62,346.4 s: 1,861,547 games,
+191,830,548 positions, 11.08M/h at the end. Resumed 2026-10-29 09:54:04
+(seed 1793256844, 14 more shards, 8,169,452 to go). It reached the target at
+10:39:06 after 2,701.7 s (79,164 games, 8,170,998 positions, 10.89M/h). The
+task's restart guard then ran once more, found the target reached and
+stopped (`run returned after 0 s; not restarting`), as designed.
+
+| | |
+|---|---|
+| total | **200,001,546 records, 1,940,711 games, 65,048 s = 18.07 h of datagen, 11.07M/h** |
+| results | W 638,406 / D 690,893 / B 611,412; adjudicated 585,993; walks rejected 1,240,480 |
+| machine | G14, 14 WSL threads, AVX-512; the pause wasted nothing (shards are whole games) |
+
+Dataset: `datasets.md`, "gen1 self-play, for NNUE gen2".
+Log [`raw/g12-gen2-datagen.log`](raw/g12-gen2-datagen.log).
+
+### gen2 data fix and gen2 training run (G12), 2026-10-29
+
+- **Lone-king fix (D48 rule, D49):** `train/fix_lone_king.py data/gen2
+  data/gen2-fixed --keep 0.1 --seed 0`, **72 s** (Windows Python): 8,383,235
+  found (4.19%), 839,139 kept, 192,457,450 records written.
+  [log](raw/g12-fix-lone-king.log)
+- **Duplicates:** 42 s for `data/gen2`, 40 s for `data/gen2-fixed`
+  (`raw/g10-duplicates.py`, in-place sort, beside the starting trainer).
+- **Smoke:** λ check on 200k rows of three files
+  ([log](raw/g12-lambda-check.log)): Lichess result unknown (λ 1), self-play
+  results known (λ 0.7). 2 CUDA epochs × 20 batches × 1024: ok
+  ([log](raw/g12-smoke-train.log)).
+- **Training launched 2026-10-29 10:41:35** by `data\gen2.ps1 start`
+  (task `horizon-gen2`, `conhost --headless`, priority 4): `train\train.py
+  --out nets\gen2 --epochs 200 --lam 0.7 --workers 3 --data
+  data\lichess.bin` plus the 28 `data\gen2-fixed` shards in name order.
+  From scratch, the gen1 hyperparameters (batch 16,384, 6,104 batches an
+  epoch, AdamW lr 1e-3 cosine to 1e-5, wd 0.01, holdout 1%). 430,145,837
+  training records in 29 files, 2,044,724 held out. Mix: Lichess 55.7%,
+  self-play 44.3%.
+- **GPU logger:** `nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,power.draw
+  --format=csv -l 5` through `cmd /c ... >> data\gen2-gpu.csv`, from
+  10:43:29. (Its `-f FILE` option wrote nothing in 40 s, so the redirect
+  is used; and PowerShell 5.1 splits an unquoted comma list into separate
+  arguments.)
+
+| epoch | train | valid | lr | pos/s |
+|---|---|---|---|---|
+| 1 | 0.010227 | 0.011343 | 1.00e-03 | 681,180 |
+| 2 | 0.008528 | 0.010853 | 1.00e-03 | 655,840 |
+
+At ~2.5 min an epoch, 200 epochs take ~8.5 h: it should end around
+**19:15 on 2026-10-29** (an estimate). G13 records the rest.
+
 ### Builds and tests
 
 - `testing/test_harness.py`: 25 cases in 42 s from 2026-10-23 (G9: adjudication, run beside the 14-thread datagen).

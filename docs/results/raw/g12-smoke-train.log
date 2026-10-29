@@ -1,0 +1,4 @@
+253,207,167 training records in 3 file(s), 267,832 held out; device cuda
+epoch    1  train 0.025580  valid 0.029615  lr 5.05e-04  8,654 pos/s
+epoch    2  train 0.023361  valid 0.029175  lr 1.00e-05  364,518 pos/s
+wrote data\scratch\g12-smoke\final.hnn
