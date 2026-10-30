@@ -1,0 +1,89 @@
+# G15 2026-10-30, G14 (Ryzen 9 7940HS) under WSL2, binary data/bin/g14_1176c5d (bench 3977846)
+# perft is single-threaded; startup = 'uci' then 'quit' through a pipe
+startup (uci, quit): 0.02 s
+startup (uci, quit): 0.02 s
+startup (uci, quit): 0.02 s
+startup (uci, quit): 0.02 s
+startup (uci, quit): 0.02 s
+## perft 7, start position
+a2a3: 106743106
+a2a4: 137077337
+b1a3: 120142144
+b1c3: 148527161
+b2b3: 133233975
+b2b4: 134087476
+c2c3: 144074944
+c2c4: 157756443
+d2d3: 227598692
+d2d4: 269605599
+e2e3: 306138410
+e2e4: 309478263
+f2f3: 102021008
+f2f4: 119614841
+g1f3: 147678554
+g1h3: 120669525
+g2g3: 135987651
+g2g4: 130293018
+h2h3: 106678423
+h2h4: 138495290
+
+nodes 3195901860 time 10742 nps 297514602
+wall 10.76 s
+## perft 5, Kiwipete
+a1b1: 3827454
+a1c1: 3814203
+a1d1: 3568344
+a2a3: 4627439
+a2a4: 4387586
+b2b3: 3768824
+c3a4: 4628497
+c3b1: 3996171
+c3b5: 4317482
+c3d1: 3995761
+d2c1: 3793390
+d2e3: 4407041
+d2f4: 3941257
+d2g5: 4370915
+d2h6: 3967365
+d5d6: 3835265
+d5e6: 4727437
+e1c1: 3551583
+e1d1: 3559113
+e1f1: 3377351
+e1g1: 4119629
+e2a6: 3553501
+e2b5: 4032348
+e2c4: 4182989
+e2d1: 3074219
+e2d3: 4066966
+e2f1: 4095479
+e5c4: 3494887
+e5c6: 4083458
+e5d3: 3288812
+e5d7: 4404043
+e5f7: 4164923
+e5g4: 3415992
+e5g6: 3949417
+f3d3: 3949570
+f3e3: 4477772
+f3f4: 4327936
+f3f5: 5271134
+f3f6: 3975992
+f3g3: 4669768
+f3g4: 4514010
+f3h3: 5067173
+f3h5: 4743335
+g2g3: 3472039
+g2g4: 3338154
+g2h3: 3819456
+h1f1: 3685756
+h1g1: 3989454
+
+nodes 193690690 time 552 nps 350888931
+wall 0.57 s
+
+# Note (2026-10-30): the first run of this script had a typo in the Kiwipete
+# FEN, rank 3 written "2N2Q2" instead of "2N2Q1p" (the black pawn on h3 left
+# out). perft 5 of that position gave 213,222,679 nodes, against the published
+# 193,690,690 for the real one. The FEN was corrected and the script rerun;
+# the counts above are from the corrected run. Perft was right both times.

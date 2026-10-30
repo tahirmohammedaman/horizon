@@ -3,11 +3,127 @@
 In project order. Each entry: **the hook** (for the chess fan), **under the
 hood** (for the technical reader), **evidence**. See [README](README.md)
 for the rules. Entries up to G9 were mined from the studies and the
-session record on 2026-10-26.
+session record on 2026-10-26; M0–M9 were mined again on 2026-10-30 (G15).
 
 ---
 
 ## Rules and bugs
+
+### Magic numbers, found once
+
+**The hook.** To know where a rook or a bishop can go, the engine uses a
+trick that really is called *magic*. Each square has a special 64-bit
+number. Multiply it by the pieces standing in the way, keep the top few
+bits, and you get the page of a lookup table where the answer is already
+written. Nobody knows a formula for these numbers. You find them by trying
+random ones until one works. Horizon used to do that search every time it
+started, which took 166 milliseconds. Now the numbers are found once and
+written into the source code, and setting up the tables takes 6 ms.
+
+**Under the hood.** A rook on a1 has 12 squares whose occupancy matters,
+so 4,096 blocker patterns. A magic is good if `(blockers × magic) >> (64 −
+12)` sends every pattern to a slot holding the right attack set, with
+collisions allowed only between patterns that give the same answer. The
+constants live in `magic_numbers.h` (regenerate with
+`scripts/gen_magics.sh`). If an embedded constant ever fails its collision
+check, the engine falls back to the search, so a bad constant costs speed,
+not correctness. `attacks_test` compares the tables against a sliding
+attack written independently, over every occupancy subset. The reason
+written down at the time (D15) was the test harness, which would start
+engines over and over. The harness built the next day starts three
+engines per worker and reuses them for every game, so that reason mostly
+went away. The saving still applies to every one-shot command (`perft`,
+`bench`, each CI test binary). Measured today, a full start, `uci` and
+`quit` through a pipe takes 0.02 s of wall time. On CPUs with a fast PEXT
+instruction a compile-time option gathers the bits in hardware instead of
+multiplying (D14). Both builds give the same bench signature.
+
+**Evidence.** `engine/include/horizon/magic_numbers.h`,
+`scripts/gen_magics.sh`, `tests/attacks_test.cpp`; D14, D15;
+[`raw/g15-perft-and-startup.log`](../results/raw/g15-perft-and-startup.log)
+([script](../results/raw/g15-perft-and-startup.sh)).
+
+### Two characters that hid every header
+
+**The hook.** Early on, every one of the engine's header files vanished
+from version control, with no error. The cause was one line in the file
+that tells git what to ignore: `horizon`, meant for the compiled program.
+It also matched the folder `engine/include/horizon/`, where all the
+headers live. The fix was two characters: `/horizon`.
+
+**Under the hood.** An unanchored `.gitignore` pattern matches a name at
+any depth, files and directories alike. The fix anchors it to the repo
+root, and a comment in `.gitignore` explains why, so nobody "tidies" it
+back. The same days produced its C++ cousin: `Bitboard | Square` was
+overloaded but `Square | Bitboard` was not, so `SQ_B2 | bb` quietly turned
+the square into the integer 9 and OR-ed in the *index*. Both were silent:
+nothing crashed, the wrong thing simply happened.
+
+**Evidence.** `.gitignore` (the "Anchored to the repo root" comment); HISTORY
+"Bugs found and fixed" #1–2.
+
+### Counting to 3,195,901,860
+
+**The hook.** How do you check that a program knows every rule of chess:
+castling, en passant, promotion, never walking into check? You make it
+count. From the starting position there are 20 legal first moves, 400
+positions after one move each, 8,902 after three plies, and
+**3,195,901,860 after seven** (four moves for White, three for Black).
+Other programs worked these numbers out long ago and they all agree. Get
+one rule slightly wrong and some count, at some depth, comes out
+different. Horizon's counts are exact. On one core of a laptop, seven
+plies takes **10.8 seconds**. The counts are so sensitive that they caught
+a mistake of mine during this write-up: I typed a standard test position
+with one black pawn missing and got 213,222,679 where the published
+answer is 193,690,690.
+
+**Under the hood.** *Perft* (performance test) walks the full legal move
+tree to a fixed depth and counts the leaves. Horizon checks the six
+Chess Programming Wiki positions and the TalkChess edge cases at their
+published depths, with the hash table on and off. Agreement between the
+two says the Zobrist key really is a function of the position, which the
+transposition table relies on. A count is a checksum, though, and two
+errors can cancel. So a second move generator was written from scratch
+for the tests: a plain 8×8 array with no bitboards, which decides
+legality by making the move and asking whether the king is attacked.
+It is compared with the engine move by move, node by node, to depth 3.
+The `horizon perft` command uses no hash table and counts the last ply's
+moves without playing them: 297.5 M leaves per second here, and
+Kiwipete's depth 5 in 0.57 s. "Perft gates everything" is a project rule,
+and still perft passed while the castling bug below was live, because
+no published position has the enemy king where that bug needs it.
+
+**Evidence.** `tests/perft_test.cpp` (the counts), `tests/movegen_test.cpp`
+(the reference generator), `engine/include/horizon/perft.h`;
+[`raw/g15-perft-and-startup.log`](../results/raw/g15-perft-and-startup.log)
+(timings, and the typo).
+
+### The referee who doesn't know the rules
+
+**The hook.** Engine matches need a referee to check every move and say
+when the game is over. Horizon's referee knows no chess at all. It asks
+the engine. Before each move it asks a third copy of the engine for the
+list of legal moves, and checks that the move played is on it. After
+each move it asks whether the game has ended. The first game played this
+way went 206 half-moves and ended in checkmate. It is why "zero illegal
+moves" in the results is a measurement, not a hope.
+
+**Under the hood.** One rule set, in the engine, used by everyone (D5):
+legal moves come from the referee's `perft 1` (the divide output *is* the
+legal move list), and the terminal state from a `status` command that
+reports checkmate, stalemate and the three draw rules (D18). The harness,
+the backend and the web page all ask the engine, so none of them can
+disagree with it, and "no chess libraries" holds outside the engine too.
+The design paid for itself quickly. When the castling bug made the
+engine crash, the harness printed the exact game. The opening books are
+random walks drawn by the referee and screened by its own search (D28).
+The web page works the same way: it reads only which piece stands where
+from the position string. The engine gained a `moves` command because
+writing a move in chess notation (SAN) requires knowing every legal
+move, and that would have been a second rules engine in the browser.
+
+**Evidence.** `testing/horizon_testing/match.py`, `pool.py`; D5, D18, D21;
+[`studies/bugs-found-by-playing.md`](../results/studies/bugs-found-by-playing.md).
 
 ### The castling move that forgot it gave check
 
@@ -154,6 +270,34 @@ from +13 to +9.3 ± 6.7, which took **7142 games** to resolve, more than any
 
 **Evidence.** [`studies/m5-search-ablation.md`](../results/studies/m5-search-ablation.md), "the prediction checked"; ledger rows 34–38.
 
+### The mirror image that took three times as long
+
+**The hook.** Two endgames, each a mirror image of the other: a king and
+rook against a lone king, the same mate in two. The engine scores both at
+exactly the same value. In one it finds the mate in two by looking four
+half-moves ahead. In the mirror image it needs **eleven**. Along the way it
+finds a mate in three at depth 5 and keeps it, because the faster mate
+is hidden from it until depth 11. And until a test caught it, the engine
+didn't even keep looking: it stopped searching the moment it saw any
+mate.
+
+**Under the hood.** Two separate things. First, the early stop: iterative
+deepening quit at the first mate score, on the reasoning that a forced
+mate can't be improved on. A shorter one can, and the pruning that makes
+the search fast is exactly what hides it. Now `go depth 12` means twelve,
+which matters because fixed depth defines the bench signature and many of
+the tests. Second, the asymmetry. The evaluation is mirror-symmetric (a
+test checks it on fifteen positions), but the order the moves are
+generated in is not. Ties between equally good moves break differently,
+and with pruning, a different order means a different tree. The test
+pins both depths, 4 and 11, with the reason in a comment. The bug was
+found in M7: a mate test that had passed since M3 failed under the new
+evaluation.
+
+**Evidence.** `tests/search_test.cpp` (the two mate cases, and "search
+completes the depth it was asked for, mate or not");
+[`studies/bugs-found-by-playing.md`](../results/studies/bugs-found-by-playing.md), Engine.
+
 ---
 
 ## Teaching it chess by hand (HorizonClassic)
@@ -256,6 +400,36 @@ minutes. It proposed three single-digit changes and failed its own SPRT
 
 ## Measuring honestly
 
+### Stopping as soon as you know
+
+**The hook.** Is a new idea worth keeping? The old way was to play 500
+games and see. That took twenty minutes and often ended with "can't
+tell". Horizon's referee now keeps score as it goes and stops the moment
+the answer is clear either way. The first time it ran, on the null-move
+trick, it stopped after 1,276 games with **+46 Elo, accepted**. The old
+500-game test had said +40 ± 28: the same answer, but too blurry to act
+on. Once the test ran on every core, a thousand games took **107
+seconds**.
+
+**Under the hood.** A *sequential probability ratio test* (SPRT): after
+each pair of games, compare how likely the results are if the gain is 0
+Elo against 5 Elo, and stop when the log-likelihood ratio crosses ±2.94
+(5% error each way). Games are scored in pairs (one opening, each colour
+once), five outcomes a pair, the *pentanomial*, because a pair is the
+independent unit and single games are not (D26). A wrong LLR still prints
+plausible numbers, so the statistics were checked by simulation: 1,000
+tests per setting against a known truth gave error rates of 4.3% and 4.0%
+against a nominal 5%. Throughput went from 0.42 to 2.8 games a second.
+Part of that came from ten workers. The rest came from fixing the tuning
+build, which had been compiled with no optimisation at all (D27). One
+piece nobody planned turned out to matter most: an ordinary process pool
+can't stop early, because its feeder hands out every task at once, so
+`pool.py` was written to stream pairs and stop when told.
+
+**Evidence.** Ledger rows 6, 10 and 17 ([`ledger.md`](../results/ledger.md));
+[`results/README.md`](../results/README.md), "Method";
+`testing/horizon_testing/sprt.py`, `pool.py`, `testing/test_stats.py --slow`; D26, D27.
+
 ### Exactly 50%: the experiment that measured nothing
 
 **The hook.** Two careful 500-game experiments came back at exactly 50.0%,
@@ -309,6 +483,50 @@ reports scripted scores, which drives the adjudication tests. Mutations
 were all caught.
 
 **Evidence.** [`results/README.md`](../results/README.md), "Method"; `testing/test_harness.py`.
+
+### Throwing away the evidence to report it
+
+**The hook.** The referee had two bugs of its own. Its tests found both
+before any result depended on them. In the first, game results were
+filed under the wrong opening, so the score was right but no game could
+be replayed. In the second, when every engine crashed, the referee
+announced "the engines crashed" and threw away the crash reports it had
+already collected. It destroyed the evidence in order to report that
+there was some.
+
+**Under the hood.** `iter_pairs` yields in *completion* order, and the
+worker used its own counter as the opening index. Paired openings make
+the score order-independent, so nothing numeric looked wrong. The fix
+returns the index a pair was played from. The second: when all workers
+died, the pool raised an exception and the collected failure reports
+went with it. Both were caught by `test_harness.py`, which drives real
+engine processes and a deliberately broken one.
+
+**Evidence.** [`studies/bugs-found-by-playing.md`](../results/studies/bugs-found-by-playing.md),
+"Harness and tooling"; `testing/test_harness.py`.
+
+### The logs that were wiped overnight
+
+**The hook.** At the end of the classical engine's last milestone, the
+detailed logs of eight experiments were written to a temporary
+folder. The folder was cleared when the session restarted. The final
+scores survived only because they had been printed in the conversation.
+Three of those runs' wall times are now "not recorded" for good. From
+that day on, every measurement has been written to a permanent results
+record the same day it is made, and that record is what this site is
+built from.
+
+**Under the hood.** The surviving summaries were copied verbatim from the
+transcript into `raw/2026-09-21-m9-close-summaries.txt`, each with the
+command that produced it and the binaries' bench signatures. That's the
+reason the ledger has a wall-time column with honest gaps in it. The rule
+since: raw output goes to `docs/results/raw/` or `data/`, never only to a
+scratch directory; every match is a ledger row; long jobs go in the
+timeline with their machine and duration; and a number that wasn't
+measured is written "not recorded", never estimated.
+
+**Evidence.** [`raw/2026-09-21-m9-close-summaries.txt`](../results/raw/2026-09-21-m9-close-summaries.txt);
+[`results/README.md`](../results/README.md); [`ledger.md`](../results/ledger.md) rows 38–45.
 
 ### The draws that were really a win and a loss
 

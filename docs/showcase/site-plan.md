@@ -1,0 +1,186 @@
+# The showcase site: plan
+
+Written in G15 (2026-10-30), to be built in G17 and published in G18. The
+user's choices and their reasons are D53. The material is everything else
+in this folder and in `docs/results/`. The site makes it readable; it
+doesn't add claims of its own.
+
+## What was decided (D53)
+
+| question | choice | consequence for the build |
+|---|---|---|
+| form | **Astro, a custom layout** | chapters are long-form MDX pages, not a manual; positions are interactive inline |
+| hosting | **Cloudflare Pages, repo stays private** | built locally, uploaded with `wrangler pages deploy`; nothing on the site may link into the repo |
+| clips | **web-size mp4s on the site** | re-encoded from the 1440p masters, outside git, uploaded with the build |
+| evidence | **the site carries its own evidence** | the build copies `docs/results/`, renders every cited source file, and publishes the cited decisions |
+
+## How it is built
+
+A new `site/` (Astro, its own `package.json`; node 20 via fnm as for `web/`).
+It is separate from `web/`, which is the play app and needs the backend.
+The site is static.
+
+**One source of truth.** The prose and facts stay where they are kept now:
+`stories.md`, `games.md`, `recordings.md`, `docs/results/**`. The site reads
+them at build time:
+
+- A loader splits `stories.md` at each `### ` into one entry per story
+  (slug from the title), with its three layers. Chapters are MDX files in
+  `site/src/chapters/` that hold only the connecting prose and place
+  components: `<Story slug>`, `<Game file n>`, `<Clip name>`, `<Position fen>`,
+  `<Chart>`. A story is fixed once in `stories.md` and every page follows.
+- Fan and technical reader: the hook is always shown and "Under the hood"
+  opens under it (a `<details>`, open by default on wide screens, a choice
+  for G17). Evidence is a row of links at the foot of each story.
+
+**Evidence that resolves (the honesty rule, on a private repo).**
+
+- `docs/results/` is copied to `/evidence/results/`. Markdown (ledger,
+  studies, datasets, timeline) is rendered as pages. Logs and scripts are
+  served as text, `.jsonl.gz` as downloads, and the replay `.html` pages
+  as they are.
+- Links are rewritten: `../results/X` becomes `/evidence/results/X`.
+  Backticked repo paths in Evidence lines that exist on disk (e.g.
+  `tests/perft_test.cpp`) become `/source/<path>`: read-only,
+  syntax-highlighted (Shiki), with the commit they were built from.
+- `Dnn` becomes `/decisions#dnn`. The decisions page is built from a new
+  tracked `docs/showcase/decisions.md`: the cited entries only (26 today:
+  the stories cite D5, D14, D15, D18, D21, D23, D26–D28, D30, D31, D33,
+  D36–D39, D44, D45, D48, D49, D51, D52; the README and other pages add D3,
+  D4, D46, D47; plus D53), tidied for an outside reader. Machine
+  paths and session process notes come out, and the reasoning stays. It
+  is written in G17 from `docs/internal/DECISIONS.md`.
+- Four Evidence lines cite `HISTORY` (gitignored). G17 re-points each
+  one to a tracked file (mostly `studies/bugs-found-by-playing.md`) or
+  to a decision.
+- **A build check fails on any evidence link that does not resolve.**
+- **Redaction, on the copy only:** 70 files under `docs/results/` and
+  `docs/showcase/` hold local paths or the WSL user name
+  (`C:\Users\…`, `/mnt/c/Users/…`). The copy step rewrites them to
+  `<repo>` / `<home>`; the originals are never edited. G18 greps the
+  final `dist/` for any that slipped through before uploading.
+
+**Boards.** A position is drawn by the existing `web/src/board/Board.tsx`
+(it reads only the placement field of a FEN, no rules) as a React island.
+Whole games use the replay pages that `testing/export_games.py` already
+makes (self-contained, 0.3–0.8 MB each), linked or framed per game. They
+have no deep link to one game yet, so G17 adds `#game-N`.
+
+**Clips.** `site/scripts/encode-clips.sh` (WSL, the Windows ffmpeg as
+`record_run.sh` uses) reads `$HORIZON_MEDIA_DIR/*/*.mp4` and writes
+`site/media/<name>.mp4` (gitignored): 1920×1080, H.264, CRF about 24,
+`+faststart`, no audio. Plus a poster from the **last** frame, because
+several clips end on their result ("hold the last frame"). Cloudflare
+Pages takes at most 25 MiB a file. The masters are 1440p CRF 16 and only
+one is over today (`g13-sprt-live`, 30.6 MB); every clip is checked after
+encoding.
+
+**Charts.** Drawn at build time as inline SVG from numbers that each cite
+a ledger row (load the `dataviz` skill first). Candidates: the rating
+ladder (M3 → M9 → gen0 → gen2 → the anchor); M5's nodes at depth 7, on a log
+scale; the five tricks alone against together; the M7 term ladder;
+training loss curves from the raw logs; Classic against NN three ways,
+NPS beside each.
+
+**Deploy (G18, with the user's OK each time).** `npx wrangler login`
+(interactive: the user runs it with `!`), then
+`npx wrangler pages deploy site/dist --project-name horizon` from Windows.
+No CI deploy, because the mp4s are not in git.
+
+## The site map
+
+- **Home.** The pitch in one screen: two engines, one search, only the
+  evaluation differs. HorizonNN about 3198 and HorizonClassic about 2800
+  on CCRL Blitz (±~100 calibration); +527 ± 44 at equal time; NPS 1.04×.
+  The hero is the `g14-movetime-live` clip.
+- **Chapters 1–10** (below), each a single long page.
+- **Games**: every game in `games.md`, by chapter, each with its board and
+  replay link.
+- **Clips**: every row of `recordings.md`, with the poster, length and what's
+  on screen.
+- **Evidence**: the results record (ledger, studies, timeline, datasets,
+  raw), as above.
+- **Decisions**, **Source**: as above.
+- **Method**: the honesty rules (measured, not guessed; "not recorded"),
+  how the results record and this site were kept, and how the clips were
+  filmed (D47).
+
+## Chapters
+
+Each lists its stories (titles as in `stories.md`), games (`games.md` file
+and number), replay pages, clips (`recordings.md` names) and charts. All
+41 stories have a place.
+
+1. **Two engines, one search.** The experiment: one C++ search, two
+   evaluations, so the difference between the engines is the evaluation
+   alone. What Elo is, in one paragraph, and what "+527" means as a
+   score (95.4%). Teaser clip: `g14-movetime-live`. No stories; this is
+   the frame.
+2. **Teaching a program the rules.** *Magic numbers, found once* ·
+   *Two characters that hid every header* · *Counting to 3,195,901,860* ·
+   *The referee who doesn't know the rules* · *The castling move that
+   forgot it gave check* · *The engine that played two moves late* ·
+   *Drawn one move too early*. Clip: `g15-perft-depths`. Position: the
+   castling-check position from `tests/movegen_test.cpp`. The lesson that
+   carries through the project: the bugs that mattered were found by
+   playing games, not by the unit tests.
+3. **Thinking faster by thinking less.** *Five tricks, worth more
+   together than apart* · *A prediction that came true* · *The mirror
+   image that took three times as long*. Charts: nodes at depth 7 (72.4M →
+   11.6M → 198k); the ablation bars. Positions: the mirror pair side by
+   side.
+4. **How do you know it's better?** *Stopping as soon as you know* ·
+   *Exactly 50%: the experiment that measured nothing* · *Random openings
+   aren't fair* · *Testing the testers* · *Throwing away the evidence to
+   report it* · *The logs that were wiped overnight* · *The draws that were
+   really a win and a loss*. Clip: `g11-sprt-live` (the LLR crossing its
+   bound). A small explainer of pairs and the pentanomial.
+5. **What a chess player knows (HorizonClassic).** *Knowing where pieces
+   belong is worth 337 Elo* · *King safety made it 255 Elo worse* · *The
+   tuner that believed a hundred positions* · *The number that looked like
+   a bug and won* · *The bitboard nobody read*. Chart: the M7 term ladder,
+   then M9 (+37 ceiling → +112.6). Clip: none (pre-recording); see the shot
+   list's re-run ideas.
+6. **A net that learned from Stockfish's homework (gen0).** *Thirty-five
+   pieces on a chessboard* · *A net that learned from Stockfish's homework*
+   · *It sees it coming six moves earlier* · *Is the fast engine computing
+   the same thing as the trainer?* · *The GPU was waiting for the CPU*.
+   Games: `20k` 599, 7, 119; `50ms` 446, 958, 299. Replays:
+   `studies/gen0-replays.html`. Clips: `gen0-train-timelapse`,
+   `gen0-gpu-starved`, `g11-parity`. Chart: gen0's loss curve.
+7. **Learning from itself (self-play).** *1.5 million games against
+   itself* · *A queen up, and it can't win* · *It would rather have a rook*
+   · *The child beats the parent* · *The child plays itself* · *The
+   grandchild barely beats the child* · *Learning to push the king into the
+   corner* · and, as a "behind the camera" aside, *The film that lasted a
+   tenth of a second*. Games: `gen1` 83843, 69469, 20735; `g1-20k` 599
+   (the same thirteen moves, one generation later, beside gen0's);
+   `g1-50ms` 319; `gen2` 442256; `sprt` 859, 1339–1340. Replays:
+   `gen1-replays.html`, `gen2-replays.html`. Clips: `gen1-selfplay-viewer`,
+   `gen1-htop-datagen`, `g10-game-83843`, `g10-promotion-probe` /
+   `g11-promotion-probe-held` / `g13-promotion-probe` (the rook preference
+   fading over three nets), `g10-fix-lone-king`, `gen1-train-live`,
+   `gen1-gpu-live` (beside `gen0-gpu-starved`), `g11-sprt-live`,
+   `g11-classic-live`, `gen2-htop-datagen`, `g12-game-442256`,
+   `gen2-train-timelapse`, `g13-sprt-live`, `g13-movetime-live`,
+   `g13-parity`. Chart: Elo by generation.
+8. **Meeting Stockfish.** *The impostor* · *3200: the first real number* ·
+   *The queen that wanted to die* · *Knowing when to stop*. Replays:
+   `rating-anchor-replays.html`. Clips: `g13-scout-nn-sf3190` then
+   `g13-scout-gen2-sf3190` (the before and after), `g13-anchor-nn-live`.
+   Chart: the anchor fit with its error bars.
+9. **The comparison.** *Same speed, one move deeper, 527 points stronger*
+   · *The opening that hands over the king*. Games: `cmp-50ms` 820,
+   `cmp-5k` 352. Replays: `comparison-replays.html`. Clips:
+   `g14-movetime-live`, `g14-game-820`. Chart: three ways (time, nodes,
+   depth) with NPS.
+10. **The road not taken.** No endgame solver in the engines (D52), and
+    what one would have shown. Written in G16; its story and clips land
+    here.
+
+## Open for G17
+
+- Whether "Under the hood" starts open or closed.
+- The look: the video's house style (the dark theme, JetBrains Mono) as
+  the site's base keeps the clips and the pages one piece. Decide with
+  the user from a first page.

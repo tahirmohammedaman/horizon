@@ -12,6 +12,8 @@ from memory at the end (D46).
 | [`stories.md`](stories.md) | the story bank: surprising results, bugs, failed ideas, discoveries, one entry each, in project order |
 | [`games.md`](games.md) | games worth showing, verified by hand, with their move lists and where the full record lives |
 | [`recordings.md`](recordings.md) | footage for the planned video: terminal recordings of real runs, their sources in [`recordings/`](recordings/) (D47) |
+| [`site-plan.md`](site-plan.md) | the plan for the public site (D53): how it's built, the chapters, which story, game and clip goes where |
+| [`video-shotlist.md`](video-shotlist.md) | the video, act by act: the footage that exists, the graphics to make, the re-runs still possible |
 
 ## How an entry is written
 
@@ -52,25 +54,8 @@ truthfully beats a better one embellished.
   draws them from the log), Elo by generation, the eval graph of a
   favourite game.
 
-## A possible shape for the site
+## The shape of the site
 
-A draft, to be revised as the project grows:
-
-1. **Two engines, one brain stem.** Why the same search with two
-   evaluations makes a fair experiment (D3, D4).
-2. **Teaching a program the rules.** Perft, and the bugs perft could not
-   see.
-3. **Thinking faster by thinking less.** Search, pruning, and the five
-   tricks that are worth more together than apart.
-4. **What a chess player knows.** Building the handcrafted evaluation one
-   SPRT at a time, the king-safety disaster, the tuner that overfitted to a
-   hundred positions.
-5. **How do you know it's better?** Paired openings, the pentanomial, the
-   SPRT, and the experiments that silently measured nothing.
-6. **A net that learned from Stockfish's homework.** gen0: distillation,
-   quantisation, parity, and +350 Elo nobody expected.
-7. **Learning from itself.** Self-play generations, λ, and whether each net
-   beats the last (M12).
-8. **The comparison.** Classic against NN at equal time, nodes and depth
-   (M15).
-9. **The games.** The best of them, replayable.
+Decided in G15 (D53): ten chapters, from the rules to the comparison and
+the road not taken, each with its stories, games, replays and clips. See
+[`site-plan.md`](site-plan.md).
