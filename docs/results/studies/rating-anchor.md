@@ -37,10 +37,10 @@ rest of the week can be chosen on real numbers.
 
 | engine | level | games | score | Elo vs level | rating |
 |---|---|---|---|---|---|
-| gen2 | 3006 | 150 | +92 =44 −14, 76.0% | +200 ± 53 | 3206 ± 53 |
-| gen2 | 3190 | 150 | +41 =70 −39, 50.7% | +5 ± 33 | 3195 ± 33 |
-| Classic | 2625 | 150 | +96 =35 −19, 75.7% | +197 ± 61 | 2822 ± 61 |
-| Classic | 2925 | 150 | +23 =46 −81, 30.7% | −142 ± 54 | 2783 ± 54 |
+| gen2 | 3006 | 150 | +101 =26 −23, 76.0% | +200 ± 53 | 3206 ± 53 |
+| gen2 | 3190 | 150 | +44 =64 −42, 50.7% | +5 ± 33 | 3195 ± 33 |
+| Classic | 2625 | 150 | +107 =13 −30, 75.7% | +197 ± 61 | 2822 ± 61 |
+| Classic | 2925 | 150 | +33 =26 −91, 30.7% | −142 ± 54 | 2783 ± 54 |
 
 **HorizonNN (gen2): about 3198 CCRL Blitz** (±28 statistical, ±~100
 calibration). **HorizonClassic: about 2800** (±41, ±~100). The two levels

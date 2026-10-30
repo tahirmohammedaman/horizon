@@ -1,0 +1,24 @@
+data/g14-movetime-games.jsonl: 1000 games, 110.8 plies a game (median 106); {'checkmate': 948, 'draw-repetition': 29, 'draw-fifty': 14, 'move limit': 4, 'draw-material': 4, 'stalemate': 1}
+  Classic    55194 moves  depth mean 12.39 median 12.0  think mean    37.0 ms median   41.0 ms  total   2041.0 s
+  gen2       55643 moves  depth mean 12.76 median 13.0  think mean    36.8 ms median   41.0 ms  total   2049.1 s
+data/g14-clock-games.jsonl: 1000 games, 112.4 plies a game (median 111); {'checkmate': 948, 'draw-repetition': 37, 'draw-fifty': 9, 'draw-material': 5, 'move limit': 1}
+  Classic    55966 moves  depth mean 15.31 median 16.0  think mean   254.6 ms median  192.0 ms  total  14246.3 s
+  gen2       56407 moves  depth mean 15.85 median 17.0  think mean   251.7 ms median  193.0 ms  total  14199.8 s
+data/g14-nodes5k-games.jsonl: 1000 games, 104.8 plies a game (median 99); {'checkmate': 971, 'draw-repetition': 13, 'draw-fifty': 13, 'draw-material': 3}
+  Classic    52192 moves  depth mean 12.33 median  7.0  think mean     4.3 ms median    4.0 ms  total    226.8 s
+  gen2       52647 moves  depth mean 11.25 median  7.0  think mean     4.6 ms median    4.0 ms  total    244.6 s
+docs/results/raw/g13-classic-games.jsonl.gz: 1000 games, 104.6 plies a game (median 102); {'checkmate': 975, 'draw-repetition': 10, 'draw-fifty': 7, 'draw-material': 6, 'move limit': 2}
+  Classic    52047 moves  depth mean 17.77 median  9.0  think mean    10.4 ms median   11.0 ms  total    541.8 s
+  gen2       52512 moves  depth mean 18.82 median 10.0  think mean    11.9 ms median   12.0 ms  total    623.0 s
+data/g14-nodes100k-games.jsonl: 1000 games, 106.9 plies a game (median 103); {'checkmate': 959, 'draw-repetition': 16, 'draw-fifty': 12, 'draw-material': 10, 'move limit': 3}
+  Classic    53228 moves  depth mean 22.49 median 12.0  think mean    47.5 ms median   47.0 ms  total   2529.8 s
+  gen2       53690 moves  depth mean 23.42 median 13.0  think mean    54.2 ms median   54.0 ms  total   2911.9 s
+data/g14-depth6-games.jsonl: 1000 games, 118.4 plies a game (median 112); {'checkmate': 950, 'draw-repetition': 23, 'draw-fifty': 16, 'draw-material': 8, 'move limit': 2, 'stalemate': 1}
+  Classic    58981 moves  depth mean  6.00 median  6.0  think mean     3.0 ms median    3.0 ms  total    179.1 s
+  gen2       59405 moves  depth mean  6.00 median  6.0  think mean     2.8 ms median    2.0 ms  total    165.8 s
+data/g14-depth8-games.jsonl: 1000 games, 115.3 plies a game (median 112); {'checkmate': 951, 'draw-repetition': 25, 'draw-fifty': 14, 'draw-material': 6, 'move limit': 4}
+  Classic    57454 moves  depth mean  8.00 median  8.0  think mean     6.6 ms median    5.0 ms  total    379.7 s
+  gen2       57896 moves  depth mean  8.00 median  8.0  think mean     5.5 ms median    4.0 ms  total    318.9 s
+data/g14-depth10-games.jsonl: 1000 games, 115.4 plies a game (median 114); {'checkmate': 953, 'draw-repetition': 28, 'draw-fifty': 11, 'draw-material': 5, 'stalemate': 2, 'move limit': 1}
+  Classic    57486 moves  depth mean 10.00 median 10.0  think mean    17.6 ms median   12.0 ms  total   1011.0 s
+  gen2       57923 moves  depth mean 10.00 median 10.0  think mean    13.1 ms median    9.0 ms  total    756.3 s

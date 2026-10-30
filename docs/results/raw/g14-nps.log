@@ -1,0 +1,16 @@
+load before: 1.10 0.47 0.18 1/284 274
+data/bin/g14_1176c5d + nets/gen2/final.hnn, 2026-10-30T16:12:52+03:00
+data/bin/g14_1176c5d, 16 bench positions, depth 13, 5 rounds
+
+  round 1  Classic     3977846 nodes    1076 ms      3697 knps
+  round 1  NNUE        2241197 nodes     625 ms      3586 knps
+  round 2  Classic     3977846 nodes    1105 ms      3600 knps
+  round 2  NNUE        2241197 nodes     638 ms      3513 knps
+  round 3  Classic     3977846 nodes    1041 ms      3821 knps
+  round 3  NNUE        2241197 nodes     636 ms      3524 knps
+  round 4  Classic     3977846 nodes    1071 ms      3714 knps
+  round 4  NNUE        2241197 nodes     629 ms      3563 knps
+  round 5  Classic     3977846 nodes    1134 ms      3508 knps
+  round 5  NNUE        2241197 nodes     610 ms      3674 knps
+
+median  Classic 3697 knps   NNUE 3563 knps   Classic/NNUE = 1.04x

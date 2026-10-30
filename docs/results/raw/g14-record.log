@@ -1,0 +1,4 @@
+record_run: recording g14-movetime-live for 120s (140x34) -> /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g14-movetime-live
+record_run: /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g14-movetime-live/g14-movetime-live.cast (no video yet)
+record_run: docs/showcase/recordings/2026-10-30-g14-movetime-live.cast.gz, and a row in docs/showcase/recordings.md
+/mnt/c/Users/tahir/projects/horizon/data/g14-compare.sh: line 46: $5: unbound variable

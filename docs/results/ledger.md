@@ -13,6 +13,16 @@ Columns: **A vs B** is what was compared (A's gain over B). **Kind:** `match`
 and **c** the number of concurrent game pairs, where recorded ("—" = not
 recorded). Raw output for most rows is in [`raw/`](raw/).
 
+**Game counts (+wins =draws −losses), corrected in G14.** Until G14 the
+runners printed that line from the pentanomial, which can't tell a
+win-and-loss pair from a double draw and splits that bucket half and half,
+so it overstated draws. Rows 52–73 copied it; they now show the games as
+played, recounted from the archived games files
+([`raw/g14-recount.log`](raw/g14-recount.log), script `raw/g14-recount.py`).
+Rows 47–48 were already counted from the games. Earlier rows have no
+games files and keep what was printed. Elo, score and pentanomial never
+depended on the line and are unchanged.
+
 ## M3–M5 — search (2026-09-19)
 
 | # | A vs B | kind | games | Elo | verdict | time | notes |
@@ -141,13 +151,13 @@ One binary, `data/bin/g14_5d599f9` (G14 Release at `5d599f9`, bench
 | # | A vs B | kind | games | Elo | verdict | time | c | notes |
 |---|---|---|---|---|---|---|---|---|
 | 51 | G14 Release vs `g14_1176c5d` (the same engine), **adjudicated**, 3,000 nodes | SPRT [0, 5] | 8 | no interval (4 pairs, all LW/DD) | smoke only | 4 s | 2 | tool test of `run_sprt.py --adjudicate --games`, not a measurement; run beside the gen1 datagen. Games +3 =2 −3; endings 4 adjudicated resign, 2 checkmate, 2 fifty-move. [raw](raw/g9-sprt-smoke.log) |
-| 52 | **M12 gate, gen1**: gen1 vs gen0, **adjudicated**, 20k nodes, binary `g14_1176c5d` (bench 3977846) | SPRT [0, 5] | 490 | **+106.0 ± 24.5** (64.8%), LLR +2.95 | **accepted ✓** | 182 s (last game ended at 62 s, see notes) | 14 | games +222 =191 −77; pentanomial LL 4 LD 37 LW/DD 64 WD 90 WW 50; endings 169 adjudicated resign, 154 checkmate, 27 adjudicated draw, 73 repetition, 44 fifty-move, 16 material, 7 move limit; 0 illegal, 0 crashes. Run unattended overnight 2026-10-28 00:35:57 (`data/night-g11.sh`), recorded live beside it (fixed nodes, so no effect). The run's last 120 s are after its last game: the pool's shutdown, not play (HISTORY G11). [log](raw/g11-sprt.log), [games](raw/g11-sprt-games.jsonl.gz) |
-| 53 | gen1 vs gen0, **equal time 50 ms/move** (the headline, D12) | match | 1000 | **+93.6 ± 16.2** (63.1%) | — | 895 s | 7 | games +432 =399 −169; pentanomial LL 11 LD 57 LW/DD 181 WD 160 WW 91; endings 651 checkmate, 209 repetition, 62 fifty-move, 48 material, 26 move limit, 4 stalemate; not adjudicated; nothing else ran beside it. [log](raw/g11-movetime.log), [games](raw/g11-movetime-games.jsonl.gz) |
-| 54 | gen1 vs Classic (M9), 20k nodes | match | 1000 | **+497.4 ± 43.2** (94.6%) | — | 85 s | 14 | games +910 =72 −18; 956 checkmates; pentanomial LL 1 LD 1 LW/DD 30 WD 41 WW 427. gen0 under the same conditions: +347.8 ± 30.0 (row 47). [log](raw/g11-classic.log), [games](raw/g11-classic-games.jsonl.gz) |
+| 52 | **M12 gate, gen1**: gen1 vs gen0, **adjudicated**, 20k nodes, binary `g14_1176c5d` (bench 3977846) | SPRT [0, 5] | 490 | **+106.0 ± 24.5** (64.8%), LLR +2.95 | **accepted ✓** | 182 s (last game ended at 62 s, see notes) | 14 | games +234 =167 −89; pentanomial LL 4 LD 37 LW/DD 64 WD 90 WW 50; endings 169 adjudicated resign, 154 checkmate, 27 adjudicated draw, 73 repetition, 44 fifty-move, 16 material, 7 move limit; 0 illegal, 0 crashes. Run unattended overnight 2026-10-28 00:35:57 (`data/night-g11.sh`), recorded live beside it (fixed nodes, so no effect). The run's last 120 s are after its last game: the pool's shutdown, not play (HISTORY G11). [log](raw/g11-sprt.log), [games](raw/g11-sprt-games.jsonl.gz) |
+| 53 | gen1 vs gen0, **equal time 50 ms/move** (the headline, D12) | match | 1000 | **+93.6 ± 16.2** (63.1%) | — | 895 s | 7 | games +457 =349 −194; pentanomial LL 11 LD 57 LW/DD 181 WD 160 WW 91; endings 651 checkmate, 209 repetition, 62 fifty-move, 48 material, 26 move limit, 4 stalemate; not adjudicated; nothing else ran beside it. [log](raw/g11-movetime.log), [games](raw/g11-movetime-games.jsonl.gz) |
+| 54 | gen1 vs Classic (M9), 20k nodes | match | 1000 | **+497.4 ± 43.2** (94.6%) | — | 85 s | 14 | games +924 =44 −32; 956 checkmates; pentanomial LL 1 LD 1 LW/DD 30 WD 41 WW 427. gen0 under the same conditions: +347.8 ± 30.0 (row 47). [log](raw/g11-classic.log), [games](raw/g11-classic-games.jsonl.gz) |
 | 55 | Classic (`g14_1176c5d`) vs **Stockfish 19** (`UCI_LimitStrength`, `UCI_Elo` 2000), **clock 5 s + 0.05 s**, adjudicated | match | 4 | no interval (2 pairs, both WW) | smoke only | 28 s | 2 | tool test of the new `--tc` clock, the multipv score fix and Stockfish as engine B (D50), not a measurement; run beside gen2 training. Games +4 =0 −0; 3 checkmate, 1 adjudicated resign; 0 illegal, 0 crashes, 0 time forfeits; mean 177 ms (Classic) and 200 ms (Stockfish) a move. 2026-10-29 (G12). [games](raw/g12-anchor-smoke-games.jsonl.gz) |
-| 56 | **M12 gate, gen2**: gen2 vs gen1, **adjudicated**, 20k nodes, binary `g14_1176c5d` (bench 3977846) | SPRT [0, 5] | 1980 | **+24.4 ± 11.9** (53.5%), LLR +2.95 | **accepted ✓** | 366 s (last game ended at 246 s) | 14 | games +666 =787 −527; pentanomial LL 75 LD 183 LW/DD 389 WD 214 WW 129; endings 1143 adjudicated resign, 248 checkmate, 135 adjudicated draw, 254 repetition, 101 fifty-move, 82 material, 15 move limit, 2 stalemate; 0 illegal, 0 crashes. 2026-10-30 09:32:09 (`data/g13-gate.sh`), recorded live and watched beside it (fixed nodes, so no effect). The last 120 s are the pool's shutdown again (Known issues). [log](raw/g13-sprt.log), [games](raw/g13-sprt-games.jsonl.gz) |
-| 57 | gen2 vs gen1, **equal time 50 ms/move** (the headline, D12) | match | 1000 | **+10.8 ± 15.8** (51.5%) | — | 848 s | 7 | games +305 =421 −274; pentanomial LL 35 LD 105 LW/DD 199 WD 116 WW 45; endings 639 checkmate, 213 repetition, 64 fifty-move, 75 material, 8 move limit, 1 stalemate; not adjudicated. Beside it: a cast-only clip and one Windows watch window (reads the file; 7 of 16 threads were busy). Mean depth gen2 13.88, gen1 13.64, so not a speed difference. gen1 over gen0 was +93.6 here (row 53). [log](raw/g13-movetime.log), [games](raw/g13-movetime-games.jsonl.gz) |
-| 58 | gen2 vs Classic (M9), 20k nodes | match | 1000 | **+545.4 ± 50.2** (95.9%) | — | 93 s | 14 | games +932 =53 −15; 975 checkmates; pentanomial LL 0 LD 1 LW/DD 28 WD 24 WW 447. gen1 under the same conditions +497.4 ± 43.2 (row 54), gen0 +347.8 ± 30.0 (row 47). [log](raw/g13-classic.log), [games](raw/g13-classic-games.jsonl.gz) |
+| 56 | **M12 gate, gen2**: gen2 vs gen1, **adjudicated**, 20k nodes, binary `g14_1176c5d` (bench 3977846) | SPRT [0, 5] | 1980 | **+24.4 ± 11.9** (53.5%), LLR +2.95 | **accepted ✓** | 366 s (last game ended at 246 s) | 14 | games +765 =589 −626; pentanomial LL 75 LD 183 LW/DD 389 WD 214 WW 129; endings 1143 adjudicated resign, 248 checkmate, 135 adjudicated draw, 254 repetition, 101 fifty-move, 82 material, 15 move limit, 2 stalemate; 0 illegal, 0 crashes. 2026-10-30 09:32:09 (`data/g13-gate.sh`), recorded live and watched beside it (fixed nodes, so no effect). The last 120 s are the pool's shutdown again (Known issues). [log](raw/g13-sprt.log), [games](raw/g13-sprt-games.jsonl.gz) |
+| 57 | gen2 vs gen1, **equal time 50 ms/move** (the headline, D12) | match | 1000 | **+10.8 ± 15.8** (51.5%) | — | 848 s | 7 | games +335 =361 −304; pentanomial LL 35 LD 105 LW/DD 199 WD 116 WW 45; endings 639 checkmate, 213 repetition, 64 fifty-move, 75 material, 8 move limit, 1 stalemate; not adjudicated. Beside it: a cast-only clip and one Windows watch window (reads the file; 7 of 16 threads were busy). Mean depth gen2 13.88, gen1 13.64, so not a speed difference. gen1 over gen0 was +93.6 here (row 53). [log](raw/g13-movetime.log), [games](raw/g13-movetime-games.jsonl.gz) |
+| 58 | gen2 vs Classic (M9), 20k nodes | match | 1000 | **+545.4 ± 50.2** (95.9%) | — | 93 s | 14 | games +946 =25 −29; 975 checkmates; pentanomial LL 0 LD 1 LW/DD 28 WD 24 WW 447. gen1 under the same conditions +497.4 ± 43.2 (row 54), gen0 +347.8 ± 30.0 (row 47). [log](raw/g13-classic.log), [games](raw/g13-classic-games.jsonl.gz) |
 
 **Rating scout vs Stockfish 19 (G13, D50), 2026-10-30.** Every row: engine
 A `g14_1176c5d`, 1 thread, 64 MB; B Stockfish 19 (`sf_19`) with
@@ -162,16 +172,16 @@ Blitz, **±~100 calibration error on top**, D50). Files:
 
 | # | A vs B | type | games | Elo vs level | verdict | wall | conc. | notes |
 |---|---|---|---|---|---|---|---|---|
-| 59 | Classic vs SF `UCI_Elo` 2200 | match | 40 | +358.8 ± 200.6 (88.8%) → 2559 ± 201 | scout | 2 min 57 s | 7 | +33 =5 −2; LW/DD 4 WD 1 WW 15; mean 286 ms a move (SF 316) |
-| 60 | Classic vs SF 2500 | match | 40 | +338.0 ± 170.6 (87.5%) → 2838 ± 171 | scout | 2 min 59 s | 7 | +32 =6 −2; mean 288 ms (SF 314) |
-| 61 | Classic vs SF 2800 | match | 40 | +0.0 ± 85.1 (50.0%) → 2800 ± 85 | scout | 3 min 29 s | 7 | +12 =16 −12; LL 2 LD 4 LW/DD 8 WD 4 WW 2; mean 223 ms (SF 230) |
+| 59 | Classic vs SF `UCI_Elo` 2200 | match | 40 | +358.8 ± 200.6 (88.8%) → 2559 ± 201 | scout | 2 min 57 s | 7 | +35 =1 −4; LW/DD 4 WD 1 WW 15; mean 286 ms a move (SF 316) |
+| 60 | Classic vs SF 2500 | match | 40 | +338.0 ± 170.6 (87.5%) → 2838 ± 171 | scout | 2 min 59 s | 7 | +34 =2 −4; mean 288 ms (SF 314) |
+| 61 | Classic vs SF 2800 | match | 40 | +0.0 ± 85.1 (50.0%) → 2800 ± 85 | scout | 3 min 29 s | 7 | +15 =10 −15; LL 2 LD 4 LW/DD 8 WD 4 WW 2; mean 223 ms (SF 230) |
 | 62 | Classic vs SF 3100 | match | 40 | −338.0 ± 215.0 (12.5%) → 2762 ± 215 | scout | 3 min 33 s | 7 | +2 =6 −32; mean 237 ms (SF 245) |
-| 63 | **gen2** vs SF 3190 | match | 40 | −26.1 ± 79.0 (46.2%) → 3164 ± 79 | scout | 3 min 57 s | 7 | +10 =17 −13; LL 2 LD 5 LW/DD 8 WD 4 WW 1; mean 219 ms (SF 222). Same seed (1304) and openings as row 67 |
-| 64 | gen2 vs SF 3100 | match | 40 | +43.7 ± 78.2 (56.2%) → 3144 ± 78 | scout | 3 min 53 s | 7 | +14 =17 −9; mean 220 ms (SF 224). Same openings as row 68 |
-| 65 | gen2 vs SF 2800 | match | 40 | +407.3 ± 280.0 (91.2%) → 3207 ± 280 | scout | 3 min 1 s | 7 | +34 =5 −1; mean 286 ms (SF 303) |
+| 63 | **gen2** vs SF 3190 | match | 40 | −26.1 ± 79.0 (46.2%) → 3164 ± 79 | scout | 3 min 57 s | 7 | +11 =15 −14; LL 2 LD 5 LW/DD 8 WD 4 WW 1; mean 219 ms (SF 222). Same seed (1304) and openings as row 67 |
+| 64 | gen2 vs SF 3100 | match | 40 | +43.7 ± 78.2 (56.2%) → 3144 ± 78 | scout | 3 min 53 s | 7 | +16 =13 −11; mean 220 ms (SF 224). Same openings as row 68 |
+| 65 | gen2 vs SF 2800 | match | 40 | +407.3 ± 280.0 (91.2%) → 3207 ± 280 | scout | 3 min 1 s | 7 | +36 =1 −3; mean 286 ms (SF 303) |
 | 66 | gen2 vs SF 2500 | match | 40 | no finite Elo (100%) | scout | 2 min 39 s | 7 | +40 =0 −0; too far below to place |
-| 67 | ~~"nn" vs SF 3190~~ **invalid: was Classic** | match | 40 | (7.5%) | **invalid** | 3 min 26 s | 7 | +1 =4 −35. `data/g13-anchor.sh` sent `EvalMode=NNUE` before `EvalFile`; the engine refused the mode ("needs a net; set EvalFile first"), then loaded the net and kept evaluating with Classic ([probe](raw/g13-option-order.log)). Kept as a control: Classic on gen2's openings. Files `raw/g13-anchor-scout-invalid-*` |
-| 68 | ~~"nn" vs SF 3100~~ **invalid: was Classic** | match | 40 | (7.5%) | **invalid** | 3 min 26 s | 7 | +0 =6 −34; as row 67 |
+| 67 | ~~"nn" vs SF 3190~~ **invalid: was Classic** | match | 40 | (7.5%) | **invalid** | 3 min 26 s | 7 | +2 =2 −36. `data/g13-anchor.sh` sent `EvalMode=NNUE` before `EvalFile`; the engine refused the mode ("needs a net; set EvalFile first"), then loaded the net and kept evaluating with Classic ([probe](raw/g13-option-order.log)). Kept as a control: Classic on gen2's openings. Files `raw/g13-anchor-scout-invalid-*` |
+| 68 | ~~"nn" vs SF 3100~~ **invalid: was Classic** | match | 40 | (7.5%) | **invalid** | 3 min 26 s | 7 | +1 =4 −35; as row 67 |
 | 69 | ~~"nn" vs SF 2800~~ **invalid, stopped** | match | 0 | — | **invalid** | ~25 s | 7 | stopped once the cause was found, before any game ended |
 
 Scout estimate (`anchor_rating.py`, all valid levels): **Classic about
@@ -189,16 +199,38 @@ win/loss, think time) [`raw/g13-anchor-details.log`](raw/g13-anchor-details.log)
 
 | # | A vs B | type | games | Elo vs level | verdict | wall | conc. | notes |
 |---|---|---|---|---|---|---|---|---|
-| 70 | **gen2** vs SF `UCI_Elo` 3006 | match | 150 | +200.2 ± 53.1 (76.0%) → **3206 ± 53** | anchor | 1 h 14 min | 7 | +92 =44 −14; LL 0 LD 5 LW/DD 19 WD 19 WW 32; endings 119 adjudicated resign, 5 checkmate, 10 adjudicated draw, 4 stalemate, 6 repetition; mean 1408 ms a move (SF 1439) |
-| 71 | **gen2** vs SF 3190 | match | 150 | +4.6 ± 32.8 (50.7%) → **3195 ± 33** | anchor | 1 h 20 min | 7 | +41 =70 −39; LL 2 LD 15 LW/DD 41 WD 13 WW 4; mean 1247 ms (SF 1265) |
-| 72 | **Classic** vs SF 2625 | match | 150 | +197.1 ± 60.8 (75.7%) → **2822 ± 61** | anchor | 1 h 5 min | 7 | +96 =35 −19; LL 3 LD 2 LW/DD 22 WD 11 WW 37; mean 1591 ms (SF 1687) |
-| 73 | **Classic** vs SF 2925 | match | 150 | −141.7 ± 54.3 (30.7%) → **2783 ± 54** | anchor | 1 h 12 min | 7 | +23 =46 −81; LL 27 LD 18 LW/DD 19 WD 8 WW 3; mean 1456 ms (SF 1504) |
+| 70 | **gen2** vs SF `UCI_Elo` 3006 | match | 150 | +200.2 ± 53.1 (76.0%) → **3206 ± 53** | anchor | 1 h 14 min | 7 | +101 =26 −23; LL 0 LD 5 LW/DD 19 WD 19 WW 32; endings 119 adjudicated resign, 5 checkmate, 10 adjudicated draw, 4 stalemate, 6 repetition; mean 1408 ms a move (SF 1439) |
+| 71 | **gen2** vs SF 3190 | match | 150 | +4.6 ± 32.8 (50.7%) → **3195 ± 33** | anchor | 1 h 20 min | 7 | +44 =64 −42; LL 2 LD 15 LW/DD 41 WD 13 WW 4; mean 1247 ms (SF 1265) |
+| 72 | **Classic** vs SF 2625 | match | 150 | +197.1 ± 60.8 (75.7%) → **2822 ± 61** | anchor | 1 h 5 min | 7 | +107 =13 −30; LL 3 LD 2 LW/DD 22 WD 11 WW 37; mean 1591 ms (SF 1687) |
+| 73 | **Classic** vs SF 2925 | match | 150 | −141.7 ± 54.3 (30.7%) → **2783 ± 54** | anchor | 1 h 12 min | 7 | +33 =26 −91; LL 27 LD 18 LW/DD 19 WD 8 WW 3; mean 1456 ms (SF 1504) |
 
 **Ratings (`anchor_rating.py`, both levels each): HorizonNN (gen2) about
 3198 CCRL Blitz** (±28 statistical), **HorizonClassic about 2800** (±41);
 both ±~100 calibration (D50). The gap, 398, against the direct
 head-to-head gen2 vs Classic +545 ± 50 at 20k nodes (row 58): see
 [`studies/rating-anchor.md`](studies/rating-anchor.md).
+
+## M15 — Classic vs NN, three ways (G14, SPEC §10), 2026-10-30
+
+Every row: A = gen2 (`g14_1176c5d` + `nets/gen2/final.hnn`, EvalFile then
+EvalMode=NNUE), B = HorizonClassic (same binary, `EvalMode=Classic`), both
+confirmed by the harness's new option guard; 500 pairs from `balanced8`;
+referee the same binary; **played out** (not adjudicated), as rows 47/48/58;
+bench 3977846. 0 illegal moves and 0 crashes in every row. Games as played
+(gen2's side). NPS on the bench: Classic 3,697 knps, gen2 3,563, **1.04×**;
+gen2 needs 2,241,197 nodes to Classic's 3,977,846 for the bench at depth 13
+([log](raw/g14-nps.log)). Study: [`studies/comparison.md`](studies/comparison.md);
+script [`raw/g14-compare.sh`](raw/g14-compare.sh).
+
+| # | A vs B | kind | games | Elo | verdict | time | c | notes |
+|---|---|---|---|---|---|---|---|---|
+| 74 | gen2 vs Classic, **equal time 50 ms/move** (the headline, D12) | match | 1000 | **+526.7 ± 43.8** (95.4%) | — | 597 s | 7 | games +928 =52 −20; pentanomial LL 0 LD 1 LW/DD 21 WD 47 WW 431; endings 948 checkmate, 29 repetition, 14 fifty-move, 4 material, 4 move limit, 1 stalemate. Median depth gen2 13, Classic 12; total think 2,049 s vs 2,041 s. One Windows watch window and a cast-only clip beside it. [log](raw/g14-movetime.log), [games](raw/g14-movetime-games.jsonl.gz) |
+| 75 | gen2 vs Classic, **equal time, clock 10 s + 0.1 s** | match | 1000 | **+530.7 ± 43.4** (95.5%) | — | 4102 s | 7 | games +929 =52 −19; LL 0 LD 0 LW/DD 21 WD 48 WW 431; endings 948 checkmate, 37 repetition, 9 fifty-move, 5 material, 1 move limit; **0 time forfeits**; median depth gen2 17, Classic 16, mean think 252 vs 255 ms. One watch window beside it. [log](raw/g14-clock.log), [games](raw/g14-clock-games.jsonl.gz) |
+| 76 | gen2 vs Classic, equal nodes 5k | match | 1000 | +520.9 ± 48.2 (95.2%) | — | 41 s | 14 | games +938 =29 −33; LL 1 LD 1 LW/DD 31 WD 26 WW 441; 971 checkmates. [log](raw/g14-nodes5k.log), [games](raw/g14-nodes5k-games.jsonl.gz) |
+| 77 | gen2 vs Classic, equal nodes 100k | match | 1000 | +545.4 ± 46.5 (95.9%) | — | 403 s | 14 | games +938 =41 −21; LL 0 LD 0 LW/DD 22 WD 39 WW 439; 959 checkmates; mean think 54.2 vs 47.5 ms (1.14×). Same Elo as row 58 (20k) by coincidence; different pentanomials. [log](raw/g14-nodes100k.log), [games](raw/g14-nodes100k-games.jsonl.gz) |
+| 78 | gen2 vs Classic, **equal depth 6** (diagnostic, SPEC §10) | match | 1000 | +431.5 ± 35.6 (92.3%) | — | 31 s | 14 | games +898 =50 −52; LL 0 LD 1 LW/DD 52 WD 47 WW 400; total think gen2 166 s, Classic 179 s. [log](raw/g14-depth6.log), [games](raw/g14-depth6-games.jsonl.gz) |
+| 79 | gen2 vs Classic, equal depth 8 (diagnostic) | match | 1000 | +489.1 ± 40.4 (94.3%) | — | 59 s | 14 | games +919 =49 −32; LL 0 LD 1 LW/DD 31 WD 48 WW 420; think 319 s vs 380 s. [log](raw/g14-depth8.log), [games](raw/g14-depth8-games.jsonl.gz) |
+| 80 | gen2 vs Classic, equal depth 10 (diagnostic) | match | 1000 | +453.4 ± 38.9 (93.2%) | — | 138 s | 14 | games +908 =47 −45; LL 0 LD 4 LW/DD 42 WD 41 WW 413; think 756 s vs 1,011 s: at equal depth Classic gets the bigger tree, so this is the *lowest* of the three answers. [log](raw/g14-depth10.log), [games](raw/g14-depth10-games.jsonl.gz) |
 
 ---
 
@@ -237,5 +269,6 @@ Measured directly, gen1 vs Classic is +497 ± 43 (row 54); the chain gives
 
 The anchored gap (398) is smaller than the direct gen2 vs Classic match
 (+545 ± 50, row 58), at different conditions (20k nodes there, a clock
-here). The usual explanation is that engines sharing a search exaggerate
+here). G14 measured the direct gap at equal time too: +526.7 ± 43.8 at
+50 ms a move and +530.7 ± 43.4 at 10 s + 0.1 s (rows 74–75). The usual explanation is that engines sharing a search exaggerate
 each other's differences; one data point here, not a test of it.

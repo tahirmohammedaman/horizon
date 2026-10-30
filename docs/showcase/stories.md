@@ -310,6 +310,33 @@ were all caught.
 
 **Evidence.** [`results/README.md`](../results/README.md), "Method"; `testing/test_harness.py`.
 
+### The draws that were really a win and a loss
+
+**The hook.** The results table said the neural net had lost 15 of its
+1000 games against the handcrafted engine. It had lost 29. Every
+match result came with a line like "+932 =53 −15", and that line
+quietly turned some wins and losses into draws. The Elo numbers were never
+affected. Only the part a person reads first was wrong.
+
+**Under the hood.** Horizon scores openings in pairs (each opening once
+with each colour) and keeps the five-bucket *pentanomial* count per pair:
+0, ½, 1, 1½ or 2 points. The Elo and its error bar come from that
+distribution, correctly. The "+w =d −l" line was then reconstructed from
+the buckets, but the middle bucket (1 point) holds both "win one, lose
+one" and "draw both", and the reconstruction split it half and half. In a
+lopsided match most 1-point pairs are a win and a loss (each engine wins
+with White), so draws were counted roughly double. The code's own comment
+called it "lossy on purpose", but the ledger copied it as fact. Found in
+G14 when a tally of Classic's wins from the games file said 20 and the
+summary said 11. Fix: count the games themselves (`25cab07`); every row
+with an archived games file was recounted (rows 52–73, e.g. the anchor's
+gen2 vs Stockfish 3006, "+92 =44 −14", is really +101 =26 −23). The
+ratings, recomputed from the same files, are identical.
+
+**Evidence.** [`raw/g14-recount.log`](../results/raw/g14-recount.log)
+([script](../results/raw/g14-recount.py)), the note at the top of the
+[ledger](../results/ledger.md); test `SummaryTest` in `testing/test_harness.py`.
+
 ---
 
 ## The neural net
@@ -632,7 +659,7 @@ shuffle.
 ### The impostor
 
 **The hook.** The first time the neural-net engine met Stockfish, it lost
-35 games out of 40 to Stockfish's 3190 setting and did no better against
+36 games out of 40 to Stockfish's 3190 setting and did no better against
 3100. That was alarming: in our own matches the net beats the handcrafted
 engine 96% of the time, yet here it scored *worse* than the handcrafted one
 had a few minutes earlier. It wasn't the net. An instruction sent in the
@@ -658,10 +685,21 @@ against 46.2% / 56.2%). The engine's refusal was right; the silence was
 the problem: a refused option leaves only an `info string` that the
 harness doesn't read.
 
+Epilogue (G14, the next day): the harness reads it now. Every option is
+sent with its own `isready`, and any reply that isn't a known
+acknowledgement stops the run before the first move (exit 3); `EvalMode`
+must also be confirmed by the engine's `info string eval NNUE net …`. Run
+with G13's wrong order, `run_sprt.py` now stops before any game and prints
+the engine's refusal. Writing the test for it turned up a second, older bug:
+an SPRT that stops early took two minutes to exit (62 s in the test, with
+8 workers), because workers finishing their last pair couldn't exit while
+their results sat unread. Now 4.3 s.
+
 **Evidence.** [`raw/g13-option-order.log`](../results/raw/g13-option-order.log)
 ([script](../results/raw/g13-option-order.sh)); ledger rows 63–64 and 67–69;
 clip `g13-scout-nn-sf3190` (the impostor) and `g13-scout-gen2-sf3190` (the
-real one).
+real one). The fix: commit `ad09b4f`, tests `OptionTest` and `StopTest` in
+`testing/test_harness.py`, run log [`raw/g14-test-harness.log`](../results/raw/g14-test-harness.log).
 
 ### 3200: the first real number
 
@@ -750,3 +788,65 @@ touches them.
 
 **Evidence.** ledger rows 56–57 and 70–73; `docs/internal/DECISIONS.md`
 D51 and D52 (internal); [`raw/g13-three-piece-count.log`](../results/raw/g13-three-piece-count.log).
+
+## The final comparison (G14)
+
+### Same speed, one move deeper, 527 points stronger
+
+**The hook.** The two engines share everything except how they judge a
+position: one uses rules a person wrote, the other a neural net. Given the
+same time per move, the net wins 93 games in 100 and loses 2 (+527 Elo).
+The usual story says a
+net pays for its judgement with speed: it thinks better but slower. Not
+here. It looks at about as many positions per second as the handcrafted
+engine and, because it knows which lines to skip, it sees one move further
+ahead in the same time.
+
+**Under the hood.** SPEC §10 asks the question three ways and puts the
+NPS ratio beside every answer (ledger rows 74–80, 58). NPS on the bench:
+Classic 3,697k, gen2 3,563k, **1.04×**; in games about 1.14×. But the
+bench to depth 13 takes gen2 2.24M nodes and Classic 3.98M, so at 50 ms
+gen2's median depth is 13 to Classic's 12. Equal time: **+526.7 ± 43.8**
+at 50 ms a move, +530.7 ± 43.4 on a 10 s + 0.1 s clock. Equal nodes:
++521 / +545 / +545 at 5k / 20k / 100k, flat over a 20× range. Equal depth,
+the diagnostic SPEC said would flatter the net, came out *lowest* (+431,
++489, +453 at depths 6, 8, 10): at a fixed depth the handcrafted engine
+gets its bigger tree for free, 1.08–1.34× the time. The plan was written
+expecting a net 3–10× slower per node, for which equal depth is generous;
+with an incrementally updated net on AVX-512, the cost per node all but
+vanished (G6) and the trade reversed. Why the net's tree is smaller is a
+guess (its more accurate eval lets eval-driven pruning fire more often);
+the node counts are measured. On the public scale the gap is smaller, 398
+(3198 vs 2800), so direct play between siblings overstates it.
+
+**Evidence.** [`studies/comparison.md`](../results/studies/comparison.md);
+ledger rows 74–80; [`raw/g14-nps.log`](../results/raw/g14-nps.log),
+[`raw/g14-side-stats.log`](../results/raw/g14-side-stats.log); replay page
+[`comparison-replays.html`](../results/studies/comparison-replays.html);
+clip `g14-movetime-live`.
+
+### The opening that hands over the king
+
+**The hook.** In 1000 games at equal time, the handcrafted engine's
+quickest win took twelve moves, and the neural net had little say in it.
+The opening book, the list of starting moves both engines must play,
+had already marched the net's king out to g6. One natural-looking move
+later, the handcrafted engine announced mate in seven and hunted the king
+across the board to c4. The same twelve-move game happened again,
+move for move, at a different node budget and at a fixed depth.
+
+**Under the hood.** Game 820 of rows 74, 77 and 80 (identical move lists):
+book `1.f4 d6 2.Kf2 f6 3.g3 Kf7 4.c3 Kg6`, then 5.e4 h6 (gen2 −1.30 at
+depth 10) 6.f5+ (Classic: mate in 7, depth 8) Bxf5 7.exf5+ Kxf5 8.Qh5+ g5
+9.Bh3+ Ke5 10.d4+ Kd5 11.Qf3+ Kc4 12.Na3#. On the clock (row 75), gen2
+searched to depth 15, played 5...e5 instead, survived the opening and was
+mated on move 92. At 5k nodes and depths 6 and 8, Classic played 5.d4 and
+gen2 won. Three of Classic's 20 wins in row 74 came from book lines where
+gen2's king had already walked; `balanced8` was screened by the M6
+material-only engine, which doesn't mind a king on g6 (G13: 410 of the
+3000 lines walk a king; regenerating the book is owed work).
+
+**Evidence.** [`raw/g14-movetime-games.jsonl.gz`](../results/raw/g14-movetime-games.jsonl.gz)
+game 820 (printed with [`raw/g13-print-game.py`](../results/raw/g13-print-game.py));
+[`raw/g14-classic-wins.py`](../results/raw/g14-classic-wins.py); clip `g14-game-820`;
+`games.md`, "G14".

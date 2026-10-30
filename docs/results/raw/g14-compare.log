@@ -1,0 +1,16 @@
+== 2026-10-30T16:14:04+03:00 g14-compare.sh start: movetime clock nodes5k nodes100k depth6 depth8 depth10; net 5491c68f5af92f08; load 0.36 0.39 0.17
+== 2026-10-30T16:14:04+03:00 movetime: gen2 vs Classic, --movetime 50, 7 workers, 500 pairs
+== 2026-10-30T16:24:01+03:00 movetime: exit 0, 597 s, Elo(A - B) = +526.7 +/- 43.8 Elo (1000 games)
+== 2026-10-30T16:24:01+03:00 clock: gen2 vs Classic, --tc 10+0.1, 7 workers, 500 pairs
+== 2026-10-30T17:32:23+03:00 clock: exit 0, 4102 s, Elo(A - B) = +530.7 +/- 43.4 Elo (1000 games)
+== 2026-10-30T17:32:23+03:00 nodes5k: gen2 vs Classic, --nodes 5000, 14 workers, 500 pairs
+== 2026-10-30T17:33:04+03:00 nodes5k: exit 0, 41 s, Elo(A - B) = +520.9 +/- 48.2 Elo (1000 games)
+== 2026-10-30T17:33:04+03:00 nodes100k: gen2 vs Classic, --nodes 100000, 14 workers, 500 pairs
+== 2026-10-30T17:39:47+03:00 nodes100k: exit 0, 403 s, Elo(A - B) = +545.4 +/- 46.5 Elo (1000 games)
+== 2026-10-30T17:39:47+03:00 depth6: gen2 vs Classic, --depth 6, 14 workers, 500 pairs
+== 2026-10-30T17:40:18+03:00 depth6: exit 0, 31 s, Elo(A - B) = +431.5 +/- 35.6 Elo (1000 games)
+== 2026-10-30T17:40:18+03:00 depth8: gen2 vs Classic, --depth 8, 14 workers, 500 pairs
+== 2026-10-30T17:41:17+03:00 depth8: exit 0, 59 s, Elo(A - B) = +489.1 +/- 40.4 Elo (1000 games)
+== 2026-10-30T17:41:17+03:00 depth10: gen2 vs Classic, --depth 10, 14 workers, 500 pairs
+== 2026-10-30T17:43:35+03:00 depth10: exit 0, 138 s, Elo(A - B) = +453.4 +/- 38.9 Elo (1000 games)
+== 2026-10-30T17:43:35+03:00 g14-compare.sh done

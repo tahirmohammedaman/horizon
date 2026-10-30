@@ -1,0 +1,123 @@
+test_agreed_resign_ends_both_games_for_the_winner (__main__.AdjudicationGameTest.test_agreed_resign_ends_both_games_for_the_winner) ... ok
+test_game_log_carries_the_flag_and_the_sprt (__main__.AdjudicationGameTest.test_game_log_carries_the_flag_and_the_sprt)
+What `run_sprt.py --games` writes, read back by the viewer. ... ok
+test_level_scores_draw_at_move_40_and_not_before (__main__.AdjudicationGameTest.test_level_scores_draw_at_move_40_and_not_before) ... ok
+test_off_by_default (__main__.AdjudicationGameTest.test_off_by_default)
+Without the flag the scripted scores change nothing: the game is the ... ok
+test_a_missing_score_breaks_both_streaks (__main__.AdjudicationRuleTest.test_a_missing_score_breaks_both_streaks) ... ok
+test_draw_needs_eight_level_moves_after_move_40 (__main__.AdjudicationRuleTest.test_draw_needs_eight_level_moves_after_move_40) ... ok
+test_mate_scores_are_decisive (__main__.AdjudicationRuleTest.test_mate_scores_are_decisive) ... ok
+test_resign_needs_both_engines_to_agree (__main__.AdjudicationRuleTest.test_resign_needs_both_engines_to_agree) ... ok
+test_resign_needs_five_moves_from_both (__main__.AdjudicationRuleTest.test_resign_needs_five_moves_from_both) ... ok
+test_round_trip (__main__.BookTest.test_round_trip) ... ok
+test_screening_rejects_unbalanced_lines (__main__.BookTest.test_screening_rejects_unbalanced_lines)
+The screen must actually reject things, or it is decoration. ... ok
+test_a_late_move_loses_on_time (__main__.ClockTest.test_a_late_move_loses_on_time) ... ok
+test_each_side_is_charged_its_own_time (__main__.ClockTest.test_each_side_is_charged_its_own_time)
+A real game on a 1 s + 10 ms clock: the engine manages its time, ... ok
+test_only_the_main_line_score_counts (__main__.ClockTest.test_only_the_main_line_score_counts)
+Stockfish at a limited strength reports four lines; the last ... ok
+test_tc_becomes_a_clock_go_string (__main__.ClockTest.test_tc_becomes_a_clock_go_string) ... ok
+test_a_crashing_worker_is_reported_not_swallowed (__main__.DetectionTest.test_a_crashing_worker_is_reported_not_swallowed)
+A dead engine must surface as a crash, not as a lost game. ... A (/mnt/c/Users/tahir/projects/horizon/testing/misbehaving_engine.py crash) exited with status 1
+  after: f2f3 f7f6 a2a4 d7d5 g2g3 d8d6 e2e3 d6c5 b1c3
+ok
+test_crash_is_caught_and_named (__main__.DetectionTest.test_crash_is_caught_and_named) ... ok
+test_duplicate_bestmove_is_caught (__main__.DetectionTest.test_duplicate_bestmove_is_caught)
+The two-threads-on-one-stream bug, reproduced on demand. ... ok
+test_illegal_move_is_caught (__main__.DetectionTest.test_illegal_move_is_caught) ... ok
+test_a_refused_start_stops_the_pool (__main__.OptionTest.test_a_refused_start_stops_the_pool) ... /usr/lib64/python3.14/subprocess.py:1139: ResourceWarning: subprocess 12148 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib64/python3.14/subprocess.py:1139: ResourceWarning: subprocess 12147 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_accepted_options_pass (__main__.OptionTest.test_accepted_options_pass) ... ok
+test_an_unconfirmed_eval_mode_is_refused (__main__.OptionTest.test_an_unconfirmed_eval_mode_is_refused)
+An engine that takes `EvalMode` in silence may not have switched. ... ok
+test_bad_value_is_refused (__main__.OptionTest.test_bad_value_is_refused) ... ok
+test_missing_net_is_refused (__main__.OptionTest.test_missing_net_is_refused) ... ok
+test_mode_then_net_is_refused_not_played_as_classic (__main__.OptionTest.test_mode_then_net_is_refused_not_played_as_classic) ... ok
+test_net_then_mode_plays_nnue (__main__.OptionTest.test_net_then_mode_plays_nnue) ... ok
+test_unknown_option_is_refused (__main__.OptionTest.test_unknown_option_is_refused) ... ok
+test_every_pair_is_a_draw_by_symmetry (__main__.SelfPlayTest.test_every_pair_is_a_draw_by_symmetry)
+A deterministic engine against itself must score exactly 1 per pair. ... ok
+test_pool_agrees_with_itself_across_workers (__main__.SelfPlayTest.test_pool_agrees_with_itself_across_workers)
+Splitting the same openings over more workers must not change the result. ... /usr/lib64/python3.14/multiprocessing/popen_fork.py:76: DeprecationWarning: This process (pid=11529) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  self.pid = os.fork()
+ok
+test_records_replay_the_games (__main__.SelfPlayTest.test_records_replay_the_games)
+A pair's game records must be the games that were played. ... ok
+test_stopping_early_exits_promptly (__main__.StopTest.test_stopping_early_exits_promptly)
+G11's SPRT took two minutes to exit after its last game. ... ok
+test_book_wraps_past_its_length (__main__.StoreTest.test_book_wraps_past_its_length) ... ok
+test_claims_never_overlap (__main__.StoreTest.test_claims_never_overlap)
+Two workers asking at the same instant must get disjoint pairs. ... ok
+test_openings_are_the_same_for_every_worker (__main__.StoreTest.test_openings_are_the_same_for_every_worker)
+Workers must agree about which opening an index names. ... ok
+test_priority_and_exhaustion (__main__.StoreTest.test_priority_and_exhaustion) ... ok
+test_released_work_is_offered_again (__main__.StoreTest.test_released_work_is_offered_again) ... ok
+test_results_ignore_failed_pairs (__main__.StoreTest.test_results_ignore_failed_pairs)
+Half a pair is not an observation. ... ok
+test_a_queued_test_runs_to_its_budget_and_finishes (__main__.WorkerTest.test_a_queued_test_runs_to_its_budget_and_finishes) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 25.135s
+
+OK
+stop after 1 pair: 4.3 s
+stop after 1 pair: 4.3 s
+stop after 1 pair: 4.2 s
+    << option name EvalFile type string default <empty>
+    << uciok
+    >> setoption name EvalMode value NNUE
+    >> isready
+    << info string EvalMode NNUE needs a net; set EvalFile first
+    << readyok
+exit 0  (pipe: 3)
+
+OK (skipped=3)
+
+== after the game-count fix (MatchResult counts played games), 2026-10-30T17:44:39+03:00
+test_agreed_resign_ends_both_games_for_the_winner (__main__.AdjudicationGameTest.test_agreed_resign_ends_both_games_for_the_winner) ... ok
+test_game_log_carries_the_flag_and_the_sprt (__main__.AdjudicationGameTest.test_game_log_carries_the_flag_and_the_sprt)
+test_level_scores_draw_at_move_40_and_not_before (__main__.AdjudicationGameTest.test_level_scores_draw_at_move_40_and_not_before) ... ok
+test_off_by_default (__main__.AdjudicationGameTest.test_off_by_default)
+test_a_missing_score_breaks_both_streaks (__main__.AdjudicationRuleTest.test_a_missing_score_breaks_both_streaks) ... ok
+test_draw_needs_eight_level_moves_after_move_40 (__main__.AdjudicationRuleTest.test_draw_needs_eight_level_moves_after_move_40) ... ok
+test_mate_scores_are_decisive (__main__.AdjudicationRuleTest.test_mate_scores_are_decisive) ... ok
+test_resign_needs_both_engines_to_agree (__main__.AdjudicationRuleTest.test_resign_needs_both_engines_to_agree) ... ok
+test_resign_needs_five_moves_from_both (__main__.AdjudicationRuleTest.test_resign_needs_five_moves_from_both) ... ok
+test_round_trip (__main__.BookTest.test_round_trip) ... ok
+test_screening_rejects_unbalanced_lines (__main__.BookTest.test_screening_rejects_unbalanced_lines)
+test_a_late_move_loses_on_time (__main__.ClockTest.test_a_late_move_loses_on_time) ... ok
+test_each_side_is_charged_its_own_time (__main__.ClockTest.test_each_side_is_charged_its_own_time)
+test_only_the_main_line_score_counts (__main__.ClockTest.test_only_the_main_line_score_counts)
+test_tc_becomes_a_clock_go_string (__main__.ClockTest.test_tc_becomes_a_clock_go_string) ... ok
+test_a_crashing_worker_is_reported_not_swallowed (__main__.DetectionTest.test_a_crashing_worker_is_reported_not_swallowed)
+test_crash_is_caught_and_named (__main__.DetectionTest.test_crash_is_caught_and_named) ... ok
+test_duplicate_bestmove_is_caught (__main__.DetectionTest.test_duplicate_bestmove_is_caught)
+test_illegal_move_is_caught (__main__.DetectionTest.test_illegal_move_is_caught) ... ok
+test_a_refused_start_stops_the_pool (__main__.OptionTest.test_a_refused_start_stops_the_pool) ... /usr/lib64/python3.14/subprocess.py:1139: ResourceWarning: subprocess 818 is still running
+test_accepted_options_pass (__main__.OptionTest.test_accepted_options_pass) ... ok
+test_an_unconfirmed_eval_mode_is_refused (__main__.OptionTest.test_an_unconfirmed_eval_mode_is_refused)
+test_bad_value_is_refused (__main__.OptionTest.test_bad_value_is_refused) ... ok
+test_missing_net_is_refused (__main__.OptionTest.test_missing_net_is_refused) ... ok
+test_mode_then_net_is_refused_not_played_as_classic (__main__.OptionTest.test_mode_then_net_is_refused_not_played_as_classic) ... ok
+test_net_then_mode_plays_nnue (__main__.OptionTest.test_net_then_mode_plays_nnue) ... ok
+test_unknown_option_is_refused (__main__.OptionTest.test_unknown_option_is_refused) ... ok
+test_every_pair_is_a_draw_by_symmetry (__main__.SelfPlayTest.test_every_pair_is_a_draw_by_symmetry)
+test_pool_agrees_with_itself_across_workers (__main__.SelfPlayTest.test_pool_agrees_with_itself_across_workers)
+test_records_replay_the_games (__main__.SelfPlayTest.test_records_replay_the_games)
+test_stopping_early_exits_promptly (__main__.StopTest.test_stopping_early_exits_promptly)
+test_book_wraps_past_its_length (__main__.StoreTest.test_book_wraps_past_its_length) ... ok
+test_claims_never_overlap (__main__.StoreTest.test_claims_never_overlap)
+test_openings_are_the_same_for_every_worker (__main__.StoreTest.test_openings_are_the_same_for_every_worker)
+test_priority_and_exhaustion (__main__.StoreTest.test_priority_and_exhaustion) ... ok
+test_released_work_is_offered_again (__main__.StoreTest.test_released_work_is_offered_again) ... ok
+test_results_ignore_failed_pairs (__main__.StoreTest.test_results_ignore_failed_pairs)
+test_a_win_and_a_loss_are_not_two_draws (__main__.SummaryTest.test_a_win_and_a_loss_are_not_two_draws)
+test_a_queued_test_runs_to_its_budget_and_finishes (__main__.WorkerTest.test_a_queued_test_runs_to_its_budget_and_finishes) ... ok
+Ran 39 tests in 24.357s
+OK

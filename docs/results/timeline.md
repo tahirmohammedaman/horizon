@@ -704,6 +704,31 @@ else heavy beside it: writing, small Python passes over finished games
 files, one replay-page build (~2 s), and watch windows. The two cast-only
 clips were drawn afterwards (`render`, from 15:28).
 
+### Classic vs NN comparison (G14, SPEC §10), 2026-10-30
+
+`bash data/g14-compare.sh` in WSL ([copy](raw/g14-compare.sh),
+[stamps](raw/g14-compare.log)), **16:14:04 → 17:43:35, 1 h 29 min 31 s**
+for seven 1000-game matches (ledger rows 74–80). Before it, the NPS
+measurement (`testing/nps.py`, 5 rounds, ~1 min, 16:12:52). Machine on AC,
+WSL load 0.36 at the start.
+
+| stage | wall | conditions |
+|---|---|---|
+| 50 ms/move (row 74) | 597 s | 7 workers; cast-only clip and a Windows watch window beside it |
+| clock 10 s + 0.1 s (row 75) | 4,102 s (68 min) | 7 workers; a watch window; mean 252–255 ms a move |
+| 5k nodes (row 76) | 41 s | 14 workers |
+| 100k nodes (row 77) | 403 s | 14 workers; its clip failed to start (a `set -u` bug in the script, fixed in the copy) |
+| depth 6 / 8 / 10 (rows 78–80) | 31 / 59 / 138 s | 14 workers |
+
+Beside the fixed-node stages: the 50 ms clip's render (17:33–17:35). After:
+the harness suite (`test_harness.py` 39/39 in 24.4 s), the replay page
+(`studies/comparison-replays.html`, 7,000 games), the `g14-game-820`
+replay clip. PROGRESS guessed ~2 h; the clock match was the bulk.
+
+**Harness fixes measured on the way:** stopping a pool early (8 workers,
+20k nodes, stop after one pair) took **62 s** before the fix and **4.3 s**
+after (three runs, 4.2–4.3 s); [log](raw/g14-test-harness.log).
+
 ### Rating anchor set-up (G12 for G13, D50), 2026-10-29
 
 - **Stockfish 19** (`sf_19`, released 2026-09-05):

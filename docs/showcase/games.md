@@ -359,3 +359,54 @@ walked to f7.
   screened at M6 by the material-only engine, so a king walk to f7 passes
   as balanced (PROGRESS "Owed work": regenerate it; games.md, game 599).
 - [`raw/g13-sprt-games.jsonl.gz`](../results/raw/g13-sprt-games.jsonl.gz), games 1339 and 1340.
+
+## G14: gen2 against Classic, three ways (2026-10-30)
+
+Files: `cmp-50ms` = [`raw/g14-movetime-games.jsonl.gz`](../results/raw/g14-movetime-games.jsonl.gz)
+(equal time, ledger row 74); `cmp-5k` = [`raw/g14-nodes5k-games.jsonl.gz`](../results/raw/g14-nodes5k-games.jsonl.gz)
+(row 76); the other five matches are `raw/g14-{clock,nodes100k,depth6,depth8,depth10}-games.jsonl.gz`
+(rows 75, 77–80). `find_stories.py` output for all seven:
+[`raw/g14-find-stories.md`](../results/raw/g14-find-stories.md). Replay
+page: [`studies/comparison-replays.html`](../results/studies/comparison-replays.html).
+Moves printed with [`raw/g13-print-game.py`](../results/raw/g13-print-game.py),
+SAN written by hand from its long algebraic.
+
+### The king the book walked out, mated in twelve (cmp-50ms, game 820)
+
+Classic (White) against gen2. The book: `1.f4 d6 2.Kf2 f6 3.g3 Kf7 4.c3 Kg6`.
+
+5.e4 h6 **6.f5+** Bxf5 7.exf5+ Kxf5 8.Qh5+ g5 9.Bh3+ Ke5 10.d4+ Kd5
+11.Qf3+ Kc4 **12.Na3#**
+
+- **For the fan:** both kings were sent for a walk by the opening book,
+  but Black's went further, to g6. gen2 makes a quiet move, and the
+  handcrafted engine sees a forced mate in seven at once: a pawn check,
+  then queen, bishop, pawn and queen checks chase the king from g6 to c4,
+  where a knight coming out from its home square finishes it. Every white
+  move from move 6 to 11 is check.
+- **Under the hood:** gen2 scored 5...h6 at −1.30 (depth 10), uneasy but
+  not lost; Classic scored 6.f5+ as mate in 7 at depth 8, the check
+  extensions carrying the search the extra plies. The identical 15 plies
+  were played at 100k nodes (row 77) and at depth 10 (row 80). On the
+  10 s + 0.1 s clock (row 75) gen2 reached depth 15, chose 5...e5, and
+  lasted until move 92. At 5k nodes and depths 6 and 8, Classic played
+  5.d4 and lost. Classic's quickest win in all three of rows 74, 77 and 80.
+- [`raw/g14-movetime-games.jsonl.gz`](../results/raw/g14-movetime-games.jsonl.gz), game 820; clip `g14-game-820`.
+
+### Fool's mate, eight moves in (cmp-5k, game 352)
+
+Classic (White) against gen2, at 5,000 nodes a move. The book:
+`1.h3 b6 2.f4 e6 3.b4 a5 4.Nf3 c6`.
+
+5.bxa5 Be7 **6.axb6??** Bh4+ 7.Nxh4 Qxh4+ 8.g3 **Qxg3#**
+
+- **For the fan:** the oldest trap in chess. White has pushed the f-pawn,
+  so the diagonal from Black's queen to White's king is open. White grabs
+  a second pawn; Black puts a bishop on h4 with check, gives it up, and the
+  queen arrives on the same diagonal and mates on g3. gen2's quickest win
+  of the 5k match: four moves after the book.
+- **Under the hood:** Classic scored 6.axb6 +0.62 at depth 5, inside a
+  5k-node budget; gen2 saw mate in 3 straight away (depth 12, 3 ms). A
+  blunder of the small budget: at 50 ms and on the clock, Classic searched
+  to median depths 12 and 16.
+- [`raw/g14-nodes5k-games.jsonl.gz`](../results/raw/g14-nodes5k-games.jsonl.gz), game 352.

@@ -1,0 +1,37 @@
+A = data/bin/g14_1176c5d  {'EvalFile': '/mnt/c/Users/tahir/projects/horizon/nets/gen2/final.hnn', 'EvalMode': 'NNUE'}
+B = data/bin/g14_1176c5d  {'EvalMode': 'Classic'}
+500 pairs, 'go nodes 5000' per move, 14 workers
+book: /mnt/c/Users/tahir/projects/horizon/testing/books/balanced8.book
+
+      40 games    98.8%   +759.1 +/- 1515.4 Elo (40 games)       3s
+      80 games    96.9%   +596.5 +/- 463.2 Elo (80 games)       4s
+     120 games    97.5%   +636.4 +/- 249.8 Elo (120 games)       5s
+     160 games    96.6%   +579.4 +/- 155.4 Elo (160 games)       7s
+     200 games    97.0%   +603.9 +/- 142.7 Elo (200 games)       9s
+     240 games    96.7%   +585.0 +/- 123.6 Elo (240 games)      10s
+     280 games    95.2%   +518.1 +/- 107.8 Elo (280 games)      12s
+     320 games    95.0%   +511.5 +/- 93.6 Elo (320 games)      13s
+     360 games    95.0%   +511.5 +/- 87.2 Elo (360 games)      15s
+     400 games    94.5%   +494.0 +/- 76.4 Elo (400 games)      16s
+     440 games    94.9%   +507.4 +/- 75.0 Elo (440 games)      18s
+     480 games    94.8%   +504.0 +/- 70.3 Elo (480 games)      19s
+     520 games    94.9%   +508.0 +/- 67.8 Elo (520 games)      21s
+     560 games    94.6%   +498.9 +/- 63.2 Elo (560 games)      23s
+     600 games    95.0%   +511.5 +/- 63.2 Elo (600 games)      24s
+     640 games    95.1%   +514.4 +/- 61.3 Elo (640 games)      26s
+     680 games    95.1%   +514.2 +/- 58.9 Elo (680 games)      28s
+     720 games    95.1%   +514.1 +/- 57.2 Elo (720 games)      29s
+     760 games    95.2%   +518.9 +/- 56.4 Elo (760 games)      31s
+     800 games    95.3%   +523.3 +/- 55.2 Elo (800 games)      33s
+     840 games    95.1%   +513.7 +/- 52.1 Elo (840 games)      35s
+     880 games    95.2%   +517.8 +/- 51.1 Elo (880 games)      36s
+     920 games    95.1%   +513.5 +/- 49.1 Elo (920 games)      38s
+     960 games    95.2%   +517.3 +/- 48.7 Elo (960 games)      39s
+    1000 games    95.2%   +520.9 +/- 48.2 Elo (1000 games)      41s
+
+1000 games (500 pairs) in 41s
+A +938 =29 -33   95.2%
+pentanomial: LL 1  LD 1  LW/DD 31  WD 26  WW 441
+endings: {'checkmate': 971, 'draw-repetition': 13, 'draw-fifty': 13, 'draw-material': 3}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +520.9 +/- 48.2 Elo (1000 games)

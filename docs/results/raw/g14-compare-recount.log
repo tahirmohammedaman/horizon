@@ -1,0 +1,8 @@
+g14-movetime-games.jsonl: gen2 1000 games: played +928 =52 -20   (old line +919 =70 -11; pentanomial LL 0  LD 1  LW/DD 21  WD 47  WW 431; score 95.4%)
+g14-clock-games.jsonl: gen2 1000 games: played +929 =52 -19   (old line +920 =70 -10; pentanomial LL 0  LD 0  LW/DD 21  WD 48  WW 431; score 95.5%)
+g14-nodes5k-games.jsonl: gen2 1000 games: played +938 =29 -33   (old line +923 =59 -18; pentanomial LL 1  LD 1  LW/DD 31  WD 26  WW 441; score 95.2%)
+g13-classic-games.jsonl.gz: gen2 1000 games: played +946 =25 -29   (old line +932 =53 -15; pentanomial LL 0  LD 1  LW/DD 28  WD 24  WW 447; score 95.9%)
+g14-nodes100k-games.jsonl: gen2 1000 games: played +938 =41 -21   (old line +928 =61 -11; pentanomial LL 0  LD 0  LW/DD 22  WD 39  WW 439; score 95.9%)
+g14-depth6-games.jsonl: gen2 1000 games: played +898 =50 -52   (old line +873 =100 -27; pentanomial LL 0  LD 1  LW/DD 52  WD 47  WW 400; score 92.3%)
+g14-depth8-games.jsonl: gen2 1000 games: played +919 =49 -32   (old line +903 =81 -16; pentanomial LL 0  LD 1  LW/DD 31  WD 48  WW 420; score 94.3%)
+g14-depth10-games.jsonl: gen2 1000 games: played +908 =47 -45   (old line +888 =87 -25; pentanomial LL 0  LD 4  LW/DD 42  WD 41  WW 413; score 93.2%)

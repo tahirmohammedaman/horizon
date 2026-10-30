@@ -27,8 +27,8 @@ session (`data/g13-gate.sh`), 32 minutes after training ended.
 | measurement | result | |
 |---|---|---|
 | SPRT [0, 5], 20k nodes, 14 workers, adjudicated (row 56) | **+24.4 ± 11.9 Elo**, 53.5%, accepted after **1980 games** | M12 gate ✓ |
-| 50 ms/move, 7 workers, 500 pairs (row 57) | **+10.8 ± 15.8 Elo**, 51.5%, +305 =421 −274 | headline (D12): not significant |
-| gen2 vs Classic, 20k nodes, 500 pairs (row 58) | **+545.4 ± 50.2 Elo**, 95.9%, +932 =53 −15 | gen1 +497.4, gen0 +347.8 |
+| 50 ms/move, 7 workers, 500 pairs (row 57) | **+10.8 ± 15.8 Elo**, 51.5%, +335 =361 −304 | headline (D12): not significant |
+| gen2 vs Classic, 20k nodes, 500 pairs (row 58) | **+545.4 ± 50.2 Elo**, 95.9%, +946 =25 −29 | gen1 +497.4, gen0 +347.8 |
 
 0 illegal moves and 0 crashes in all 3,980 games.
 

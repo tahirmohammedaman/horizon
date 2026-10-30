@@ -28,8 +28,8 @@ recorded it.
 | measurement | result | |
 |---|---|---|
 | SPRT [0, 5], 20k nodes, 14 workers, adjudicated (row 52) | **+106.0 ± 24.5 Elo**, 64.8%, accepted after **490 games** | M12 gate ✓ |
-| 50 ms/move, 7 workers, 500 pairs (row 53) | **+93.6 ± 16.2 Elo**, 63.1%, +432 =399 −169 | headline (D12) |
-| gen1 vs Classic, 20k nodes, 500 pairs (row 54) | **+497.4 ± 43.2 Elo**, 94.6%, +910 =72 −18 | gen0 had +347.8 |
+| 50 ms/move, 7 workers, 500 pairs (row 53) | **+93.6 ± 16.2 Elo**, 63.1%, +457 =349 −194 | headline (D12) |
+| gen1 vs Classic, 20k nodes, 500 pairs (row 54) | **+497.4 ± 43.2 Elo**, 94.6%, +924 =44 −32 | gen0 had +347.8 |
 
 0 illegal moves and 0 crashes in all 2,490 games.
 
