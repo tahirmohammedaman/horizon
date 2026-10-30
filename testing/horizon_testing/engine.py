@@ -24,6 +24,32 @@ class ProtocolError(RuntimeError):
     """
 
 
+class OptionRefused(ProtocolError):
+    """The engine did not take an option it was given.
+
+    A UCI engine refuses an option by saying so on stdout and carrying on,
+    and nothing in the protocol makes that an error. In G13 HorizonNN was
+    given `EvalMode=NNUE` before `EvalFile`, answered "needs a net", and
+    played half a rating scout as HorizonClassic. A match is only worth its
+    games if both engines are the engines on the label, so a refusal stops
+    the run before the first move.
+    """
+
+
+# What an engine may say in reply to a `setoption` it accepted. Anything else
+# is read as a refusal: an unknown reply that stops a run costs a minute, and
+# an unknown refusal that doesn't cost G13 a scout. Horizon acknowledges a net
+# and an eval mode; Stockfish reports its threads and its net.
+ACKNOWLEDGEMENTS = (
+    "info string loaded net ",
+    "info string eval ",
+    "info string Using ",
+    "info string Available processors",
+    "info string NNUE evaluation using",
+    "info string Network replica",
+)
+
+
 class EngineDied(RuntimeError):
     """The process exited while we were talking to it.
 
@@ -110,8 +136,12 @@ class Engine:
         self.send("uci")
         self.expect("uciok")
 
-        for key, value in (options or {}).items():
-            self.send(f"setoption name {key} value {value}")
+        try:
+            for key, value in (options or {}).items():
+                self.set_option(key, value)
+        except OptionRefused:
+            self.quit()
+            raise
 
         self.isready()
 
@@ -136,6 +166,40 @@ class Engine:
     def isready(self) -> None:
         self.send("isready")
         self.expect("readyok")
+
+    def set_option(self, key: str, value: str) -> None:
+        """Set one option and read the engine's reply to it, up to `readyok`.
+
+        Raises OptionRefused when the reply is anything but an
+        acknowledgement. `EvalMode` must also be confirmed: Horizon answers
+        `info string eval NNUE net <hash>` when it really switched, and an
+        engine that stays silent has not.
+        """
+        self.send(f"setoption name {key} value {value}")
+        self.send("isready")
+
+        replies: list[str] = []
+        while True:
+            line = self._readline()
+            if line.startswith("readyok"):
+                break
+            if line:
+                replies.append(line)
+
+        refused = [r for r in replies
+                   if (r.startswith("info string") or r.startswith("No such option"))
+                   and not r.startswith(ACKNOWLEDGEMENTS)]
+
+        if key == "EvalMode" and not any(r.startswith(f"info string eval {value}")
+                                         for r in replies):
+            refused.append(f"(no 'info string eval {value}' confirmation)")
+
+        if refused:
+            raise OptionRefused(
+                f"{self.name} ({self.path}) refused option {key}={value}:\n"
+                + "".join(f"  {r}\n" for r in refused)
+                + f"  transcript:\n{self.transcript()}"
+            )
 
     def new_game(self) -> None:
         self.send("ucinewgame")

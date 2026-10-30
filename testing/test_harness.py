@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -27,6 +28,7 @@ from horizon_testing import (  # noqa: E402
     EngineDied,
     GameRecord,
     IllegalMove,
+    OptionRefused,
     Pentanomial,
     Ply,
     PoolConfig,
@@ -220,6 +222,80 @@ def plies(white: list, black: list) -> list[Ply]:
             score = None if isinstance(value, tuple) else value
             out.append(Ply("a2a3", f"8/8/8/8/8/8/8/8 {side} - - 0 1", score, mate, 1))
     return out
+
+
+NET = HERE.parent / "nets" / "gen2" / "final.hnn"
+
+
+class OptionTest(unittest.TestCase):
+    """A refused option stops the run (G13: `EvalMode=NNUE` before `EvalFile`
+    left HorizonNN on the Classic eval for half a scout, and nothing said so)."""
+
+    def refused(self, command, options: dict[str, str]) -> str:
+        with self.assertRaises(OptionRefused) as caught:
+            Engine(command, name="refusing", options=options)
+        return str(caught.exception)
+
+    @unittest.skipUnless(NET.exists(), f"needs {NET}")
+    def test_net_then_mode_plays_nnue(self) -> None:
+        engine = Engine(ENGINE, name="nn", options={"EvalFile": str(NET), "EvalMode": "NNUE"})
+        try:
+            self.assertIn("info string eval NNUE net", engine.transcript())
+            self.assertTrue(engine.analyse([], FAST).best)
+        finally:
+            engine.quit()
+
+    @unittest.skipUnless(NET.exists(), f"needs {NET}")
+    def test_mode_then_net_is_refused_not_played_as_classic(self) -> None:
+        message = self.refused(ENGINE, {"EvalMode": "NNUE", "EvalFile": str(NET)})
+        self.assertIn("EvalMode=NNUE", message)
+        self.assertIn("needs a net", message)
+
+    @unittest.skipUnless(NET.exists(), f"needs {NET}")
+    def test_a_refused_start_stops_the_pool(self) -> None:
+        config = PoolConfig(engine_a=ENGINE, engine_b=ENGINE, go=FAST,
+                            options_a={"EvalMode": "NNUE", "EvalFile": str(NET)})
+        with self.assertRaises(EngineDied) as caught:
+            run_pairs(config, openings(2), concurrency=2)
+        self.assertIn("needs a net", str(caught.exception))
+
+    def test_unknown_option_is_refused(self) -> None:
+        self.assertIn("unknown option: Bogus", self.refused(ENGINE, {"Bogus": "1"}))
+
+    def test_missing_net_is_refused(self) -> None:
+        self.assertIn("could not open", self.refused(ENGINE, {"EvalFile": "no/such.hnn"}))
+
+    def test_bad_value_is_refused(self) -> None:
+        self.assertIn("Hash needs a size", self.refused(ENGINE, {"Hash": "lots"}))
+        self.assertIn("Classic or NNUE", self.refused(ENGINE, {"EvalMode": "Fast"}))
+
+    def test_an_unconfirmed_eval_mode_is_refused(self) -> None:
+        """An engine that takes `EvalMode` in silence may not have switched."""
+        self.assertIn("no 'info string eval NNUE'",
+                      self.refused([BROKEN, "honest"], {"EvalMode": "NNUE"}))
+
+    def test_accepted_options_pass(self) -> None:
+        engine = Engine(ENGINE, name="ok", options={"Hash": "16", "Threads": "1",
+                                                    "EvalMode": "Classic"})
+        engine.quit()
+
+
+class StopTest(unittest.TestCase):
+    def test_stopping_early_exits_promptly(self) -> None:
+        """G11's SPRT took two minutes to exit after its last game.
+
+        Workers still playing when the run stops finish their pair and put
+        it on the results queue, and a process cannot exit while its queue
+        holds data nobody reads; joined one by one with a timeout each, the
+        pool sat out every timeout in turn.
+        """
+        config = PoolConfig(engine_a=ENGINE, engine_b=ENGINE, go="go nodes 20000")
+        started = time.monotonic()
+        result = run_pairs(config, openings(64), concurrency=8, should_stop=lambda r: True)
+        elapsed = time.monotonic() - started
+
+        self.assertEqual(result.penta.pairs, 1)
+        self.assertLess(elapsed, 20.0)
 
 
 class AdjudicationRuleTest(unittest.TestCase):

@@ -19,7 +19,7 @@ The layers, innermost first:
 """
 
 from . import book, spsa, store, worker
-from .engine import Analysis, Engine, EngineDied, ProtocolError, Status
+from .engine import Analysis, Engine, EngineDied, OptionRefused, ProtocolError, Status
 from .match import (
     Adjudication,
     GameRecord,
@@ -45,6 +45,7 @@ __all__ = [
     "GameRecord",
     "IllegalMove",
     "MatchResult",
+    "OptionRefused",
     "PairResult",
     "Pentanomial",
     "Ply",

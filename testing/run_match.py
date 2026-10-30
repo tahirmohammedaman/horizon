@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from horizon_testing import PoolConfig, run_pairs  # noqa: E402
+from horizon_testing import EngineDied, PoolConfig, run_pairs  # noqa: E402
 from horizon_testing import cli  # noqa: E402
 from horizon_testing.gamelog import GameLog  # noqa: E402
 
@@ -89,4 +89,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except EngineDied as e:
+        # The pool could not run: a worker's engines would not start (a crash,
+        # or an OptionRefused) or every worker vanished. Nothing to score.
+        print(f"\nFAILED: {e}", file=sys.stderr)
+        raise SystemExit(3) from None

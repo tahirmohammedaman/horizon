@@ -180,8 +180,20 @@ def iter_pairs(
             except queue.Full:
                 pass
 
+        # A worker that finishes a pair after the stop puts it on `results`,
+        # and a process cannot exit while its queue holds data nobody reads.
+        # Joined one at a time without reading, each such worker sat out its
+        # whole timeout (G11: two minutes after the last game). So keep
+        # reading while waiting, with one grace period for the whole pool.
+        deadline = time.monotonic() + 10.0
         for worker in workers:
-            worker.join(timeout=10.0)
+            while worker.is_alive() and time.monotonic() < deadline:
+                try:
+                    while True:
+                        results.get_nowait()
+                except queue.Empty:
+                    pass
+                worker.join(timeout=0.1)
             if worker.is_alive():
                 worker.terminate()
 
