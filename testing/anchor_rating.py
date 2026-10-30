@@ -56,12 +56,14 @@ def main() -> int:
 
         pairs, endings, ms = defaultdict(float), Counter(), defaultdict(list)
         complete = Counter()
+        outcomes = defaultdict(list)
         for g in games:
             if g["result"] == "1/2-1/2":
                 points = 0.5
             else:
                 points = 1.0 if (g["result"] == "1-0") == (g["white"] == a) else 0.0
             pairs[g["pair"]] += points
+            outcomes[g["pair"]].append(points)
             complete[g["pair"]] += 1
             endings[g["reason"]] += 1
             for i, t in enumerate(g.get("ms", [])):
@@ -73,7 +75,10 @@ def main() -> int:
         for pair, points in pairs.items():
             if complete[pair] == 2:
                 penta.add(points)
-        wins, losses, draws = penta.trinomial()
+        # Games as played, in the scored pairs (not the pentanomial's lossy
+        # recovery, which reads a win-and-loss pair as two draws).
+        played = [p for pair, ps in outcomes.items() if complete[pair] == 2 for p in ps]
+        wins, losses, draws = played.count(1.0), played.count(0.0), played.count(0.5)
         elo = penta.elo()
 
         print(f"{path.name}: {a} vs {b} ({header.get('go')})")

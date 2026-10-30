@@ -313,6 +313,9 @@ def play_pair(
 @dataclass
 class MatchResult:
     penta: Pentanomial = field(default_factory=Pentanomial)
+    wins: int = 0  # A's games, in scored pairs
+    draws: int = 0
+    losses: int = 0
     illegal: int = 0
     crashes: int = 0
     discarded: int = 0
@@ -343,11 +346,21 @@ class MatchResult:
 
         if pair.complete:
             self.penta.add(pair.points)
+            for record in pair.records:
+                if record.result == "1/2-1/2":
+                    self.draws += 1
+                elif (record.result == "1-0") == (record.white == "A"):
+                    self.wins += 1
+                else:
+                    self.losses += 1
         else:
             self.discarded += 1
 
     def merge(self, other: "MatchResult") -> None:
         self.penta.merge(other.penta)
+        self.wins += other.wins
+        self.draws += other.draws
+        self.losses += other.losses
         self.illegal += other.illegal
         self.crashes += other.crashes
         self.discarded += other.discarded
@@ -355,7 +368,9 @@ class MatchResult:
         self.seconds = max(self.seconds, other.seconds)
 
     def summary(self, a: str = "A", b: str = "B") -> str:
-        wins, losses, draws = self.penta.trinomial()
+        # Games as played. Before G14 this line was the pentanomial's lossy
+        # recovery, which reads every win-and-loss pair as two draws.
+        wins, losses, draws = self.wins, self.losses, self.draws
         lines = [
             f"{self.games} games ({self.pairs} pairs) in {self.seconds:.0f}s",
             f"{a} +{wins} ={draws} -{losses}"

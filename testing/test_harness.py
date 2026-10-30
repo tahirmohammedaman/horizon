@@ -28,7 +28,9 @@ from horizon_testing import (  # noqa: E402
     EngineDied,
     GameRecord,
     IllegalMove,
+    MatchResult,
     OptionRefused,
+    PairResult,
     Pentanomial,
     Ply,
     PoolConfig,
@@ -278,6 +280,28 @@ class OptionTest(unittest.TestCase):
         engine = Engine(ENGINE, name="ok", options={"Hash": "16", "Threads": "1",
                                                     "EvalMode": "Classic"})
         engine.quit()
+
+
+class SummaryTest(unittest.TestCase):
+    def test_a_win_and_a_loss_are_not_two_draws(self) -> None:
+        """The pentanomial merges a win-and-loss pair with a double draw; the
+        summary's game line must count the games themselves (G14: row 58
+        said Classic won 15 of 1000, and the file says 29)."""
+        result = MatchResult()
+        # Two pairs where each side won with White: A +2 =0 -2.
+        for results in (("1-0", "1-0"), ("1-0", "1-0")):
+            pair = PairResult(points=0.0, games=2)
+            for white, outcome in zip(("A", "B"), results):
+                record = GameRecord(white=white, black="B" if white == "A" else "A", opening=[])
+                record.result = outcome
+                pair.records.append(record)
+                pair.points += 0.5 if outcome == "1/2-1/2" else float(
+                    (outcome == "1-0") == (white == "A"))
+            result.add(pair)
+
+        self.assertEqual((result.wins, result.draws, result.losses), (2, 0, 2))
+        self.assertEqual(result.penta.trinomial(), (1, 1, 2), "the lossy recovery: +1 =2 -1")
+        self.assertIn("A +2 =0 -2", result.summary())
 
 
 class StopTest(unittest.TestCase):
