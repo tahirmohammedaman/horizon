@@ -296,3 +296,66 @@ gen1 against gen1, from a random opening walk.
   shows the attack would beat a strong defender.
 - [`raw/g12-gen2-games.jsonl.gz`](../results/raw/g12-gen2-games.jsonl.gz), game 442256;
   clip `g12-game-442256`.
+
+---
+
+## G13: gen2 against gen1 (2026-10-30)
+
+Files: `sprt` = [`raw/g13-sprt-games.jsonl.gz`](../results/raw/g13-sprt-games.jsonl.gz)
+(gen2 vs gen1, 20,000 nodes, adjudicated, ledger row 56); `g2-50ms` =
+[`raw/g13-movetime-games.jsonl.gz`](../results/raw/g13-movetime-games.jsonl.gz)
+(row 57); `g2-20k` = [`raw/g13-classic-games.jsonl.gz`](../results/raw/g13-classic-games.jsonl.gz)
+(gen2 vs Classic, row 58). `find_stories.py` output:
+[`raw/g13-find-stories-sprt.md`](../results/raw/g13-find-stories-sprt.md),
+[`raw/g13-find-stories-matches.md`](../results/raw/g13-find-stories-matches.md).
+Moves printed with [`raw/g13-print-game.py`](../results/raw/g13-print-game.py)
+(game numbers as `find_stories.py`'s, from 1); SAN written by hand from its
+long algebraic, the results and checkmates as the referee engine ruled them.
+
+### Exchange sacrifice, en passant, and mate by a pawn (sprt, game 859)
+
+gen2 (White) against gen1, at 20,000 nodes a move.
+
+`1.h4 h6 2.g3 e5 3.c4 a6 4.Rh2 c6` (book) 5.d4 e4 6.d5 Bb4+ 7.Bd2 Bc5
+8.Bc3 Nf6 9.b4 Ba7 10.d6 a5 11.a3 e3 12.f4 Na6 13.Nf3 O-O 14.Bh3 Ne4
+15.Qd3 Re8 16.Ng5 axb4 17.axb4 hxg5 18.hxg5 Qb6 **19.Rxa6** bxa6 20.Bg2 f5
+**21.gxf6** (en passant) a5 22.Bxe4 axb4 **23.Bh7+** Kf7 24.Qg6+ Ke6
+**25.f7#**
+
+- **For the fan:** White lets a knight be taken on move 16 and gets only a
+  pawn and an open h-file for it, then gives up a whole rook for a knight
+  on move 19 to drag Black's pawn away from the defence. On move 21 it
+  takes a pawn *en passant*, the rule where a pawn that jumps two squares
+  can be captured as if it had moved one. That pawn finishes the game: on
+  move 25 it steps forward to f7, and by stepping out of the way it lets
+  the queen on g6 check the king along the sixth rank. Mate by a pawn move
+  that doesn't itself give check.
+- **Under the hood:** gen2's own score after 19.Rxa6 is +3.28 at depth 10,
+  then +6.55 after 20.Bg2 and +10.70 after 22.Bxe4, and a forced mate in 3
+  from 23.Bh7+. gen1 saw it late: −1.62 after 16...axb4, −3.30 after
+  19...bxa6. One of the six mates by a pawn move in this SPRT.
+- [`raw/g13-sprt-games.jsonl.gz`](../results/raw/g13-sprt-games.jsonl.gz), game 859.
+
+### The same opening twice: a mate in ten, then a draw (sprt, games 1339–1340)
+
+`balanced8` gives both engines the same eight book moves, once with each
+colour: `1.a4 h6 2.b4 f6 3.Ra3 Kf7 4.d4 b6`. Black's king has already
+walked to f7.
+
+- **Game 1340, gen1 (White):** 5.d5 e5 **6.dxe6+** (en passant, with check)
+  Kg6 7.Rg3+ Kh7 8.Qd3+ f5 9.Qxf5+ g6 **10.Qxg6#**.
+- **Game 1339, gen2 (White):** 5.e3 e6 6.Rb3 Be7 7.Be2 f5 8.Nf3 d6 9.c4
+  Nf6 10.O-O a5 11.b5 Nbd7 … a draw by repetition at move 37.
+- **For the fan:** the opening book handed Black a king out for a walk.
+  gen1 saw it at once: a pawn push, a capture *en passant* that gives
+  check, and the king is hunted down the board to h7 and mated on move ten.
+  gen2, the stronger net overall, played the same position calmly and only
+  drew. Being better on average doesn't mean being better in every
+  position.
+- **Under the hood:** at 20k nodes, gen1 scored 5.d5 +1.39 (depth 8) and
+  found mate in 4 after 6...Kg6; gen2 as White played 5.e3 at +1.07 (depth
+  7) and never got the attack. gen2 as Black, after 6.dxe6+, saw −1.91 and
+  walked into it. The opening itself is the other story: `balanced8` was
+  screened at M6 by the material-only engine, so a king walk to f7 passes
+  as balanced (PROGRESS "Owed work": regenerate it; games.md, game 599).
+- [`raw/g13-sprt-games.jsonl.gz`](../results/raw/g13-sprt-games.jsonl.gz), games 1339 and 1340.

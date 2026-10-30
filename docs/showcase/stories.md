@@ -389,7 +389,7 @@ under `conhost --headless`.
 
 ---
 
-## Self-play (M12, in progress)
+## Self-play (M12)
 
 ### 1.5 million games against itself
 
@@ -573,3 +573,180 @@ positions, because every shard holds whole games.
 [`raw/g12-fix-lone-king.log`](../results/raw/g12-fix-lone-king.log),
 [`raw/g12-duplicates.log`](../results/raw/g12-duplicates.log),
 [`raw/g12-find-stories.md`](../results/raw/g12-find-stories.md); `games.md`, game 442256.
+
+### The grandchild barely beats the child
+
+**The hook.** gen1 beat its parent by about 100 Elo, so gen2, trained on
+gen1's games the same way, should be another big step. It wasn't. The
+test that stops when it is sure took **four times as many games** (1,980
+against 490) to decide gen2 is better at all, and settled on about **+24
+Elo**. With equal thinking time (50 ms a move, 1,000 games) the gap was
++11 ± 16, too small to tell from nothing. Each lap of the self-play loop
+now buys a quarter of what the last one did.
+
+**Under the hood.** One change from gen1 to gen2 (D49): the self-play half
+of the data came from gen1 instead of gen0. Same shape, same 200 epochs,
+same λ 0.7, same 5,000 nodes per datagen move. SPRT [0, 5]: +24.4 ± 11.9,
+LLR +2.95 after 990 pairs, pentanomial LL 75 / WW 129 (gen1's was LL 4 /
+WW 50). At 50 ms: +10.8 ± 15.8. It isn't speed: same depth at 50 ms (13.9
+against 13.6). The gap is larger at 20k nodes (mean depth 11.5) than at
+50 ms (13.9), as if search covers part of what the better eval adds; the
+intervals overlap, so that's a reading, not a finding. Against the
+handcrafted engine gen2 still gains: +545 ± 50 (gen1 +497). Elo by
+generation: Classic → gen0 +348, → gen1 +106, → gen2 +24.
+
+**Evidence.** ledger rows 56–58; [`studies/gen2.md`](../results/studies/gen2.md);
+clips `g13-sprt-live` (the LLR crawling to its bound), `g13-movetime-live`,
+`gen2-train-timelapse`.
+
+### Learning to push the king into the corner
+
+**The hook.** With a rook and king against a lone king, you win by herding
+the enemy king to the edge, then the corner. Two generations ago the net
+couldn't do it: gen0 won 4 of 65 such endings. gen1 knew the position was
+"won" but its evaluation was flat, the same score wherever the lone king
+stood, so it often shuffled. gen2 converts **all 65**, at a budget where
+even the handcrafted engine misses two, and its evaluation now *rises* as
+the lone king nears the corner. Nobody wrote that rule into it. The only
+thing it saw was its parent's games.
+
+**Under the hood.** The 223 lone-king starts from gen0's self-play, played
+out with one engine on both sides: gen0 5k won 59, gen1 5k 163, **gen2 5k
+203** (KR vs K 65/65; Classic 5k 209 with 63/65), gen2 at 100k 216. Static
+eval of K+R vs K with the lone king walking corner → centre: gen1 398 /
+404 / 373 / 403 cp; **gen2 764 / 696 / 560 / 579**; Classic 659 / 651 / 605
+/ 587. K+Q vs K: gen2 1089 → 852. The labels never changed (D48 relabels
+these as wins and keeps a tenth, for gen1 and gen2 alike). What changed is
+whose games they came from. A guess at the mechanism: gen1 won many of
+these endings (163/223 at 5k), so its games contain the drive to the edge
+with a known result at the end. gen0's games mostly contained the
+shuffle.
+
+**Evidence.** [`raw/g13-playout-classes.log`](../results/raw/g13-playout-classes.log),
+[`raw/g13-lone-king-slope.log`](../results/raw/g13-lone-king-slope.log),
+[`raw/g12-lone-king-slope.log`](../results/raw/g12-lone-king-slope.log);
+`studies/gen2.md`, "Won endings".
+
+## Meeting Stockfish (G13)
+
+### The impostor
+
+**The hook.** The first time the neural-net engine met Stockfish, it lost
+35 games out of 40 to Stockfish's 3190 setting and did no better against
+3100. That was alarming: in our own matches the net beats the handcrafted
+engine 96% of the time, yet here it scored *worse* than the handcrafted one
+had a few minutes earlier. It wasn't the net. An instruction sent in the
+wrong order meant the "neural net" had quietly been the handcrafted engine
+all along, playing under the net's name. With the instructions in the
+right order and the same openings, the real net scored **46% against 3190**
+instead of 7.5%.
+
+**Under the hood.** The engine has two options, `EvalFile` (load a net)
+and `EvalMode` (Classic or NNUE). It refuses `EvalMode NNUE` while no net
+is loaded, prints `info string EvalMode NNUE needs a net; set EvalFile
+first`, and stays on Classic. The anchor script, written in G12 and smoke
+tested on Classic only, sent the mode first. The net then loaded fine, so
+nothing failed, and nothing in the match log showed it. The tell was a
+number that made no sense: "NN" 7.5% vs SF 3100 where Classic had 12.5%.
+A three-line probe confirmed it: the same position, −23 cp with the mode
+first (Classic's exact number), −6 cp with the file first. Fix: the file
+goes first, and the script now asks the engine before any game whether it
+really evaluates with the net, and stops if not. Seven minutes of compute
+lost, and three matches kept as an accidental control: Classic and gen2 on
+the same 80 openings against the same Stockfish settings (7.5% / 7.5%
+against 46.2% / 56.2%). The engine's refusal was right; the silence was
+the problem: a refused option leaves only an `info string` that the
+harness doesn't read.
+
+**Evidence.** [`raw/g13-option-order.log`](../results/raw/g13-option-order.log)
+([script](../results/raw/g13-option-order.sh)); ledger rows 63–64 and 67–69;
+clip `g13-scout-nn-sf3190` (the impostor) and `g13-scout-gen2-sf3190` (the
+real one).
+
+### 3200: the first real number
+
+**The hook.** For three weeks every strength number in this project was a
+comparison with an earlier version of itself: +457 here, +348 there. On
+30 October both engines played 600 games against Stockfish, the strongest
+chess program there is, turned down to fixed strength levels that are
+calibrated to a public rating list (CCRL Blitz). The neural-net engine
+came out at **about 3200**, beating the 3006 setting three games out of
+four and splitting evenly with 3190, the strongest setting there is. The
+handcrafted engine came out at **about 2800**. (CCRL's ratings come from
+engine-against-engine games, so they don't convert to a human's FIDE
+rating.)
+
+**Under the hood.** Stockfish 19 with `UCI_LimitStrength`: its source says
+`UCI_Elo` 1320–3190 approximates CCRL Blitz, calibrated through the Stash
+engine to within ±100. So every number here carries **±100 of shared,
+systematic error** that more games can't remove, plus the statistical
+interval (±28 for gen2, ±41 for Classic from 300 games each). At 60 s +
+0.6 s, one thread: gen2 76.0% vs 3006 (→ 3206) and 50.7% vs 3190 (→ 3195);
+Classic 75.7% vs 2625 (→ 2822) and 30.7% vs 2925 (→ 2783). A limited
+Stockfish's strength barely depends on time, ours does, so the faster
+scout (10 s + 0.1 s) rated both lower (3156, 2775). The two engines are
+398 apart here, against +545 when they play each other directly, so our
+own head-to-head numbers overstate the gap by about 150 (one data point,
+different conditions). 0 illegal moves, crashes or time forfeits in 920
+valid games. One caution about the comparison: CCRL's "Blitz" is 2 min +
+1 s on its reference machine; this was 1 min + 0.6 s on a laptop, which
+under-rates Horizon, if anything.
+
+**Evidence.** ledger rows 59–66 and 70–73; [`studies/rating-anchor.md`](../results/studies/rating-anchor.md);
+replay page [`rating-anchor-replays.html`](../results/studies/rating-anchor-replays.html);
+clips `g13-scout-gen2-sf3190`, `g13-anchor-nn-live`.
+
+### The queen that wanted to die
+
+**The hook.** A lost position has one last trick: get rid of every piece
+you can move, so the opponent's capture leaves you with no legal move at
+all. That's stalemate, and stalemate is a draw. Against gen2, Stockfish
+saved three games gen2 was winning this way, out of 300. The best one is game 63:
+gen2 is a queen and a rook up and has just won Black's last rook. Black's
+queen then throws itself at White's king, check after check, until
+capturing it is the only sensible reply, and capturing it is stalemate.
+
+**Under the hood.** Game 63 of gen2 vs Stockfish UCI_Elo 3006, 60 s +
+0.6 s. 66.Kd5 Qd8+ 67.Ke4 Re6+ 68.Qxe6 (gen2: +8.19) Qd3+ 69.Kf4
+(gen2: 0.00) Qg3+ 70.Kxg3, stalemate: Black's king on h8 and pawn on h6
+(blocked by h5) can't move. Stockfish's own score had been 0.00 since
+move 61. gen2's swung between +9.4 and 0.00 while its king walked from a3
+to e4 across a board with Black's queen and rook still on it; it reached
+0.00 only after the queen's first check, at 69.Kf4. From there, the queen
+keeps checking whether it is taken or not, so the draw had become
+unavoidable. The same trick with a rook, the "mad rook" that checks until
+it is taken: game 45 (gen2's score fell from +4.50 to 0.00 in two moves)
+and, at 3190, game 91 (+1.70 to 0.00). The anchor had six stalemates in
+all: in games 11 and 30 the mad rook ended endings gen2 already scored as
+drawn (0.00 for many moves), and game 110 was a drawn pawn ending.
+
+**Evidence.** [`raw/g13-anchor-nn-sf3006-60_0.6.jsonl.gz`](../results/raw/g13-anchor-nn-sf3006-60_0.6.jsonl.gz),
+games 11, 45, 63, 110; [`raw/g13-anchor-nn-sf3190-60_0.6.jsonl.gz`](../results/raw/g13-anchor-nn-sf3190-60_0.6.jsonl.gz),
+games 30, 91 (printed with [`raw/g13-print-game.py`](../results/raw/g13-print-game.py)).
+
+### Knowing when to stop
+
+**The hook.** With a rating in hand, the obvious move was to keep going:
+a bigger network, another generation of self-play. The numbers said the
+next step would be small. Each lap of self-play had bought a quarter of
+the one before (+106, then +24), and a bigger net might add some thirty
+points, a gain smaller than the error in the rating itself. So the
+project stopped training at 3200 and spent its last days on explaining
+what it had built.
+
+**Under the hood.** The choice was made on a written comparison (D51):
+measured, gen2 about 3198 ± 28 (± ~100 calibration) and the self-play
+curve +106 → +24 → +11 ± 16 at equal time; guessed and labelled as such,
+the v1 net (1024 hidden, 8 output buckets) plus a third generation at
++15 to +60 over gen2 for about six to seven days of work, against two to
+three days to the finished comparison and site. The deciding facts were
+that the target (3000–3300) was already met and that a +30 gain can't be
+seen through a ±100 calibration: it would show in an SPRT against gen2
+and nowhere a reader would look. Deferred, not dropped: the estimates are
+in D51 for anyone who wants to measure them. The same day the user also
+turned down a perfect endgame solver for the engines, to keep their play
+their own (D52). It comes back on this site as an experiment that never
+touches them.
+
+**Evidence.** ledger rows 56–57 and 70–73; `docs/internal/DECISIONS.md`
+D51 and D52 (internal); [`raw/g13-three-piece-count.log`](../results/raw/g13-three-piece-count.log).
