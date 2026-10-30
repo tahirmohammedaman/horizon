@@ -1,0 +1,5 @@
+A = data/bin/g14_1176c5d  {'Threads': '1', 'Hash': '64', 'EvalMode': 'NNUE', 'EvalFile': 'nets/gen2/final.hnn'}
+B = data/stockfish/stockfish/stockfish-linux-x86-64-universal  {'Threads': '1', 'Hash': '64', 'UCI_LimitStrength': 'true', 'UCI_Elo': '2800'}
+20 pairs, 'clock 10000+100' per move, 7 workers, adjudicated
+book: /mnt/c/Users/tahir/projects/horizon/testing/books/balanced8.book
+

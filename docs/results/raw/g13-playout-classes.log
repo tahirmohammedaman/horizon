@@ -1,0 +1,7 @@
+g10-playout-classic-5k.log: won 209/223; KRvK 63/65, KQvK 51/52, other 95/106
+g10-playout-gen0-5k.log: won 59/223; KRvK 4/65, KQvK 17/52, other 38/106
+g10-playout-gen0-50k.log: won 115/223; KRvK 20/65, KQvK 40/52, other 55/106
+g11-playout-gen1-5k.log: won 163/223; KRvK 38/65, KQvK 48/52, other 77/106
+g13-playout-gen2-5k.log: won 203/223; KRvK 65/65, KQvK 50/52, other 88/106
+g13-playout-gen1-100k.log: won 209/223; KRvK 64/65, KQvK 52/52, other 93/106
+g13-playout-gen2-100k.log: won 216/223; KRvK 65/65, KQvK 52/52, other 99/106

@@ -1,0 +1,24 @@
+record_run: recording gen2-train-timelapse for 150s (140x34) -> /mnt/c/Users/tahir/Videos/horizon/2026-10-30-gen2-train-timelapse
+746 frames, 149.9 s
+record_run: /mnt/c/Users/tahir/Videos/horizon/2026-10-30-gen2-train-timelapse/gen2-train-timelapse.mp4
+record_run: docs/showcase/recordings/2026-10-30-gen2-train-timelapse.cast.gz, and a row in docs/showcase/recordings.md
+record_run: recording g13-parity for 25s (140x34) -> /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-parity
+3 frames, 0.1 s
+record_run: /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-parity/g13-parity.mp4
+record_run: docs/showcase/recordings/2026-10-30-g13-parity.cast.gz, and a row in docs/showcase/recordings.md
+record_run: recording g13-sprt-live for 240s (140x34) -> /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-sprt-live
+1092 frames, 239.5 s
+record_run: /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-sprt-live/g13-sprt-live.mp4
+record_run: docs/showcase/recordings/2026-10-30-g13-sprt-live.cast.gz, and a row in docs/showcase/recordings.md
+record_run: recording g13-classic-live for 120s (140x34) -> /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-classic-live
+574 frames, 119.5 s
+record_run: /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-classic-live/g13-classic-live.mp4
+record_run: docs/showcase/recordings/2026-10-30-g13-classic-live.cast.gz, and a row in docs/showcase/recordings.md
+record_run: recording g13-movetime-live for 120s (140x34) -> /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-movetime-live
+record_run: /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-movetime-live/g13-movetime-live.cast (no video yet)
+record_run: docs/showcase/recordings/2026-10-30-g13-movetime-live.cast.gz, and a row in docs/showcase/recordings.md
+record_run: recording g13-promotion-probe for 60s (140x34) -> /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-promotion-probe
+10 frames, 5.0 s
+record_run: /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-promotion-probe/g13-promotion-probe.mp4
+record_run: docs/showcase/recordings/2026-10-30-g13-promotion-probe.cast.gz, and a row in docs/showcase/recordings.md
+705 frames, 119.7 s

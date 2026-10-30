@@ -145,6 +145,60 @@ One binary, `data/bin/g14_5d599f9` (G14 Release at `5d599f9`, bench
 | 53 | gen1 vs gen0, **equal time 50 ms/move** (the headline, D12) | match | 1000 | **+93.6 ± 16.2** (63.1%) | — | 895 s | 7 | games +432 =399 −169; pentanomial LL 11 LD 57 LW/DD 181 WD 160 WW 91; endings 651 checkmate, 209 repetition, 62 fifty-move, 48 material, 26 move limit, 4 stalemate; not adjudicated; nothing else ran beside it. [log](raw/g11-movetime.log), [games](raw/g11-movetime-games.jsonl.gz) |
 | 54 | gen1 vs Classic (M9), 20k nodes | match | 1000 | **+497.4 ± 43.2** (94.6%) | — | 85 s | 14 | games +910 =72 −18; 956 checkmates; pentanomial LL 1 LD 1 LW/DD 30 WD 41 WW 427. gen0 under the same conditions: +347.8 ± 30.0 (row 47). [log](raw/g11-classic.log), [games](raw/g11-classic-games.jsonl.gz) |
 | 55 | Classic (`g14_1176c5d`) vs **Stockfish 19** (`UCI_LimitStrength`, `UCI_Elo` 2000), **clock 5 s + 0.05 s**, adjudicated | match | 4 | no interval (2 pairs, both WW) | smoke only | 28 s | 2 | tool test of the new `--tc` clock, the multipv score fix and Stockfish as engine B (D50), not a measurement; run beside gen2 training. Games +4 =0 −0; 3 checkmate, 1 adjudicated resign; 0 illegal, 0 crashes, 0 time forfeits; mean 177 ms (Classic) and 200 ms (Stockfish) a move. 2026-10-29 (G12). [games](raw/g12-anchor-smoke-games.jsonl.gz) |
+| 56 | **M12 gate, gen2**: gen2 vs gen1, **adjudicated**, 20k nodes, binary `g14_1176c5d` (bench 3977846) | SPRT [0, 5] | 1980 | **+24.4 ± 11.9** (53.5%), LLR +2.95 | **accepted ✓** | 366 s (last game ended at 246 s) | 14 | games +666 =787 −527; pentanomial LL 75 LD 183 LW/DD 389 WD 214 WW 129; endings 1143 adjudicated resign, 248 checkmate, 135 adjudicated draw, 254 repetition, 101 fifty-move, 82 material, 15 move limit, 2 stalemate; 0 illegal, 0 crashes. 2026-10-30 09:32:09 (`data/g13-gate.sh`), recorded live and watched beside it (fixed nodes, so no effect). The last 120 s are the pool's shutdown again (Known issues). [log](raw/g13-sprt.log), [games](raw/g13-sprt-games.jsonl.gz) |
+| 57 | gen2 vs gen1, **equal time 50 ms/move** (the headline, D12) | match | 1000 | **+10.8 ± 15.8** (51.5%) | — | 848 s | 7 | games +305 =421 −274; pentanomial LL 35 LD 105 LW/DD 199 WD 116 WW 45; endings 639 checkmate, 213 repetition, 64 fifty-move, 75 material, 8 move limit, 1 stalemate; not adjudicated. Beside it: a cast-only clip and one Windows watch window (reads the file; 7 of 16 threads were busy). Mean depth gen2 13.88, gen1 13.64, so not a speed difference. gen1 over gen0 was +93.6 here (row 53). [log](raw/g13-movetime.log), [games](raw/g13-movetime-games.jsonl.gz) |
+| 58 | gen2 vs Classic (M9), 20k nodes | match | 1000 | **+545.4 ± 50.2** (95.9%) | — | 93 s | 14 | games +932 =53 −15; 975 checkmates; pentanomial LL 0 LD 1 LW/DD 28 WD 24 WW 447. gen1 under the same conditions +497.4 ± 43.2 (row 54), gen0 +347.8 ± 30.0 (row 47). [log](raw/g13-classic.log), [games](raw/g13-classic-games.jsonl.gz) |
+
+**Rating scout vs Stockfish 19 (G13, D50), 2026-10-30.** Every row: engine
+A `g14_1176c5d`, 1 thread, 64 MB; B Stockfish 19 (`sf_19`) with
+`UCI_LimitStrength` at the `UCI_Elo` shown, 1 thread, 64 MB; **clock 10 s +
+0.1 s**; `balanced8` in colour-reversed pairs; referee `g14_1176c5d`;
+adjudicated; 7 workers; nothing else heavy beside it. 0 illegal moves, 0
+crashes and 0 time forfeits in every row. "Rating" is
+`testing/anchor_rating.py`'s per-level number, on Stockfish's scale (CCRL
+Blitz, **±~100 calibration error on top**, D50). Files:
+`raw/g13-anchor-scout-<name>.{log,jsonl.gz}`, summary
+[`raw/g13-anchor-scout-rating.txt`](raw/g13-anchor-scout-rating.txt).
+
+| # | A vs B | type | games | Elo vs level | verdict | wall | conc. | notes |
+|---|---|---|---|---|---|---|---|---|
+| 59 | Classic vs SF `UCI_Elo` 2200 | match | 40 | +358.8 ± 200.6 (88.8%) → 2559 ± 201 | scout | 2 min 57 s | 7 | +33 =5 −2; LW/DD 4 WD 1 WW 15; mean 286 ms a move (SF 316) |
+| 60 | Classic vs SF 2500 | match | 40 | +338.0 ± 170.6 (87.5%) → 2838 ± 171 | scout | 2 min 59 s | 7 | +32 =6 −2; mean 288 ms (SF 314) |
+| 61 | Classic vs SF 2800 | match | 40 | +0.0 ± 85.1 (50.0%) → 2800 ± 85 | scout | 3 min 29 s | 7 | +12 =16 −12; LL 2 LD 4 LW/DD 8 WD 4 WW 2; mean 223 ms (SF 230) |
+| 62 | Classic vs SF 3100 | match | 40 | −338.0 ± 215.0 (12.5%) → 2762 ± 215 | scout | 3 min 33 s | 7 | +2 =6 −32; mean 237 ms (SF 245) |
+| 63 | **gen2** vs SF 3190 | match | 40 | −26.1 ± 79.0 (46.2%) → 3164 ± 79 | scout | 3 min 57 s | 7 | +10 =17 −13; LL 2 LD 5 LW/DD 8 WD 4 WW 1; mean 219 ms (SF 222). Same seed (1304) and openings as row 67 |
+| 64 | gen2 vs SF 3100 | match | 40 | +43.7 ± 78.2 (56.2%) → 3144 ± 78 | scout | 3 min 53 s | 7 | +14 =17 −9; mean 220 ms (SF 224). Same openings as row 68 |
+| 65 | gen2 vs SF 2800 | match | 40 | +407.3 ± 280.0 (91.2%) → 3207 ± 280 | scout | 3 min 1 s | 7 | +34 =5 −1; mean 286 ms (SF 303) |
+| 66 | gen2 vs SF 2500 | match | 40 | no finite Elo (100%) | scout | 2 min 39 s | 7 | +40 =0 −0; too far below to place |
+| 67 | ~~"nn" vs SF 3190~~ **invalid: was Classic** | match | 40 | (7.5%) | **invalid** | 3 min 26 s | 7 | +1 =4 −35. `data/g13-anchor.sh` sent `EvalMode=NNUE` before `EvalFile`; the engine refused the mode ("needs a net; set EvalFile first"), then loaded the net and kept evaluating with Classic ([probe](raw/g13-option-order.log)). Kept as a control: Classic on gen2's openings. Files `raw/g13-anchor-scout-invalid-*` |
+| 68 | ~~"nn" vs SF 3100~~ **invalid: was Classic** | match | 40 | (7.5%) | **invalid** | 3 min 26 s | 7 | +0 =6 −34; as row 67 |
+| 69 | ~~"nn" vs SF 2800~~ **invalid, stopped** | match | 0 | — | **invalid** | ~25 s | 7 | stopped once the cause was found, before any game ended |
+
+Scout estimate (`anchor_rating.py`, all valid levels): **Classic about
+2775** (±68 statistical), **gen2 about 3156** (±55; 2500 left out, no finite
+Elo), both ±~100 calibration. Anchor levels by D50's rule (estimate ±150,
+capped at 3190): Classic 2625 / 2925, gen2 3006 / 3190.
+
+**Rating anchor vs Stockfish 19 (G13, D50), 2026-10-30.** As the scout
+but **clock 60 s + 0.6 s** and 150 games (75 pairs) a level; gen2 loaded
+EvalFile-first with the script's pre-flight check. 0 illegal moves, 0
+crashes, 0 time forfeits in all 600 games. Files:
+`raw/g13-anchor-<name>-60_0.6.{log,jsonl.gz}`, summary
+[`raw/g13-anchor-rating.txt`](raw/g13-anchor-rating.txt), details (first
+win/loss, think time) [`raw/g13-anchor-details.log`](raw/g13-anchor-details.log).
+
+| # | A vs B | type | games | Elo vs level | verdict | wall | conc. | notes |
+|---|---|---|---|---|---|---|---|---|
+| 70 | **gen2** vs SF `UCI_Elo` 3006 | match | 150 | +200.2 ± 53.1 (76.0%) → **3206 ± 53** | anchor | 1 h 14 min | 7 | +92 =44 −14; LL 0 LD 5 LW/DD 19 WD 19 WW 32; endings 119 adjudicated resign, 5 checkmate, 10 adjudicated draw, 4 stalemate, 6 repetition; mean 1408 ms a move (SF 1439) |
+| 71 | **gen2** vs SF 3190 | match | 150 | +4.6 ± 32.8 (50.7%) → **3195 ± 33** | anchor | 1 h 20 min | 7 | +41 =70 −39; LL 2 LD 15 LW/DD 41 WD 13 WW 4; mean 1247 ms (SF 1265) |
+| 72 | **Classic** vs SF 2625 | match | 150 | +197.1 ± 60.8 (75.7%) → **2822 ± 61** | anchor | 1 h 5 min | 7 | +96 =35 −19; LL 3 LD 2 LW/DD 22 WD 11 WW 37; mean 1591 ms (SF 1687) |
+| 73 | **Classic** vs SF 2925 | match | 150 | −141.7 ± 54.3 (30.7%) → **2783 ± 54** | anchor | 1 h 12 min | 7 | +23 =46 −81; LL 27 LD 18 LW/DD 19 WD 8 WW 3; mean 1456 ms (SF 1504) |
+
+**Ratings (`anchor_rating.py`, both levels each): HorizonNN (gen2) about
+3198 CCRL Blitz** (±28 statistical), **HorizonClassic about 2800** (±41);
+both ±~100 calibration (D50). The gap, 398, against the direct
+head-to-head gen2 vs Classic +545 ± 50 at 20k nodes (row 58): see
+[`studies/rating-anchor.md`](studies/rating-anchor.md).
 
 ---
 
@@ -168,6 +222,20 @@ where the strength came from.
 |---|---|---|
 | M9 Classic → gen0 (same search, NNUE eval) | +348 (equal nodes), +366 (equal time) | rows 47, 48 |
 | gen0 → gen1 (Lichess + gen0 self-play, λ 0.7) | +106 (equal nodes, SPRT), +94 (equal time) | rows 52, 53 |
+| gen1 → gen2 (Lichess + gen1 self-play, λ 0.7) | +24 (equal nodes, SPRT), +11 ± 16 (equal time, not significant) | rows 56, 57 |
 
 Measured directly, gen1 vs Classic is +497 ± 43 (row 54); the chain gives
-+348 + 106 = +454, inside that interval.
++348 + 106 = +454, inside that interval. gen2 vs Classic is +545 ± 50
+(row 58); the chain gives +454 + 24 = +478, inside it too.
+
+## On a public scale (G13)
+
+| engine | CCRL Blitz (via Stockfish 19 `UCI_Elo`, 60 s + 0.6 s) | measured by |
+|---|---|---|
+| HorizonClassic (M9) | **about 2800** ± 41 (± ~100 calibration) | rows 72, 73 |
+| HorizonNN gen2 | **about 3198** ± 28 (± ~100 calibration) | rows 70, 71 |
+
+The anchored gap (398) is smaller than the direct gen2 vs Classic match
+(+545 ± 50, row 58), at different conditions (20k nodes there, a clock
+here). The usual explanation is that engines sharing a search exaggerate
+each other's differences; one data point here, not a test of it.

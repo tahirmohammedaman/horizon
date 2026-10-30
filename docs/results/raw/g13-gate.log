@@ -1,0 +1,19 @@
+== 2026-10-30T09:28:20+03:00 g13-gate.sh start, 5491c68f5af92f08 nets/gen2/final.hnn
+== 2026-10-30T09:31:59+03:00 timelapse: clip done
+== 2026-10-30T09:31:59+03:00 parity: build Release
+== 2026-10-30T09:32:02+03:00 parity: build Debug
+== 2026-10-30T09:32:05+03:00 parity: build Sanitize
+== 2026-10-30T09:32:07+03:00 parity: all three builds pass
+== 2026-10-30T09:32:09+03:00 sprt: gen2 vs gen1 start
+== 2026-10-30T09:38:15+03:00 sprt: exit 0 (ACCEPTED -- A is stronger than B by more than 0 Elo)
+== 2026-10-30T09:38:46+03:00 classic: gen2 vs Classic start
+== 2026-10-30T09:42:09+03:00 classic: Elo(A - B) = +545.4 +/- 50.2 Elo (1000 games)
+== 2026-10-30T09:42:09+03:00 movetime: gen2 vs gen1, 50 ms start
+== 2026-10-30T09:56:17+03:00 movetime: Elo(A - B) = +10.8 +/- 15.8 Elo (1000 games)
+== 2026-10-30T09:56:17+03:00 endings: lone-king playouts (gen2 5k; gen1, gen2 100k in parallel)
+== 2026-10-30T09:56:35+03:00 endings: == NNUE at 5000 nodes, 223 positions: won 203, draw-fifty 14, draw-material 5, draw-repetition 1
+== 2026-10-30T09:58:04+03:00 endings: gen1 100k == NNUE at 100000 nodes, 223 positions: won 209, draw-fifty 7, stalemate 3, draw-material 3, draw-repetition 1
+== 2026-10-30T09:58:04+03:00 endings: gen2 100k == NNUE at 100000 nodes, 223 positions: won 216, draw-fifty 6, stalemate 1
+== 2026-10-30T09:58:06+03:00 endings: slope probe written
+== 2026-10-30T09:58:07+03:00 endings: probe r: 22 cases; static eval, queen minus r: median 248 cp, min -146, max 529; queen's static eval lower in 3
+== 2026-10-30T10:00:23+03:00 g13-gate.sh done, SPRT exit 0

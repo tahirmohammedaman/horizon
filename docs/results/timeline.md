@@ -619,6 +619,91 @@ Log [`raw/g12-gen2-datagen.log`](raw/g12-gen2-datagen.log).
 At ~2.5 min an epoch, 200 epochs take ~8.5 h: it should end around
 **19:15 on 2026-10-29** (an estimate). G13 records the rest.
 
+### gen2 training run, whole (G13), 2026-10-30
+
+**Finished 2026-10-29 18:34:23**, `wrote nets\gen2\final.hnn`, exit 0, 200
+epochs, in one stretch with no stop ([log](raw/g13-gen2-train.log); numbers
+from [`raw/g13-train-summary.py`](raw/g13-train-summary.py),
+[output](raw/g13-train-summary.log)). Wall time **7 h 52 min 48 s** from
+the 10:41:35 launch, 41 min sooner than G12's estimate. 20.0B positions
+seen. `nets/gen2/final.hnn` sha256 `5491c68f…72cb`.
+
+| epoch | train | valid | lr | pos/s |
+|---|---|---|---|---|
+| 1 | 0.010227 | 0.011343 | 1.00e-03 | 681,180 |
+| 10 | 0.007598 | 0.010176 | 9.94e-04 | 760,657 |
+| 25 | 0.007376 | 0.010016 | 9.62e-04 | 764,461 |
+| 50 | 0.007336 | 0.009987 | 8.55e-04 | 761,366 |
+| 75 | 0.007247 | 0.009706 | 6.94e-04 | 756,460 |
+| 100 | 0.007280 | 0.009633 | 5.05e-04 | 759,257 |
+| 125 | 0.007197 | 0.009499 | 3.16e-04 | 760,542 |
+| 150 | 0.007343 | 0.009349 | 1.55e-04 | 694,218 |
+| 175 | 0.007352 | 0.009233 | 4.77e-05 | 695,121 |
+| 200 | 0.007336 | 0.009071 | 1.00e-05 | 713,992 |
+
+- Lowest valid at the last epoch, 0.009071; valid was still falling when
+  the schedule ended (gen1's bottomed out at 194). As for gen1, the train
+  loss settled by epoch 25 and valid fell mostly as the learning rate
+  decayed. Valid is ~44% gen1 self-play, so it's not comparable with gen1's
+  number (a different validation set).
+- **pos/s:** mean **726,504** (median 732,030; min 654,124 at epoch 14, with
+  the clips being recorded; max 764,461), the fastest run yet (gen1 681,778,
+  gen0 ~690k). The rate stepped down from ~760k to ~695k between epochs 125
+  and 150; why was not recorded.
+- **GPU** ([`raw/g13-gen2-gpu.csv.gz`](raw/g13-gen2-gpu.csv.gz), every 5 s,
+  5,641 samples 10:43–18:34): busy **97.0%** mean (gen1 94.8%), 561 MiB,
+  66.1 W mean (max 105.2 W). Board energy over the 7.85 h with samples:
+  **0.52 kWh** (GPU board only, from `power.draw`). The logger outlived the
+  run by 3 min and then stopped by itself (the last rows read `[Unknown
+  Error]`); no process was left to stop.
+- **Parity fixture** (Windows, `dump_parity.py nets\gen2\last.pt
+  data\lichess.bin data\parity`, 2026-10-30 09:27, [log](raw/g13-dump-parity.log)):
+  1000 positions; quantisation vs fp32 mean 11.03 cp, max 39.40 cp (gen1
+  7.73 / 28.2). gen1's fixture moved to `data/parity-gen1/`.
+
+### G13 gate job: parity, matches, endings (G13), 2026-10-30
+
+`data/g13-gate.sh` in WSL ([copy](raw/g13-gate.sh), [stamps](raw/g13-gate.log)),
+started 09:28:20 from this session (the user's go), modelled on G11's night
+job. Each stage's wall time:
+
+| stage | from | to | wall | conditions |
+|---|---|---|---|---|
+| time-lapse clip | 09:28:20 | 09:31:59 | 3 min 39 s | `watch_train.py --replay 150` |
+| parity, rebuild + test ×3 builds | 09:31:59 | 09:32:07 | 8 s | Release, Debug, Sanitize (nothing to rebuild) |
+| SPRT gen2 vs gen1 (row 56) | 09:32:09 | 09:38:15 | 6 min 6 s (last game at 4 min 6 s) | 14 workers, 20k nodes, 240 s clip and a watch window beside it |
+| gen2 vs Classic (row 58) | 09:38:46 | 09:42:09 | 3 min 23 s (match 93 s) | 14 workers, 120 s clip beside it |
+| 50 ms match (row 57) | 09:42:09 | 09:56:17 | 14 min 8 s | 7 workers, cast-only clip and a watch window beside it |
+| lone-king playout, gen2 5k | 09:56:17 | 09:56:35 | 18 s | 1 thread |
+| lone-king playout, gen1 and gen2 at 100k | 09:56:35 | 09:58:04 | 1 min 29 s | 2 threads, in parallel |
+| slope + promotion probes | 09:58:04 | 09:58:07 | 3 s | 1 thread |
+| clips (probe; movetime render) | 09:58:07 | 10:00:23 | 2 min 16 s | — |
+
+Whole job: **32 min 3 s**. The 100k playouts took 1.5 min, not the ~7 min
+guessed from 20× the 5k time: won games end quickly.
+
+### Rating scout vs Stockfish 19 (G13, D50), 2026-10-30
+
+`bash data/g13-anchor.sh scout nets/gen2/final.hnn`, started 10:00:39
+([script](raw/g13-anchor.sh), [stamps](raw/g13-anchor.log)). The four Classic
+levels took 13 min (2:57–3:33 each, 40 games, 7 at once). The NN half ran
+Classic by mistake (ledger rows 67–69: option order); stopped at ~10:21,
+the script fixed and given a pre-flight check, and the NN half re-run as
+`scout-nn` from 10:22:48 to 10:36:18 (13 min 30 s). Useful scout compute
+26 min 30 s; wasted on the invalid half 7 min. 0 time forfeits in 480
+games; mean think time 220–330 ms a move at 10 s + 0.1 s.
+
+### Rating anchor vs Stockfish 19 (G13, D50), 2026-10-30
+
+`bash data/g13-anchor.sh anchor nets/gen2/final.hnn "2625 2925" "3006 3190"`,
+**10:36:38 → 15:28:11, 4 h 51 min 33 s** for 600 games at 60 s + 0.6 s, 7
+at once (D50 estimated ~3 h; the games averaged 53–87 moves a side by level at
+1.25–1.59 s a move, about 2 games a minute). Per level: gen2 vs 3006 1 h 14 min,
+vs 3190 1 h 20 min; Classic vs 2625 1 h 5 min, vs 2925 1 h 12 min. Nothing
+else heavy beside it: writing, small Python passes over finished games
+files, one replay-page build (~2 s), and watch windows. The two cast-only
+clips were drawn afterwards (`render`, from 15:28).
+
 ### Rating anchor set-up (G12 for G13, D50), 2026-10-29
 
 - **Stockfish 19** (`sf_19`, released 2026-09-05):

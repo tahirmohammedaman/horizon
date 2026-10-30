@@ -1,0 +1,43 @@
+== 2026-10-30T10:00:39+03:00 scout, net nets/gen2/final.hnn (5491c68f), Stockfish Stockfish 19 by the Stockfish developers (see AUTHORS file)
+== 2026-10-30T10:00:39+03:00 start classic vs sf2200, tc 10+0.1, 20 pairs, seed 1300
+== 2026-10-30T10:03:36+03:00 end classic vs sf2200: A +33 =5 -2   88.8%
+== 2026-10-30T10:03:36+03:00 start classic vs sf2500, tc 10+0.1, 20 pairs, seed 1301
+== 2026-10-30T10:06:35+03:00 end classic vs sf2500: A +32 =6 -2   87.5%
+== 2026-10-30T10:06:35+03:00 start classic vs sf2800, tc 10+0.1, 20 pairs, seed 1302
+== 2026-10-30T10:10:04+03:00 end classic vs sf2800: A +12 =16 -12   50.0%
+== 2026-10-30T10:10:04+03:00 start classic vs sf3100, tc 10+0.1, 20 pairs, seed 1303
+== 2026-10-30T10:13:37+03:00 end classic vs sf3100: A +2 =6 -32   12.5%
+== 2026-10-30T10:13:37+03:00 start nn vs sf3190, tc 10+0.1, 20 pairs, seed 1304
+record_run: recording g13-scout-nn-sf3190 for 120s (140x34) -> /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-scout-nn-sf3190
+record_run: /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-scout-nn-sf3190/g13-scout-nn-sf3190.cast (no video yet)
+record_run: docs/showcase/recordings/2026-10-30-g13-scout-nn-sf3190.cast.gz, and a row in docs/showcase/recordings.md
+== 2026-10-30T10:17:03+03:00 end nn vs sf3190: A +1 =4 -35   7.5%
+== 2026-10-30T10:17:03+03:00 start nn vs sf3100, tc 10+0.1, 20 pairs, seed 1305
+== 2026-10-30T10:20:29+03:00 end nn vs sf3100: A +0 =6 -34   7.5%
+== 2026-10-30T10:20:29+03:00 start nn vs sf2800, tc 10+0.1, 20 pairs, seed 1306
+== 2026-10-30T10:22:48+03:00 scout-nn, net nets/gen2/final.hnn (5491c68f)
+== 2026-10-30T10:22:48+03:00 start nn vs sf3190, tc 10+0.1, 20 pairs, seed 1304
+record_run: recording g13-scout-gen2-sf3190 for 120s (140x34) -> /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-scout-gen2-sf3190
+record_run: /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-scout-gen2-sf3190/g13-scout-gen2-sf3190.cast (no video yet)
+record_run: docs/showcase/recordings/2026-10-30-g13-scout-gen2-sf3190.cast.gz, and a row in docs/showcase/recordings.md
+== 2026-10-30T10:26:45+03:00 end nn vs sf3190: A +10 =17 -13   46.2%
+== 2026-10-30T10:26:45+03:00 start nn vs sf3100, tc 10+0.1, 20 pairs, seed 1305
+== 2026-10-30T10:30:38+03:00 end nn vs sf3100: A +14 =17 -9   56.2%
+== 2026-10-30T10:30:38+03:00 start nn vs sf2800, tc 10+0.1, 20 pairs, seed 1306
+== 2026-10-30T10:33:39+03:00 end nn vs sf2800: A +34 =5 -1   91.2%
+== 2026-10-30T10:33:39+03:00 start nn vs sf2500, tc 10+0.1, 20 pairs, seed 1307
+== 2026-10-30T10:36:18+03:00 end nn vs sf2500: A +40 =0 -0   100.0%
+== 2026-10-30T10:36:19+03:00 scout done
+== 2026-10-30T10:36:38+03:00 anchor, net nets/gen2/final.hnn (5491c68f), Classic at 2625 2925, NN at 3006 3190
+== 2026-10-30T10:36:38+03:00 start nn vs sf3006, tc 60+0.6, 75 pairs, seed 1400
+record_run: recording g13-anchor-nn-live for 180s (140x34) -> /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-anchor-nn-live
+record_run: /mnt/c/Users/tahir/Videos/horizon/2026-10-30-g13-anchor-nn-live/g13-anchor-nn-live.cast (no video yet)
+record_run: docs/showcase/recordings/2026-10-30-g13-anchor-nn-live.cast.gz, and a row in docs/showcase/recordings.md
+== 2026-10-30T11:50:42+03:00 end nn vs sf3006: A +92 =44 -14   76.0%
+== 2026-10-30T11:50:42+03:00 start nn vs sf3190, tc 60+0.6, 75 pairs, seed 1401
+== 2026-10-30T13:11:02+03:00 end nn vs sf3190: A +41 =70 -39   50.7%
+== 2026-10-30T13:11:02+03:00 start classic vs sf2625, tc 60+0.6, 75 pairs, seed 1402
+== 2026-10-30T14:16:17+03:00 end classic vs sf2625: A +96 =35 -19   75.7%
+== 2026-10-30T14:16:17+03:00 start classic vs sf2925, tc 60+0.6, 75 pairs, seed 1403
+== 2026-10-30T15:28:10+03:00 end classic vs sf2925: A +23 =46 -81   30.7%
+== 2026-10-30T15:28:11+03:00 anchor done

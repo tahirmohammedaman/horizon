@@ -1,0 +1,30 @@
+classic-sf2625-60_0.6.jsonl: classic vs sf2625 (clock 60000+600)
+  150 games, +96 =35 -19, 75.7%
+  endings {'checkmate': 23, 'adjudicated resign': 114, 'adjudicated draw': 9, 'draw-material': 2, 'move limit': 1, 'stalemate': 1}
+  classic: 7959 moves, mean 1591 ms
+  sf2625: 7987 moves, mean 1687 ms
+  +197.1 +/- 60.8 Elo (150 games) vs 2625 -> rating 2822 +- 61
+
+classic-sf2925-60_0.6.jsonl: classic vs sf2925 (clock 60000+600)
+  150 games, +23 =46 -81, 30.7%
+  endings {'adjudicated resign': 121, 'draw-repetition': 5, 'adjudicated draw': 13, 'stalemate': 1, 'checkmate': 3, 'move limit': 2, 'draw-fifty': 2, 'draw-material': 3}
+  classic: 9652 moves, mean 1456 ms
+  sf2925: 9665 moves, mean 1504 ms
+  -141.7 +/- 54.3 Elo (150 games) vs 2925 -> rating 2783 +- 54
+
+nn-sf3006-60_0.6.jsonl: nn vs sf3006 (clock 60000+600)
+  150 games, +92 =44 -14, 76.0%
+  endings {'checkmate': 5, 'adjudicated resign': 119, 'draw-repetition': 6, 'stalemate': 4, 'adjudicated draw': 10, 'move limit': 2, 'draw-fifty': 2, 'draw-material': 2}
+  nn: 10309 moves, mean 1408 ms
+  sf3006: 10353 moves, mean 1439 ms
+  +200.2 +/- 53.1 Elo (150 games) vs 3006 -> rating 3206 +- 53
+
+nn-sf3190-60_0.6.jsonl: nn vs sf3190 (clock 60000+600)
+  150 games, +41 =70 -39, 50.7%
+  endings {'adjudicated resign': 81, 'draw-material': 12, 'adjudicated draw': 23, 'draw-fifty': 3, 'draw-repetition': 12, 'checkmate': 5, 'move limit': 12, 'stalemate': 2}
+  nn: 13058 moves, mean 1247 ms
+  sf3190: 13084 moves, mean 1265 ms
+  +4.6 +/- 32.8 Elo (150 games) vs 3190 -> rating 3195 +- 33
+
+classic: about 2800 CCRL Blitz (statistical +- 41, calibration +- ~100), from 2625 (150 games), 2925 (150 games)
+nn: about 3198 CCRL Blitz (statistical +- 28, calibration +- ~100), from 3006 (150 games), 3190 (150 games)

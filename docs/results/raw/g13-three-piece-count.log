@@ -1,0 +1,7 @@
+g13-sprt.jsonl: 154 of 1980 games reached KRK/KQK; endings {'draw-material': 19, 'adjudicated resign': 78, 'draw-fifty': 5, 'checkmate': 52}
+g13-movetime-games.jsonl: 100 of 1000 games reached KRK/KQK; endings {'draw-material': 29, 'checkmate': 67, 'draw-repetition': 4}
+g13-classic-games.jsonl: 23 of 1000 games reached KRK/KQK; endings {'checkmate': 21, 'draw-material': 2}
+classic-sf2625-60_0.6.jsonl: 3 of 150 games reached KRK/KQK; endings {'adjudicated resign': 2, 'draw-material': 1}
+classic-sf2925-60_0.6.jsonl: 4 of 150 games reached KRK/KQK; endings {'adjudicated resign': 2, 'draw-material': 2}
+nn-sf3006-60_0.6.jsonl: 2 of 150 games reached KRK/KQK; endings {'adjudicated resign': 1, 'draw-material': 1}
+nn-sf3190-60_0.6.jsonl: 4 of 150 games reached KRK/KQK; endings {'draw-material': 3, 'adjudicated resign': 1}

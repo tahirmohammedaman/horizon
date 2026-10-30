@@ -1,0 +1,17 @@
+# 2026-10-30T10:20:54+03:00 data/bin/g14_1176c5d, position r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4
+## mode first (as data/g13-anchor.sh scout sent it)
+Horizon 0.1.0 (pext)
+info string EvalMode NNUE needs a net; set EvalFile first
+info string loaded net nets/gen2/final.hnn hash 251cba61
+readyok
+evaluation -23 cp
+## file first (as data/g13-gate.sh sent it)
+Horizon 0.1.0 (pext)
+info string loaded net nets/gen2/final.hnn hash 251cba61
+info string eval NNUE net 251cba61 simd avx512
+readyok
+evaluation -6 cp
+## Classic
+Horizon 0.1.0 (pext)
+readyok
+evaluation -23 cp

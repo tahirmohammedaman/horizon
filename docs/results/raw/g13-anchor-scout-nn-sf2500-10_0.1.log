@@ -1,0 +1,12 @@
+A = data/bin/g14_1176c5d  {'Threads': '1', 'Hash': '64', 'EvalFile': '/mnt/c/Users/tahir/projects/horizon/nets/gen2/final.hnn', 'EvalMode': 'NNUE'}
+B = data/stockfish/stockfish/stockfish-linux-x86-64-universal  {'Threads': '1', 'Hash': '64', 'UCI_LimitStrength': 'true', 'UCI_Elo': '2500'}
+20 pairs, 'clock 10000+100' per move, 7 workers, adjudicated
+book: /mnt/c/Users/tahir/projects/horizon/testing/books/balanced8.book
+
+      40 games   100.0%                                    159s
+
+40 games (20 pairs) in 159s
+A +40 =0 -0   100.0%
+pentanomial: LL 0  LD 0  LW/DD 0  WD 0  WW 20
+endings: {'checkmate': 9, 'adjudicated resign': 31}
+illegal moves: 0   crashes: 0

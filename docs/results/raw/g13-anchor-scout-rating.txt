@@ -1,0 +1,58 @@
+classic-sf2200-10_0.1.jsonl: classic vs sf2200 (clock 10000+100)
+  40 games, +33 =5 -2, 88.8%
+  endings {'adjudicated resign': 28, 'checkmate': 11, 'draw-repetition': 1}
+  classic: 1759 moves, mean 286 ms
+  sf2200: 1766 moves, mean 316 ms
+  +358.8 +/- 200.6 Elo (40 games) vs 2200 -> rating 2559 +- 201
+
+classic-sf2500-10_0.1.jsonl: classic vs sf2500 (clock 10000+100)
+  40 games, +32 =6 -2, 87.5%
+  endings {'adjudicated resign': 31, 'checkmate': 7, 'draw-repetition': 2}
+  classic: 1795 moves, mean 288 ms
+  sf2500: 1806 moves, mean 314 ms
+  +338.0 +/- 170.6 Elo (40 games) vs 2500 -> rating 2838 +- 171
+
+classic-sf2800-10_0.1.jsonl: classic vs sf2800 (clock 10000+100)
+  40 games, +12 =16 -12, 50.0%
+  endings {'adjudicated resign': 27, 'draw-repetition': 3, 'draw-material': 1, 'checkmate': 3, 'adjudicated draw': 5, 'stalemate': 1}
+  classic: 2962 moves, mean 223 ms
+  sf2800: 2968 moves, mean 230 ms
+  -0.0 +/- 85.1 Elo (40 games) vs 2800 -> rating 2800 +- 85
+
+classic-sf3100-10_0.1.jsonl: classic vs sf3100 (clock 10000+100)
+  40 games, +2 =6 -32, 12.5%
+  endings {'adjudicated resign': 29, 'checkmate': 5, 'draw-repetition': 1, 'draw-fifty': 3, 'adjudicated draw': 2}
+  classic: 2663 moves, mean 237 ms
+  sf3100: 2668 moves, mean 245 ms
+  -338.0 +/- 215.0 Elo (40 games) vs 3100 -> rating 2762 +- 215
+
+nn-sf2500-10_0.1.jsonl: nn vs sf2500 (clock 10000+100)
+  40 games, +40 =0 -0, 100.0%
+  endings {'checkmate': 9, 'adjudicated resign': 31}
+  nn: 1493 moves, mean 327 ms
+  sf2500: 1504 moves, mean 356 ms
+  no finite Elo at this score: the level is too far away
+
+nn-sf2800-10_0.1.jsonl: nn vs sf2800 (clock 10000+100)
+  40 games, +34 =5 -1, 91.2%
+  endings {'checkmate': 8, 'adjudicated resign': 31, 'draw-repetition': 1}
+  nn: 1888 moves, mean 286 ms
+  sf2800: 1899 moves, mean 303 ms
+  +407.3 +/- 280.0 Elo (40 games) vs 2800 -> rating 3207 +- 280
+
+nn-sf3100-10_0.1.jsonl: nn vs sf3100 (clock 10000+100)
+  40 games, +14 =17 -9, 56.2%
+  endings {'adjudicated resign': 25, 'draw-repetition': 2, 'draw-material': 3, 'adjudicated draw': 5, 'draw-fifty': 2, 'move limit': 1, 'checkmate': 2}
+  nn: 3082 moves, mean 220 ms
+  sf3100: 3091 moves, mean 224 ms
+  +43.7 +/- 78.2 Elo (40 games) vs 3100 -> rating 3144 +- 78
+
+nn-sf3190-10_0.1.jsonl: nn vs sf3190 (clock 10000+100)
+  40 games, +10 =17 -13, 46.2%
+  endings {'adjudicated resign': 25, 'adjudicated draw': 5, 'draw-repetition': 2, 'draw-fifty': 4, 'draw-material': 3, 'stalemate': 1}
+  nn: 3141 moves, mean 219 ms
+  sf3190: 3147 moves, mean 222 ms
+  -26.1 +/- 79.0 Elo (40 games) vs 3190 -> rating 3164 +- 79
+
+classic: about 2775 CCRL Blitz (statistical +- 68, calibration +- ~100), from 2200 (40 games), 2500 (40 games), 2800 (40 games), 3100 (40 games)
+nn: about 3156 CCRL Blitz (statistical +- 55, calibration +- ~100), from 2800 (40 games), 3100 (40 games), 3190 (40 games)

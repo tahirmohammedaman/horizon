@@ -1,0 +1,32 @@
+== nn-sf3006-60_0.6.jsonl: nn vs sf3006, clock 60000+600, 150 games
+  first win: game 9 (White, checkmate, 50 moves, ended 330 s in)
+  first loss: game 12 (Black, adjudicated resign, 111 moves, ended 432 s in)
+  time forfeits: 0
+  nn think time: mean 1408 ms, median 951, max 12835 ms (game 40, move 9)
+    plies 1-30: mean 2951 ms over 2250 moves
+    31-80: mean 1398 ms over 3649 moves
+    81+: mean 628 ms over 4410 moves
+== nn-sf3190-60_0.6.jsonl: nn vs sf3190, clock 60000+600, 150 games
+  first win: game 7 (White, adjudicated resign, 50 moves, ended 325 s in)
+  first loss: game 8 (Black, adjudicated resign, 31 moves, ended 325 s in)
+  time forfeits: 0
+  nn think time: mean 1247 ms, median 735, max 14407 ms (game 75, move 6)
+    plies 1-30: mean 2946 ms over 2250 moves
+    31-80: mean 1399 ms over 3683 moves
+    81+: mean 632 ms over 7125 moves
+== classic-sf2625-60_0.6.jsonl: classic vs sf2625, clock 60000+600, 150 games
+  first win: game 13 (White, checkmate, 25 moves, ended 281 s in)
+  first loss: game 5 (White, adjudicated resign, 77 moves, ended 421 s in)
+  time forfeits: 0
+  classic think time: mean 1591 ms, median 1225, max 14996 ms (game 89, move 5)
+    plies 1-30: mean 2946 ms over 2248 moves
+    31-80: mean 1393 ms over 3222 moves
+    81+: mean 623 ms over 2489 moves
+== classic-sf2925-60_0.6.jsonl: classic vs sf2925, clock 60000+600, 150 games
+  first win: game 10 (Black, adjudicated resign, 58 moves, ended 348 s in)
+  first loss: game 11 (White, adjudicated resign, 32 moves, ended 347 s in)
+  time forfeits: 0
+  classic think time: mean 1456 ms, median 1020, max 12505 ms (game 115, move 6)
+    plies 1-30: mean 2949 ms over 2250 moves
+    31-80: mean 1405 ms over 3531 moves
+    81+: mean 634 ms over 3871 moves

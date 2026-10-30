@@ -1,0 +1,32 @@
+game 28051 b2b1r: queen eval 803 search 825 | r eval 587 search 774
+game 62787 c2c1n: queen eval 1766 search 2730 | n eval 702 search 2687
+game 91012 b7b8r: queen eval 740 search 696 | r eval 492 search 446
+game 153511 g7g8n: queen eval 95 search mate | n eval -206 search -233
+game 159764 d2d1r: queen eval 699 search 1127 | r eval 493 search 619
+game 287234 f2f1n: queen eval -558 search mate | n eval -1806 search -2102
+game 399111 b2b1r: queen eval 699 search 666 | r eval 405 search 482
+game 468818 a2a1r: queen eval 2045 search mate | r eval 2191 search mate
+game 517334 f2f1r: queen eval 949 search 1626 | r eval 863 search 1126
+game 518236 a2a1r: queen eval 960 search 740 | r eval 700 search 701
+game 525588 c2c1r: queen eval 843 search mate | r eval 846 search 875
+game 664267 a2a1r: queen eval 1992 search 1856 | r eval 1488 search 1468
+game 678708 a7a8r: queen eval 1008 search 896 | r eval 570 search 710
+game 814703 c2c1n: queen eval 587 search -631 | n eval -273 search -420
+game 823934 h2h1r: queen eval 1170 search 1621 | r eval 993 search 1152
+game 881638 g7g8r: queen eval 303 search 557 | r eval 309 search 351
+game 1137843 b2b1r: queen eval 616 search 682 | r eval 367 search 469
+game 1141811 g7g8n: queen eval -284 search -2304 | n eval -1439 search -2120
+game 1196198 d2d1r: queen eval 836 search 1723 | r eval 643 search 746
+game 1454663 b2b1r: queen eval 581 search 1026 | r eval 409 search 546
+game 1540800 b7b8n: queen eval -185 search mate | n eval -559 search -1002
+game 1573410 a2a1n: queen eval 284 search -1315 | n eval -579 search -1393
+game 1607549 c2c1n: queen eval -299 search mate | n eval -1143 search mate
+game 1650280 g2g1r: queen eval 1664 search 1880 | r eval 1359 search 1542
+game 1758412 a7a8r: queen eval 1525 search 1346 | r eval 1107 search 1221
+game 1779286 c7c8r: queen eval 510 search 675 | r eval 287 search 366
+game 1799940 d2d1r: queen eval 1256 search 1552 | r eval 1075 search 1610
+game 1819881 a7a8r: queen eval 533 search 663 | r eval 230 search 372
+game 1832649 c2c1r: queen eval 1868 search mate | r eval 1339 search mate
+game 48607 a7a8r: queen eval 1742 search mate | r eval 1324 search mate
+r: 22 cases; static eval, queen minus r: median 248 cp, min -146, max 529; queen's static eval lower in 3
+n: 8 cases; static eval, queen minus n: median 863 cp, min 301, max 1248; queen's static eval lower in 0

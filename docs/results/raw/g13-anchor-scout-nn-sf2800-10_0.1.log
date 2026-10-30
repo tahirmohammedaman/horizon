@@ -1,0 +1,13 @@
+A = data/bin/g14_1176c5d  {'Threads': '1', 'Hash': '64', 'EvalFile': '/mnt/c/Users/tahir/projects/horizon/nets/gen2/final.hnn', 'EvalMode': 'NNUE'}
+B = data/stockfish/stockfish/stockfish-linux-x86-64-universal  {'Threads': '1', 'Hash': '64', 'UCI_LimitStrength': 'true', 'UCI_Elo': '2800'}
+20 pairs, 'clock 10000+100' per move, 7 workers, adjudicated
+book: /mnt/c/Users/tahir/projects/horizon/testing/books/balanced8.book
+
+      40 games    91.2%   +407.3 +/- 280.0 Elo (40 games)     181s
+
+40 games (20 pairs) in 181s
+A +34 =5 -1   91.2%
+pentanomial: LL 0  LD 0  LW/DD 3  WD 1  WW 16
+endings: {'checkmate': 8, 'adjudicated resign': 31, 'draw-repetition': 1}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +407.3 +/- 280.0 Elo (40 games)
