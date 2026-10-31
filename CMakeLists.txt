@@ -36,6 +36,7 @@ option(HORIZON_NATIVE "Tune for the build machine (-march=native)"  ON)
 option(HORIZON_LTO    "Link-time optimization in Release builds"    ON)
 option(HORIZON_TUNE   "Expose search parameters as UCI options"     OFF)
 option(HORIZON_TEXEL  "Make the evaluation tables mutable, for Texel"  OFF)
+option(HORIZON_SHOWCASE "Build the showcase-only tools (D52)"       OFF)
 set(HORIZON_PEXT "AUTO" CACHE STRING "Use BMI2 PEXT for sliding attacks (ON/OFF/AUTO)")
 
 include(cmake/CompilerFlags.cmake)
@@ -80,6 +81,16 @@ horizon_apply_flags(horizon_core)
 add_executable(horizon engine/src/main.cpp)
 target_link_libraries(horizon PRIVATE horizon_core)
 horizon_apply_flags(horizon)
+
+# ---------------------------------------------------------------------------
+# horizon_tablebase -- showcase only (D52). It links against the engine to use
+# its move generator; nothing in the engine, datagen or training links it.
+# ---------------------------------------------------------------------------
+if(HORIZON_SHOWCASE)
+    add_executable(horizon_tablebase testing/tablebase/horizon_tablebase.cpp)
+    target_link_libraries(horizon_tablebase PRIVATE horizon_core)
+    horizon_apply_flags(horizon_tablebase)
+endif()
 
 # ---------------------------------------------------------------------------
 # tests
