@@ -1068,3 +1068,105 @@ material-only engine, which doesn't mind a king on g6 (G13: 410 of the
 game 820 (printed with [`raw/g13-print-game.py`](../results/raw/g13-print-game.py));
 [`raw/g14-classic-wins.py`](../results/raw/g14-classic-wins.py); clip `g14-game-820`;
 `games.md`, "G14".
+
+## The road not taken (G16)
+
+### The tablebase we didn't build
+
+**The hook.** We decided the engines would never be handed the answers to
+the simplest endgames, so that everything they play stays their own. Then we
+built the answer key anyway, as a referee, locked outside the engines. It
+took three seconds to solve every position of king and rook against king,
+and of king and queen against king, working backwards from checkmate. Then
+we held it up against a database made in Glasgow in 1994: 28,056 positions,
+28,056 agreements, 32 years apart. And one fact that surprised us: with the
+strong side to move, **there is not one drawn position** in either ending,
+out of 320,000. If it's your move, you can always win.
+
+**Under the hood.** `testing/tablebase/horizon_tablebase.cpp` has no rules
+of its own: nodes are FENs that `Position` accepts or refuses, and edges come
+from `generate<LEGAL>` and `do_move`. Retrograde analysis runs on that graph,
+inverted, from the checkmates: 216 for the rook, 364 for the queen. 399,112
+and 368,452 legal positions, longest mates 16 and 10 moves as known, 3.1 s on
+one core (D52 had guessed "a few % of datagen compute"). Checks: a forward
+proof through the engine (0 wrong of 767,564), the UCI KRK database row by
+row, and Stockfish 19 as referee (queen 208/208 the same mate length; rook
+181 the same, 19 longer because it stopped early, none shorter, which is
+the only result that could have hurt). The graded engines, in one line:
+from the hardest rook positions (mate in 16) at 5k nodes, gen0 mates 17 of
+50, gen1 30, Classic 35, **gen2 all 50**; at 100k, gen2's moves are 81–89%
+perfect, level with Classic, against about 11% for a random move.
+
+**Evidence.** [`studies/road-not-taken.md`](../results/studies/road-not-taken.md);
+[`raw/g16-solve.log`](../results/raw/g16-solve.log),
+[`raw/g16-stockfish-referee.log`](../results/raw/g16-stockfish-referee.log),
+[`raw/g16-grades.md`](../results/raw/g16-grades.md),
+[`raw/g16-playouts.tar.gz`](../results/raw/g16-playouts.tar.gz); D52; clips
+`g16-retrograde-solve`, `g16-flawless`, `g16-gen0-shuffle`, `g16-classic-hangs`.
+
+### Worse than a random move
+
+**The hook.** Ask an engine's evaluation alone which move to play, with no
+searching at all. gen0, the first net, picks the perfect move in a rook
+ending 7.5% of the time. A random move manages 10.8%. Its instinct was worse
+than picking blind, and on the queen ending it had distance **backwards**,
+liking positions further from mate. Two generations later gen2 picks the
+perfect move 23.4% of the time, more than double chance, and better than
+the handcrafted evaluation, whose king table was written to say that corners
+are where kings lose. Nobody ever told the net how far away mate was.
+
+**Under the hood.** Over all 175,168 won rook positions and 144,508 queen
+ones, Spearman correlation between static eval and true moves to mate
+(negative is right): rook gen0 −0.012, gen1 −0.390, gen2 −0.457, Classic
+−0.551; queen gen0 **+0.200**, gen1 −0.209, gen2 −0.288, Classic −0.364.
+One-ply perfect picks: rook 7.5 / 17.4 / 23.4 / 21.3%, queen 8.1 / 16.5 /
+18.6 / 15.2%, random 10.8% and 10.6%. So Classic still ranks positions
+better, while gen2 picks moves better. gen2's mean eval on the rook falls
+almost in a straight line, about 720 cp at mate in 3 to 510 cp at mate in 16.
+D48's labels are results plus the parent's scores, with no distance in them,
+so the slope came through the games: each generation's search reached further
+than its evaluation could see, and the next net learned from that. That
+last step is a guess at the mechanism, and the slope is the measurement. It
+extends the four-position probe in "Learning to push the king into the
+corner" to every position there is.
+
+**Evidence.** [`raw/g16-evalmap.log`](../results/raw/g16-evalmap.log);
+`studies/road-not-taken.md`, "What the evaluation alone knows".
+
+### The mate that wasn't
+
+**The hook.** We built the referee to measure how the nets play easy
+endings. It found something nobody was looking for. In real games the engine
+announced "forced mate in 13", then "mate in 10", then "mate in 13", then
+"mate in 10", shuffling its rook back and forth until the game was drawn by
+repetition, while the answer key said it was winning all along. It wasn't
+one game: **12 of 1000** on the 10 s + 0.1 s clock. Every test we'd run on
+those endings had come back clean, because every one of them was run without
+a clock, and this bug only lives on a clock. One line, and the 50 ms match's
+8 such draws became none.
+
+**Under the hood.** `search.cpp:761` breaks out of iterative deepening on
+any mate score when no `go depth` or `go nodes` was given: a won game saves
+its time. `4e2d27f` had excused those two limits, so every playout, SPRT,
+datagen game and bench skips the line. Under a clock, a hash hit from an
+earlier search gives a mate score after one iteration, the engine stops at
+depth 1, and depth 1 can't see a repetition; hash scores don't know the
+game's history anyway. In game 56:1 of row 75 the claims read 29, 28, 27 ...
+while the table's distance was 14, 13, 12. Across the archive: 32 timed draws
+after a claimed mate, all repetitions; at fixed nodes 0 in 938 (100k) and 1 in
+344 (SPRT, a move-limit game, unrelated); the rating anchor 0 in 227, so 3198
+and 2800 stand. A patched
+copy built outside the tree stops only when `VALUE_MATE - |score| <= depth`.
+Row 81, the same match as row 74: draws after a claim **8 → 0** (1 in 256 by
+chance), +526.7 ± 43.8 → +539.0 ± 45.7, inside the error bars. Bench stays
+3977846, because bench is `go depth`: the fix is invisible to the project's
+own fingerprint, which is how the bug hid. The engine is unchanged; D55 holds
+the decision.
+
+**Evidence.** [`raw/g16-mate-claims.log`](../results/raw/g16-mate-claims.log),
+[`raw/g16-matestop.patch`](../results/raw/g16-matestop.patch),
+[`raw/g16-matestop.log`](../results/raw/g16-matestop.log),
+[`raw/g16-matestop-games.jsonl.gz`](../results/raw/g16-matestop-games.jsonl.gz),
+[`raw/g14-clock-games.jsonl.gz`](../results/raw/g14-clock-games.jsonl.gz)
+game 56:1; ledger 74, 75, 81; `studies/road-not-taken.md`, "The bug it
+found"; `games.md`, "G16"; clip `g16-mate-that-wasnt`.

@@ -150,7 +150,7 @@ against NN in two workers, both searches on screen.
 
 Each lists its stories (titles as in `stories.md`), games (`games.md` file
 and number), replay pages, clips (`recordings.md` names) and charts. All
-41 stories have a place.
+44 stories have a place.
 
 1. **Two engines, one search.** The experiment: one C++ search, two
    evaluations, so the difference between the engines is the evaluation
@@ -215,9 +215,13 @@ and number), replay pages, clips (`recordings.md` names) and charts. All
    `cmp-5k` 352. Replays: `comparison-replays.html`. Clips:
    `g14-movetime-live`, `g14-game-820`. Chart: three ways (time, nodes,
    depth) with NPS.
-10. **The road not taken.** No endgame solver in the engines (D52), and
-    what one would have shown. Written in G16; its story and clips land
-    here.
+10. **The road not taken.** *The tablebase we didn't build* · *Worse than a
+    random move* · *The mate that wasn't*. Games: `hardest45`, `cmp-clock`
+    56:1. Clips: `g16-retrograde-solve`, then `g16-flawless`,
+    `g16-gen0-shuffle` and `g16-classic-hangs` (one position, three engines),
+    then `g16-mate-that-wasnt`. Charts: mean eval by true distance to mate
+    (gen0, gen1, gen2, Classic; `raw/g16-evalmap.log`); hardest positions
+    mated at 5k. What it says depends on D55: the fix, or the disclosure.
 
 ## Open for G17
 

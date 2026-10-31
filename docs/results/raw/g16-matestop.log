@@ -1,0 +1,37 @@
+A = data/bin/g16_matestop  {'EvalFile': 'nets/gen2/final.hnn', 'EvalMode': 'NNUE'}
+B = data/bin/g16_matestop  {'EvalMode': 'Classic'}
+500 pairs, 'go movetime 50' per move, 7 workers
+book: testing/books/balanced8.book
+
+      40 games    95.0%   +511.5 +/- 1614.7 Elo (40 games)      26s
+      80 games    95.0%   +511.5 +/- 193.4 Elo (80 games)      51s
+     120 games    94.6%   +496.8 +/- 128.2 Elo (120 games)      75s
+     160 games    94.7%   +500.4 +/- 114.8 Elo (160 games)      99s
+     200 games    94.5%   +494.0 +/- 99.8 Elo (200 games)     121s
+     240 games    95.2%   +519.3 +/- 96.6 Elo (240 games)     146s
+     280 games    95.4%   +525.0 +/- 90.2 Elo (280 games)     169s
+     320 games    95.2%   +517.3 +/- 80.3 Elo (320 games)     194s
+     360 games    95.6%   +533.0 +/- 78.5 Elo (360 games)     214s
+     400 games    95.6%   +535.8 +/- 75.0 Elo (400 games)     237s
+     440 games    96.0%   +553.1 +/- 75.1 Elo (440 games)     262s
+     480 games    96.2%   +563.7 +/- 73.6 Elo (480 games)     287s
+     520 games    96.0%   +550.4 +/- 67.9 Elo (520 games)     311s
+     560 games    96.2%   +559.5 +/- 66.8 Elo (560 games)     335s
+     600 games    96.1%   +555.9 +/- 64.5 Elo (600 games)     361s
+     640 games    96.1%   +556.4 +/- 61.6 Elo (640 games)     385s
+     680 games    95.9%   +546.8 +/- 57.3 Elo (680 games)     406s
+     720 games    96.0%   +550.8 +/- 55.9 Elo (720 games)     429s
+     760 games    96.0%   +551.5 +/- 54.6 Elo (760 games)     450s
+     800 games    95.9%   +549.3 +/- 52.1 Elo (800 games)     475s
+     840 games    95.8%   +542.1 +/- 50.0 Elo (840 games)     499s
+     880 games    95.9%   +548.0 +/- 49.5 Elo (880 games)     520s
+     920 games    95.8%   +541.6 +/- 47.7 Elo (920 games)     545s
+     960 games    95.7%   +540.2 +/- 46.9 Elo (960 games)     571s
+    1000 games    95.7%   +539.0 +/- 45.7 Elo (1000 games)     592s
+
+1000 games (500 pairs) in 592s
+A +937 =40 -23   95.7%
+pentanomial: LL 0  LD 0  LW/DD 23  WD 40  WW 437
+endings: {'checkmate': 960, 'draw-repetition': 24, 'move limit': 4, 'draw-fifty': 6, 'draw-material': 6}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +539.0 +/- 45.7 Elo (1000 games)

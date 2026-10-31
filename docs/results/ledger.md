@@ -231,6 +231,7 @@ script [`raw/g14-compare.sh`](raw/g14-compare.sh).
 | 78 | gen2 vs Classic, **equal depth 6** (diagnostic, SPEC §10) | match | 1000 | +431.5 ± 35.6 (92.3%) | — | 31 s | 14 | games +898 =50 −52; LL 0 LD 1 LW/DD 52 WD 47 WW 400; total think gen2 166 s, Classic 179 s. [log](raw/g14-depth6.log), [games](raw/g14-depth6-games.jsonl.gz) |
 | 79 | gen2 vs Classic, equal depth 8 (diagnostic) | match | 1000 | +489.1 ± 40.4 (94.3%) | — | 59 s | 14 | games +919 =49 −32; LL 0 LD 1 LW/DD 31 WD 48 WW 420; think 319 s vs 380 s. [log](raw/g14-depth8.log), [games](raw/g14-depth8-games.jsonl.gz) |
 | 80 | gen2 vs Classic, equal depth 10 (diagnostic) | match | 1000 | +453.4 ± 38.9 (93.2%) | — | 138 s | 14 | games +908 =47 −45; LL 0 LD 4 LW/DD 42 WD 41 WW 413; think 756 s vs 1,011 s: at equal depth Classic gets the bigger tree, so this is the *lowest* of the three answers. [log](raw/g14-depth10.log), [games](raw/g14-depth10-games.jsonl.gz) |
+| 81 | gen2 vs Classic, **50 ms/move, mate stop patched** (diagnostic, G16, D55; a copy, not the engine) | match | 1000 | +539.0 ± 45.7 (95.7%) | — | 592 s | 7 | games +937 =40 −23; pentanomial LL 0 LD 0 LW/DD 23 WD 40 WW 437; endings 960 checkmate, 24 repetition, 6 fifty-move, 6 material, 4 move limit. Same conditions as row 74, binary `data/bin/g16_matestop` ([patch](raw/g16-matestop.patch), bench 3977846) on both sides, idle machine. **gen2 claimed mate and then drew: 8 → 0** (936 → 937 claiming games); Elo change inside the error bars. [log](raw/g16-matestop.log), [games](raw/g16-matestop-games.jsonl.gz) |
 
 ---
 

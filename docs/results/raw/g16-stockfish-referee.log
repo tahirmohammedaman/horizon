@@ -1,0 +1,5 @@
+== start 2026-10-31T15:05:32+03:00
+g16-starts-uniform-KQK.txt: 200 positions at 5000000 nodes: {'same': 200}
+g16-starts-hardest-KQK.txt: 8 positions at 50000000 nodes: {'same': 8}
+g16-starts-uniform-KRK.txt: 200 positions at 5000000 nodes: {'same': 181, 'stockfish longer': 19}
+== end 2026-10-31T15:16:15+03:00

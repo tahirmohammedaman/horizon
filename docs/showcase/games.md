@@ -410,3 +410,51 @@ Classic (White) against gen2, at 5,000 nodes a move. The book:
   blunder of the small budget: at 50 ms and on the clock, Classic searched
   to median depths 12 and 16.
 - [`raw/g14-nodes5k-games.jsonl.gz`](../results/raw/g14-nodes5k-games.jsonl.gz), game 352.
+
+## G16: graded by the tablebase (2026-10-31)
+
+### Mate in 16, not one move wasted (playout `hardest45`)
+
+gen2 on both sides at 100k nodes, from the longest kind of rook ending there
+is: White Ka8, Rb1; Black Ke4; White to move. Mate in 16.
+
+1.Rb5 Kd4 2.Kb7 Kd3 3.Kc6 Ke4 4.Kd6 **Kf4?** 5.Re5 Kg4 6.Ke6 Kf4 7.Kf6 Kg3
+8.Kf5 Kf3 9.Kg5 Kg3 10.Rf5 Kh3 11.Kf4 Kg2 12.Kg4 Kh2 13.Kf3 Kg1 14.Rh5 Kf1
+**15.Rh1#**
+
+- **For the fan:** the textbook method, played with no mistakes: bring the
+  king up, use the rook as a fence, shrink the box, mate on the edge. Every
+  white move keeps the fastest win. It took 15 and not 16 because Black made
+  the one slip of the game.
+- **Under the hood:** the table's distance after each white move runs 15, 14,
+  13, 12, 10 ... 1, 0: all 15 perfect, 0 wasted; 4...Kf4 gives one move back.
+  From the same position gen0 at 5k nodes draws by the fifty-move rule, and
+  Classic at 5k, after wasting 72 moves, hangs the rook. Of the 50 hardest
+  starts, gen2 at 100k mates all 50 but plays only this one flawlessly.
+- [`raw/g16-playouts.tar.gz`](../results/raw/g16-playouts.tar.gz),
+  [`raw/g16-games-lines.log`](../results/raw/g16-games-lines.log); clips
+  `g16-flawless`, `g16-gen0-shuffle`, `g16-classic-hangs`.
+
+### The mate that wasn't (cmp-clock, game 56:1)
+
+Classic (White) against gen2 on the 10 s + 0.1 s clock. gen2 has king and rook
+against king, won from the moment the last piece came off (mate in 15).
+
+64.Ke5 Kg2 65.Kf5 Kf3 66.Ke5 Kg4 67.Ke4 Rh5 68.Ke3 Re5+ 69.Kd4 Kf4 70.Kd3 Re4
+71.Kd2 Kf3 72.Kd3 Rg4 73.Kd2 Rd4+ 74.Kc2 Ke3 75.Kc3 Re4 76.Kb2 **Re5** 77.Kc1
+**Re4** 78.Kb2 **Re5** 79.Kc1 **Re4** 80.Kb2, draw by threefold repetition.
+
+- **For the fan:** the game's easiest ending, and the engine is telling
+  everyone it has a forced mate. It does win this position; it just never
+  plays the win. Its rook swings between e5 and e4 and the handcrafted engine,
+  thoroughly lost, simply steps between b2 and c1 until the third repetition.
+- **Under the hood:** from 66...Kg4 gen2 reports mate at every move: 29, 28,
+  27, 26, 25, 22, 21, 14, 13, 9, then 13, 10, 13, 10. The table says the
+  truth was 14 down to 6 at 76.Kb2, and each swing of the rook adds moves.
+  From 67...Rh5 on, every reported depth is 1: a mate score from the hash
+  table ends the search on a clock (`search.cpp:761`), and depth 1 can't see
+  a repetition. Reported depths and claims are in the games file;
+  the truth is in the log.
+- [`raw/g14-clock-games.jsonl.gz`](../results/raw/g14-clock-games.jsonl.gz),
+  pair 56 game 1; [`raw/g16-games-lines.log`](../results/raw/g16-games-lines.log);
+  clip `g16-mate-that-wasnt`; `stories.md`, "The mate that wasn't".

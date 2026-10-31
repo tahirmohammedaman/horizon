@@ -1,0 +1,13 @@
+--- engine/src/search/search.cpp	2026-09-21 10:44:20.020000000 +0300
++++ variant/engine/src/search/search.cpp	2026-10-31 15:09:05.034257200 +0300
+@@ -758,7 +758,9 @@
+         // Either one wins, so this is worth very little Elo; it is worth
+         // having because "go depth 20" meaning twenty is the difference
+         // between a search that can be reasoned about and one that cannot.
+-        if (std::abs(score) >= VALUE_MATE_IN_MAX_PLY && !limits_.depth && !limits_.nodes) break;
++        if (std::abs(score) >= VALUE_MATE_IN_MAX_PLY && !limits_.depth && !limits_.nodes &&
++            VALUE_MATE - std::abs(score) <= depth)
++            break;
+ 
+         if (limits_.nodes && nodes_.load(std::memory_order_relaxed) >= limits_.nodes) break;
+ 

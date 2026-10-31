@@ -1,0 +1,58 @@
+== solve (2026-10-31T15:04:11+03:00)
+KRK: legal strong-to-move 175168, weak-to-move 223944; drawn 0 / 22244; longest mate 16 moves (32 plies)
+moves  strong-to-move  weak-to-move
+0	0	216
+1	1512	624
+2	4676	1948
+3	3852	648
+4	1900	1584
+5	4848	3768
+6	8708	4728
+7	11320	5444
+8	17172	11448
+9	20088	13672
+10	19016	15872
+11	20476	22788
+12	21480	28732
+13	17824	33516
+14	16136	36372
+15	5244	17284
+16	916	3056
+solved in 1.47558 s
+
+KQK: legal strong-to-move 144508, weak-to-move 223944; drawn 0 / 23048; longest mate 10 moves (20 plies)
+moves  strong-to-move  weak-to-move
+0	0	364
+1	2448	1352
+2	5012	2956
+3	9064	7480
+4	19964	14144
+5	26164	25484
+6	32064	39908
+7	32104	54052
+8	15000	43800
+9	2680	11300
+10	8	56
+solved in 1.57087 s
+
+
+real	0m3.089s
+user	0m2.977s
+sys	0m0.080s
+== verify
+KRK: verified 399112 positions forwards through the engine, 0 wrong
+KQK: verified 368452 positions forwards through the engine, 0 wrong
+
+real	0m1.134s
+user	0m1.115s
+sys	0m0.004s
+== krkopt (UCI KRK, Bain & van Hoff 1994)
+497b61d20d3d9e2ce310f9f4d2ca92dbdb0691d9e449d983ec6f7baf387dc7a9  data/tablebase/krkopt/krkopt.data
+krkopt: 28056 rows, 28056 agree, 0 differ, 0 illegal here
+
+real	0m0.042s
+user	0m0.017s
+sys	0m0.003s
+== tables
+b88c232f2222f8bfda258cc3a7a1713ef540b5c339b4338801137050b2bb1f99  data/tablebase/KRK.bin
+548ff3290d4c454e52290b837eec0661afca2c553d090acc0dd077321a5e2c61  data/tablebase/KQK.bin

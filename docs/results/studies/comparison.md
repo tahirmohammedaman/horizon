@@ -30,6 +30,10 @@ Each row is 500 colour-reversed pairs (1000 games) from `balanced8`,
 played out (not adjudicated), 0 illegal moves and 0 crashes. Ratings on
 the public scale: [rating-anchor.md](rating-anchor.md).
 
+> **Added in G16:** the timed rows include games gen2 drew after reporting a forced mate, from a search bug that
+> only lives on a clock: 8 in row 74, 12 in row 75. A patched copy made it 0 and +539.0 ± 45.7 at 50 ms (row 81),
+> inside the error bars. See [`road-not-taken.md`](road-not-taken.md), "The bug it found", and D55.
+
 ## Speed: NPS and nodes per depth
 
 | measure | Classic | gen2 | ratio |

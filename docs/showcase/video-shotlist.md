@@ -101,7 +101,11 @@ Footage legend: clip names are `recordings.md` rows; masters in
 
 ## Act 10: the road not taken (ch. 10, G16)
 
-To be filled by G16.
+| story | footage | graphics to make |
+|---|---|---|
+| The tablebase we didn't build | **`g16-retrograde-solve`** (paced for the camera, and it says so; the real solve is 3 s), then **`g16-flawless`** | 1994 vs now: 28,056 of 28,056; the same position, three endings side by side |
+| Worse than a random move | **`g16-gen0-shuffle`**, **`g16-classic-hangs`** | the bars: random 10.8%, gen0 7.5%, gen2 23.4%; gen2's eval falling with true distance, 720 to 510 cp |
+| The mate that wasn't | **`g16-mate-that-wasnt`** | "engine says 13, truth 8"; 12 of 1000 on a clock, 0 of 938 at fixed nodes; the one line of code |
 
 ## Gaps, in one place
 

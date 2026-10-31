@@ -749,3 +749,19 @@ after (three runs, 4.2–4.3 s); [log](raw/g14-test-harness.log).
 - `testing/test_harness.py`: 25 cases in 42 s from 2026-10-23 (G9: adjudication, run beside the 14-thread datagen).
 - `ctest`: 120 C++ cases in ~16–18 s (Release); 121 from 2026-10-22 (G3); 125 from 2026-10-23 (G8, `datagen_test`), 10.3 s.
 - `testing/test_stats.py --slow` (simulated SPRT error rates): ~4 min.
+
+### The showcase tablebase and the grading (G16), 2026-10-31
+
+All on the G14 in WSL, engine binary `data/bin/g14_1176c5d`; the engines were
+not changed. Study: `studies/road-not-taken.md`.
+
+| job | size | wall | notes |
+|---|---|---|---|
+| retrograde solve, K+R vs K and K+Q vs K | 399,112 + 368,452 legal positions | 3.1 s (1.48 + 1.57 s) | one core; [log](raw/g16-solve.log), table sha256 `b88c232f…`, `548ff329…` |
+| forward proof of both tables | 767,564 positions | 1.1 s | 0 wrong |
+| UCI KRK comparison | 28,056 rows | 0.04 s | 0 differ; file sha256 `497b61d2…c7a9`, downloaded 2026-10-31 |
+| playouts: 4 engines × 5k, 100k nodes | 681 starts each | 10 min 34 s (15:05:32 → 15:16:06), 8 processes at once | 5k: 66–172 s; 100k: 245 s (Classic), 267 s (gen2), 343 s (gen1), 634 s (gen0); [script](raw/g16-playouts.sh) |
+| Stockfish 19 referee | 408 positions, 5M nodes (the 8 hardest 50M) | 10 min 43 s, one core, beside the playouts | fixed nodes, so sharing the CPU changes nothing; [log](raw/g16-stockfish-referee.log) |
+| `evalmap`, 3 nets and Classic | 319,676 positions and their moves | 1.5 s for Classic; the nets not recorded | [log](raw/g16-evalmap.log) |
+| patched 50 ms match (row 81) | 1000 games | 592 s, 7 workers | idle machine, load 2.13 at the start; nothing else ran; [script](raw/g16-matestop-match.sh) |
+| five clips | 1:56 of footage | not recorded | after the match, the machine otherwise idle; [script](raw/g16-clips.sh) |
