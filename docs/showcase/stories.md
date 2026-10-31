@@ -1009,11 +1009,12 @@ D51 and D52 (internal); [`raw/g13-three-piece-count.log`](../results/raw/g13-thr
 
 ## The final comparison (G14)
 
-### Same speed, one move deeper, 527 points stronger
+### Same speed, one move deeper, 541 points stronger
 
 **The hook.** The two engines share everything except how they judge a
 position: one uses rules a person wrote, the other a neural net. Given the
-same time per move, the net wins 93 games in 100 and loses 2 (+527 Elo).
+same time per move, the net wins 94 games in 100 and loses between 2 and 3
+(+541 Elo).
 The usual story says a
 net pays for its judgement with speed: it thinks better but slower. Not
 here. It looks at about as many positions per second as the handcrafted
@@ -1024,8 +1025,9 @@ ahead in the same time.
 NPS ratio beside every answer (ledger rows 74–80, 58). NPS on the bench:
 Classic 3,697k, gen2 3,563k, **1.04×**; in games about 1.14×. But the
 bench to depth 13 takes gen2 2.24M nodes and Classic 3.98M, so at 50 ms
-gen2's median depth is 13 to Classic's 12. Equal time: **+526.7 ± 43.8**
-at 50 ms a move, +530.7 ± 43.4 on a 10 s + 0.1 s clock. Equal nodes:
+gen2's median depth is 13 to Classic's 12. Equal time, on the final engine:
+**+541.1 ± 47.7** at 50 ms a move, +552.1 ± 46.0 on a 10 s + 0.1 s clock
+(rows 85–86; before the mate-stop fix +526.7 and +530.7). Equal nodes:
 +521 / +545 / +545 at 5k / 20k / 100k, flat over a 20× range. Equal depth,
 the diagnostic SPEC said would flatter the net, came out *lowest* (+431,
 +489, +453 at depths 6, 8, 10): at a fixed depth the handcrafted engine
@@ -1142,8 +1144,10 @@ announced "forced mate in 13", then "mate in 10", then "mate in 13", then
 repetition, while the answer key said it was winning all along. It wasn't
 one game: **12 of 1000** on the 10 s + 0.1 s clock. Every test we'd run on
 those endings had come back clean, because every one of them was run without
-a clock, and this bug only lives on a clock. One line, and the 50 ms match's
-8 such draws became none.
+a clock, and this bug only lives on a clock. One line fixed it. Across both
+matches, 20 games thrown away became none. From the very position in the clip,
+the fixed engine mates in fourteen moves, with its announced distance counting
+down the whole way.
 
 **Under the hood.** `search.cpp:761` breaks out of iterative deepening on
 any mate score when no `go depth` or `go nodes` was given: a won game saves
@@ -1160,13 +1164,61 @@ copy built outside the tree stops only when `VALUE_MATE - |score| <= depth`.
 Row 81, the same match as row 74: draws after a claim **8 → 0** (1 in 256 by
 chance), +526.7 ± 43.8 → +539.0 ± 45.7, inside the error bars. Bench stays
 3977846, because bench is `go depth`: the fix is invisible to the project's
-own fingerprint, which is how the bug hid. The engine is unchanged; D55 holds
-the decision.
+own fingerprint, which is how the bug hid.
+
+The fix went in as `548f538`, with a test that has to spring the trap first:
+a mate claimed at depth 1, too far off to have been seen. Rows 85 and 86 are
+rows 74 and 75 on the fixed engine: draws after a claim **8 → 0** and **12 →
+0**, shallow claims 10,598 → 1,874, every one of those left a mate in 1. The
+20 lost games' twins (same opening, same colours) went 19 wins and a draw, the
+draw with no claim in it. The Elo rose (+526.7 → +541.1, +530.7 → +552.1) but
+inside the error bars, so the gain is not proven; the time the fix might cost
+didn't show (0 forfeits, mean think 252 → 249 ms). The stop rule is visible in
+the new logs: from the clip's position, claims of mate in 5, 4, 3, 2, 1 arrive
+at depths 9, 7, 5, 3, 1, exactly the depth where the mate can first be seen.
+The rating anchor was not re-run (the user's choice): 0 of its 227 claims were
+drawn, so 3198 and 2800 stand, on the binary before the fix.
 
 **Evidence.** [`raw/g16-mate-claims.log`](../results/raw/g16-mate-claims.log),
 [`raw/g16-matestop.patch`](../results/raw/g16-matestop.patch),
 [`raw/g16-matestop.log`](../results/raw/g16-matestop.log),
 [`raw/g16-matestop-games.jsonl.gz`](../results/raw/g16-matestop-games.jsonl.gz),
 [`raw/g14-clock-games.jsonl.gz`](../results/raw/g14-clock-games.jsonl.gz)
-game 56:1; ledger 74, 75, 81; `studies/road-not-taken.md`, "The bug it
-found"; `games.md`, "G16"; clip `g16-mate-that-wasnt`.
+game 56:1; [`raw/g16b-mate-claims.log`](../results/raw/g16b-mate-claims.log),
+[`raw/g16b-gates.log`](../results/raw/g16b-gates.log),
+[`raw/g16b-clip-after.log`](../results/raw/g16b-clip-after.log); ledger 74, 75,
+81, 85, 86; `studies/road-not-taken.md`, "The bug it found"; `games.md`, "G16";
+clips `g16-mate-that-wasnt`, `g16b-mate-that-was`.
+
+### The afternoon the laptop was unplugged
+
+**The hook.** To prove the fix worked, we already had the perfect evidence: a
+thousand games played by the exact same program, byte for byte, so there seemed
+no need to play them again. Then a routine number looked wrong. Both engines
+had been seeing most of a move less far ahead than usual, in the same time, for
+no reason in the code. The computer's own battery log had the answer: someone
+had unplugged the laptop. It had played the whole match on battery, with its
+screen asleep. Nothing crashed and the result looked normal. The match was
+quietly a slower one, and we had written "same conditions" beside it.
+
+**Under the hood.** Row 81's games were about to replace row 74's, on the
+argument that the patched copy and the fix are the same code (true: sha256
+`3fd33e04…` for both). Pulling the depths for the comparison page gave a median
+of 12 to row 74's 13, on both sides. On ordinary moves (first 30 plies, no mate
+score) gen2's mean was 10.79 against 11.58, and Classic's 10.15 against 10.92.
+The fix can't do that, since those moves never reach the changed line. Rows
+82–84 ruled out the binary: stock, patched, stock, back to back, 11.54 / 11.52 /
+11.52. `powercfg /batteryreport` then showed `ac=0` from 13:51 to 15:34 and
+Modern Standby across the match, and slicing row 81 by time shows the mechanism:
+11.2 for four minutes, then a step at about 15:20 to 10.5, where it stays.
+That the battery caused the step is an inference from timing, not a separate
+test. On mains, standby is harmless: row 86 sits at 16.4–16.6 through two
+standby periods, slice for slice like row 75. The whole power history against
+every timed match shows row 81 alone was affected, so the anchor is clean. The
+re-run took ten minutes and moved the answer from +539.0 to +541.1. The number
+barely cared, but the page no longer claims something untrue.
+
+**Evidence.** [`raw/g16b-power-history.log`](../results/raw/g16b-power-history.log),
+[`raw/g16b-depth-by-time.log`](../results/raw/g16b-depth-by-time.log),
+[`raw/g16b-probe.log`](../results/raw/g16b-probe.log); ledger 81–85;
+`studies/road-not-taken.md`, "The bug it found".

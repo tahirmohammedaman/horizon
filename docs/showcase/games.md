@@ -458,3 +458,24 @@ against king, won from the moment the last piece came off (mate in 15).
 - [`raw/g14-clock-games.jsonl.gz`](../results/raw/g14-clock-games.jsonl.gz),
   pair 56 game 1; [`raw/g16-games-lines.log`](../results/raw/g16-games-lines.log);
   clip `g16-mate-that-wasnt`; `stories.md`, "The mate that wasn't".
+
+### The same rook, after the fix (the position of cmp-clock 56:1)
+
+Not a game from a match: the fixed engine (`g16b_548f538`) given the position
+above, 8/8/7r/3K4/8/8/8/7k w, with gen2 holding the rook and Classic the king,
+250 ms a move and a fresh hash. Mate in fourteen of gen2's moves. Its first move
+wastes one; the referee marks every move after that perfect.
+
+- **For the fan:** the same pieces on the same squares. This time the rook
+  doesn't dither. The announced distance only ever falls, and the game ends in
+  mate instead of a shrug.
+- **Under the hood:** gen2's claims read 17, 15, 14, 13, 11, 10, 8, 6, 5, 4, 3,
+  2, 1, against the table's 14 down to 1, so the claim is an upper bound that
+  closes on the truth. The last five arrive at depths 9, 7, 5, 3, 1: the search
+  stops as soon as it could have seen the mate itself. The warm hash of the real
+  game isn't reproduced here, so this shows what the fixed engine does from
+  that position, not what the old one would do from a cold start.
+- [`raw/g16b-clip-after.py`](../results/raw/g16b-clip-after.py),
+  [`raw/g16b-clip-after.log`](../results/raw/g16b-clip-after.log); clip
+  `g16b-mate-that-was`. In the real re-run, pair 56 game 1 was won in the
+  middlegame ([`raw/g16b-clock-games.jsonl.gz`](../results/raw/g16b-clock-games.jsonl.gz)).

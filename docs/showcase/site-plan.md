@@ -95,7 +95,7 @@ No CI deploy, because the mp4s are not in git.
 
 - **Home.** The pitch in one screen: two engines, one search, only the
   evaluation differs. HorizonNN about 3198 and HorizonClassic about 2800
-  on CCRL Blitz (±~100 calibration); +527 ± 44 at equal time; NPS 1.04×.
+  on CCRL Blitz (±~100 calibration); +541 ± 48 at equal time; NPS 1.04×.
   The hero is the `g14-movetime-live` clip. Two buttons under it: **Play
   it** and **Download it** (added by G20 and G21; no stubs before then).
 - **Play** (G20): play either engine in the browser, or watch Classic
@@ -143,19 +143,19 @@ against NN in two workers, both searches on screen.
 - **Against other engines:** the same steps with Stockfish, which people
   fetch themselves (it is never bundled).
 - **Reproduce our result:** the one `cutechess-cli` command and the opening
-  book behind the +527, with what score to expect and how many games
+  book behind the +541, with what score to expect and how many games
   it takes to see it. The site's claim becomes something a reader can check.
 
 ## Chapters
 
 Each lists its stories (titles as in `stories.md`), games (`games.md` file
 and number), replay pages, clips (`recordings.md` names) and charts. All
-44 stories have a place.
+45 stories have a place.
 
 1. **Two engines, one search.** The experiment: one C++ search, two
    evaluations, so the difference between the engines is the evaluation
-   alone. What Elo is, in one paragraph, and what "+527" means as a
-   score (95.4%). Teaser clip: `g14-movetime-live`. No stories; this is
+   alone. What Elo is, in one paragraph, and what "+541" means as a
+   score (95.8%). Teaser clip: `g14-movetime-live`. No stories; this is
    the frame.
 2. **Teaching a program the rules.** *Magic numbers, found once* ·
    *Two characters that hid every header* · *Counting to 3,195,901,860* ·
@@ -210,18 +210,24 @@ and number), replay pages, clips (`recordings.md` names) and charts. All
    `rating-anchor-replays.html`. Clips: `g13-scout-nn-sf3190` then
    `g13-scout-gen2-sf3190` (the before and after), `g13-anchor-nn-live`.
    Chart: the anchor fit with its error bars.
-9. **The comparison.** *Same speed, one move deeper, 527 points stronger*
+9. **The comparison.** *Same speed, one move deeper, 541 points stronger*
    · *The opening that hands over the king*. Games: `cmp-50ms` 820,
    `cmp-5k` 352. Replays: `comparison-replays.html`. Clips:
    `g14-movetime-live`, `g14-game-820`. Chart: three ways (time, nodes,
    depth) with NPS.
 10. **The road not taken.** *The tablebase we didn't build* · *Worse than a
-    random move* · *The mate that wasn't*. Games: `hardest45`, `cmp-clock`
-    56:1. Clips: `g16-retrograde-solve`, then `g16-flawless`,
-    `g16-gen0-shuffle` and `g16-classic-hangs` (one position, three engines),
-    then `g16-mate-that-wasnt`. Charts: mean eval by true distance to mate
-    (gen0, gen1, gen2, Classic; `raw/g16-evalmap.log`); hardest positions
-    mated at 5k. What it says depends on D55: the fix, or the disclosure.
+    random move* · *The mate that wasn't* · *The afternoon the laptop was
+    unplugged*. Games: `hardest45`, `cmp-clock` 56:1, the same rook after the
+    fix. Clips: `g16-retrograde-solve`, then `g16-flawless`, `g16-gen0-shuffle`
+    and `g16-classic-hangs` (one position, three engines), then
+    `g16-mate-that-wasnt` and `g16b-mate-that-was` side by side. Charts: mean
+    eval by true distance to mate (gen0, gen1, gen2, Classic;
+    `raw/g16-evalmap.log`); hardest positions mated at 5k; claimed-mate draws
+    before and after (8 → 0, 12 → 0). **The ending is the fix (D55):** the
+    referee built for fun found a real bug, the engine was fixed, and the same
+    matches were played again. The Method page says plainly that the ratings
+    were measured on the binary before the fix, and why that's safe (0 of 227),
+    and that the fix's Elo gain is inside the error bars.
 
 ## Open for G17
 

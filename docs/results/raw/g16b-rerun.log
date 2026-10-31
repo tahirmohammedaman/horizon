@@ -1,0 +1,6 @@
+Nodes searched  : 3977846 Nodes/second    : 3312111 
+== movetime start 2026-10-31T16:13:19+03:00, load 0.08 0.02 0.01
+== movetime end 2026-10-31T16:23:15+03:00, exit 0, 596 s
+== clock start 2026-10-31T16:23:15+03:00, load 6.48 5.98 3.32
+== clock end 2026-10-31T17:32:47+03:00, exit 0, 4172 s
+== all done 2026-10-31T17:32:47+03:00

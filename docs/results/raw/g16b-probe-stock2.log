@@ -1,0 +1,17 @@
+A = data/bin/g14_1176c5d  {'EvalFile': '/mnt/c/Users/tahir/projects/horizon/nets/gen2/final.hnn', 'EvalMode': 'NNUE'}
+B = data/bin/g14_1176c5d  {'EvalMode': 'Classic'}
+100 pairs, 'go movetime 50' per move, 7 workers
+book: /mnt/c/Users/tahir/projects/horizon/testing/books/balanced8.book
+
+      40 games    96.2%   +563.7 +/- 1583.8 Elo (40 games)      25s
+      80 games    95.0%   +511.5 +/- 160.6 Elo (80 games)      47s
+     120 games    95.8%   +544.7 +/- 152.0 Elo (120 games)      71s
+     160 games    96.9%   +596.5 +/- 154.5 Elo (160 games)      95s
+     200 games    97.0%   +603.9 +/- 130.2 Elo (200 games)     125s
+
+200 games (100 pairs) in 125s
+A +190 =8 -2   97.0%
+pentanomial: LL 0  LD 0  LW/DD 2  WD 8  WW 90
+endings: {'checkmate': 192, 'draw-repetition': 6, 'draw-material': 1, 'move limit': 1}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +603.9 +/- 130.2 Elo (200 games)

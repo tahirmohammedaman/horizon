@@ -1,0 +1,30 @@
+G16b: every AC/battery change in Windows' battery report, 2026-10-26 09:23 to
+2026-10-31 17:36 EAT (`powercfg /batteryreport`, RecentUsage; the report itself
+is not kept, it names the machine). ac=1 mains, ac=0 battery.
+
+10-26 09:23:11  ac=1   report starts
+10-27 09:04:32  ac=0   (64 s)
+10-27 09:05:36  ac=1
+10-27 18:50:54  ac=0   (4 min 46 s)
+10-27 18:55:40  ac=1
+10-29 09:52:27  ac=0   (71 s)
+10-29 09:53:38  ac=1
+10-30 09:20:29  ac=0   (89 s)
+10-30 09:21:58  ac=1
+10-31 13:51:08  ac=0   (1 h 43 min 36 s; contains row 81)
+10-31 15:34:44  ac=1   (Kernel-Power event 105, "Power source change")
+
+Timed matches against it:
+row 53 10-28 00:46-01:00 mains
+row 57 10-30 09:42-09:56 mains
+rows 70-73, scouts and anchor 10-30 10:01-15:28 mains
+row 74 10-30 16:14-16:24 mains
+row 75 10-30 16:24-17:32 mains
+row 81 10-31 15:16-15:26 BATTERY, and in Modern Standby 15:07:59-15:29:26
+rows 82-84 10-31 15:57-16:03 mains
+row 85 10-31 16:13-16:23 mains
+row 86 10-31 16:23-17:32 mains (Modern Standby 16:43:16-16:59:28 and from 17:19:43)
+
+On battery in standby, charge fell 23,197 -> 16,059 mWh in 21 min 27 s, about
+20 W. See g16b-depth-by-time.log: row 81's depth steps down at about 15:20 and
+stays down. Rows 75 and 86 stay flat, standby or not.

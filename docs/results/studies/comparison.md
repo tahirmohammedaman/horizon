@@ -11,14 +11,16 @@ the **NPS ratio**. This page answers all three.
 
 > **HorizonNN searches about as fast as HorizonClassic (1.04× fewer nodes
 > per second on the bench), needs 44% fewer nodes to reach the same depth,
-> and beats it by +527 ± 44 Elo at equal time (95.4%).** On a public
+> and beats it by +541 ± 48 Elo at equal time (95.8%).** On a public
 > scale the two are about 3198 and 2800 CCRL Blitz, ±~100 calibration
 > (rows 70–73).
 
 | question | conditions | gen2 over Classic | games (gen2's side) | ledger |
 |---|---|---|---|---|
-| **equal time (headline)** | 50 ms a move, 7 workers | **+526.7 ± 43.8** (95.4%) | +928 =52 −20 | 74 |
-| equal time | clock 10 s + 0.1 s, 7 workers | **+530.7 ± 43.4** (95.5%) | +929 =52 −19, 0 time forfeits | 75 |
+| **equal time (headline)** | 50 ms a move, 7 workers | **+541.1 ± 47.7** (95.8%) | +940 =35 −25 | 85 |
+| equal time | clock 10 s + 0.1 s, 7 workers | **+552.1 ± 46.0** (96.0%) | +934 =52 −14, 0 time forfeits | 86 |
+| equal time, before the fix | 50 ms a move, 7 workers | +526.7 ± 43.8 (95.4%) | +928 =52 −20 | 74 |
+| equal time, before the fix | clock 10 s + 0.1 s, 7 workers | +530.7 ± 43.4 (95.5%) | +929 =52 −19, 0 time forfeits | 75 |
 | equal nodes | 5k nodes | +520.9 ± 48.2 (95.2%) | +938 =29 −33 | 76 |
 | equal nodes | 20k nodes (G13) | +545.4 ± 50.2 (95.9%) | +946 =25 −29 | 58 |
 | equal nodes | 100k nodes | +545.4 ± 46.5 (95.9%) | +938 =41 −21 | 77 |
@@ -30,9 +32,11 @@ Each row is 500 colour-reversed pairs (1000 games) from `balanced8`,
 played out (not adjudicated), 0 illegal moves and 0 crashes. Ratings on
 the public scale: [rating-anchor.md](rating-anchor.md).
 
-> **Added in G16:** the timed rows include games gen2 drew after reporting a forced mate, from a search bug that
-> only lives on a clock: 8 in row 74, 12 in row 75. A patched copy made it 0 and +539.0 ± 45.7 at 50 ms (row 81),
-> inside the error bars. See [`road-not-taken.md`](road-not-taken.md), "The bug it found", and D55.
+> **Added in G16b:** G16 found a search bug that only lives on a clock: gen2 reported a forced mate and then drew,
+> 8 games in row 74 and 12 in row 75. It is fixed (`548f538`), and rows 85 and 86 are the same matches on the fixed
+> engine: **0 and 0**. The Elo rises are inside the error bars, so the gain is not proven; the 20 draws are the
+> measurement. Fixed-node and fixed-depth rows never reach the changed line, so they stand. See
+> [`road-not-taken.md`](road-not-taken.md), "The bug it found", and D55.
 
 ## Speed: NPS and nodes per depth
 
@@ -58,11 +62,11 @@ pawn structure, threats, passed pawns).
 
 ## What each question shows
 
-**Equal time (the headline).** +527 at 50 ms and +531 on a 10 s + 0.1 s
-clock agree within a few Elo, so the result does not depend on whether
-the engines manage their own clock. At 50 ms both engines stop at 40 ms
-(`timeman.cpp` keeps 10 ms back from a `movetime`), and both spent the
-same total time (2,041 s vs 2,049 s), so the comparison is fair in the
+**Equal time (the headline).** +541 at 50 ms and +552 on a 10 s + 0.1 s
+clock agree well inside their error bars, so the result does not depend on
+whether the engines manage their own clock. At 50 ms both engines stop at
+40 ms (`timeman.cpp` keeps 10 ms back from a `movetime`), and both spent the
+same total time (2,029 s vs 2,042 s), so the comparison is fair in the
 sense D12 means.
 
 **Equal nodes.** +521 (5k), +545 (20k), +545 (100k): within error of each
@@ -70,7 +74,7 @@ other. Over a 20× range of search effort, the gap does not grow or shrink
 measurably. (The two +545.4s are a coincidence of two different
 pentanomials, LW/DD 28 / WD 24 / WW 447 and LW/DD 22 / WD 39 / WW 439.)
 Because NPS is nearly equal, equal nodes is nearly equal time here, and
-the numbers say so: 521–545 against 527–531.
+the numbers say so: 521–545 against 541–552.
 
 **Equal depth, the labelled diagnostic, came out lowest** (+431 to +489).
 It was supposed to flatter the net, and it does the reverse: at a fixed
@@ -84,7 +88,7 @@ better scores. Depth is not a unit of work that two evals share, so
 The three depths don't form a trend (431, 489, 453, each ±36–40).
 
 **Against the public scale.** The anchor puts the engines 398 apart
-(3198 vs 2800, ±28 and ±41, rows 70–73), against 527–545 here. Engines
+(3198 vs 2800, ±28 and ±41, rows 70–73), against 521–552 here. Engines
 that share a search seem to magnify each other's differences in direct
 play; this is one more data point for that, not a test of it.
 

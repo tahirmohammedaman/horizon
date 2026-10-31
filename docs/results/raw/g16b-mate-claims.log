@@ -1,0 +1,41 @@
+| file | side | games | games with a claim | shallow claims (moves) | claim, then draw | claim, then loss |
+|---|---|---|---|---|---|---|
+| g14-movetime-games | Classic | 1000 | 20 | 128 | 0 | 0 |
+| g14-movetime-games | gen2 | 1000 | 936 | 4854 | 8 | 0 |
+| g14-clock-games | Classic | 1000 | 19 | 127 | 0 | 0 |
+| g14-clock-games | gen2 | 1000 | 941 | 5744 | 12 | 0 |
+| g16-matestop-games | Classic | 1000 | 23 | 23 | 0 | 0 |
+| g16-matestop-games | gen2 | 1000 | 937 | 937 | 0 | 0 |
+| g16b-probe-stock1-games | Classic | 200 | 4 | 26 | 0 | 0 |
+| g16b-probe-stock1-games | gen2 | 200 | 188 | 961 | 0 | 0 |
+| g16b-probe-patched-games | Classic | 200 | 7 | 7 | 0 | 0 |
+| g16b-probe-patched-games | gen2 | 200 | 185 | 185 | 0 | 0 |
+| g16b-probe-stock2-games | Classic | 200 | 2 | 11 | 0 | 0 |
+| g16b-probe-stock2-games | gen2 | 200 | 190 | 935 | 0 | 0 |
+| g16b-movetime-games | Classic | 1000 | 25 | 25 | 0 | 0 |
+| g16b-movetime-games | gen2 | 1000 | 940 | 940 | 0 | 0 |
+| g16b-clock-games | Classic | 1000 | 14 | 14 | 0 | 0 |
+| g16b-clock-games | gen2 | 1000 | 934 | 934 | 0 | 0 |
+
+Total: {'games': 11200, 'claims': 5365, 'shallow': 15851, 'drawn': 20}
+
+g14-movetime-games:88:1 gen2 drawn (draw-repetition): 9 claims, first at ply 127 mate 20, last mate 17 depth 1
+g14-movetime-games:168:1 gen2 drawn (draw-repetition): 12 claims, first at ply 145 mate 19, last mate 9 depth 1
+g14-movetime-games:170:1 gen2 drawn (draw-repetition): 10 claims, first at ply 121 mate 15, last mate 6 depth 1
+g14-movetime-games:182:1 gen2 drawn (draw-repetition): 8 claims, first at ply 109 mate 16, last mate 9 depth 1
+g14-movetime-games:313:0 gen2 drawn (draw-repetition): 8 claims, first at ply 140 mate 8, last mate 5 depth 1
+g14-movetime-games:406:0 gen2 drawn (draw-repetition): 8 claims, first at ply 124 mate 15, last mate 12 depth 1
+g14-movetime-games:411:0 gen2 drawn (draw-repetition): 8 claims, first at ply 114 mate 14, last mate 7 depth 1
+g14-movetime-games:490:1 gen2 drawn (draw-repetition): 7 claims, first at ply 131 mate 11, last mate 7 depth 1
+g14-clock-games:40:0 gen2 drawn (draw-repetition): 6 claims, first at ply 116 mate 13, last mate 10 depth 1
+g14-clock-games:56:1 gen2 drawn (draw-repetition): 14 claims, first at ply 123 mate 29, last mate 10 depth 1
+g14-clock-games:100:1 gen2 drawn (draw-repetition): 15 claims, first at ply 109 mate 17, last mate 9 depth 1
+g14-clock-games:120:0 gen2 drawn (draw-repetition): 9 claims, first at ply 90 mate 11, last mate 7 depth 1
+g14-clock-games:232:0 gen2 drawn (draw-repetition): 10 claims, first at ply 112 mate 18, last mate 8 depth 1
+g14-clock-games:261:1 gen2 drawn (draw-repetition): 8 claims, first at ply 101 mate 15, last mate 9 depth 1
+g14-clock-games:289:1 gen2 drawn (draw-repetition): 14 claims, first at ply 133 mate 19, last mate 6 depth 1
+g14-clock-games:340:0 gen2 drawn (draw-repetition): 6 claims, first at ply 116 mate 13, last mate 12 depth 1
+g14-clock-games:343:0 gen2 drawn (draw-repetition): 6 claims, first at ply 120 mate 12, last mate 5 depth 1
+g14-clock-games:380:0 gen2 drawn (draw-repetition): 15 claims, first at ply 100 mate 19, last mate 7 depth 1
+g14-clock-games:439:0 gen2 drawn (draw-repetition): 5 claims, first at ply 120 mate 21, last mate 9 depth 1
+g14-clock-games:498:0 gen2 drawn (draw-repetition): 10 claims, first at ply 114 mate 15, last mate 8 depth 1

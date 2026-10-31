@@ -1,0 +1,13 @@
+== stock1 2026-10-31T15:57:06+03:00 load 0.96 1.00 0.54 MHz 3992
+200 games (100 pairs) in 118s
+Elo(A - B) = +552.1 +/- 115.9 Elo (200 games)
+== patched 2026-10-31T15:59:04+03:00 load 5.98 2.94 1.32 MHz 3992
+200 games (100 pairs) in 126s
+Elo(A - B) = +494.0 +/- 107.4 Elo (200 games)
+== stock2 2026-10-31T16:01:11+03:00 load 6.70 4.33 2.04 MHz 3992
+200 games (100 pairs) in 125s
+Elo(A - B) = +603.9 +/- 130.2 Elo (200 games)
+== bench, both, idle
+Nodes searched  : 3977846 Nodes/second    : 3429177  [data/bin/g14_1176c5d]
+Nodes searched  : 3977846 Nodes/second    : 3458996  [data/bin/g16_matestop]
+== done 2026-10-31T16:03:19+03:00

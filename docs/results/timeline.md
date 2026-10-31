@@ -747,7 +747,7 @@ after (three runs, 4.2–4.3 s); [log](raw/g14-test-harness.log).
 ### Builds and tests
 
 - `testing/test_harness.py`: 25 cases in 42 s from 2026-10-23 (G9: adjudication, run beside the 14-thread datagen).
-- `ctest`: 120 C++ cases in ~16–18 s (Release); 121 from 2026-10-22 (G3); 125 from 2026-10-23 (G8, `datagen_test`), 10.3 s.
+- `ctest`: 120 C++ cases in ~16–18 s (Release); 121 from 2026-10-22 (G3); 125 from 2026-10-23 (G8, `datagen_test`), 10.3 s; 127 from 2026-10-31 (G16b, two clock tests), 12.2 s Release, 145 s Debug, 95 s Sanitize.
 - `testing/test_stats.py --slow` (simulated SPRT error rates): ~4 min.
 
 ### The showcase tablebase and the grading (G16), 2026-10-31
@@ -763,5 +763,20 @@ not changed. Study: `studies/road-not-taken.md`.
 | playouts: 4 engines × 5k, 100k nodes | 681 starts each | 10 min 34 s (15:05:32 → 15:16:06), 8 processes at once | 5k: 66–172 s; 100k: 245 s (Classic), 267 s (gen2), 343 s (gen1), 634 s (gen0); [script](raw/g16-playouts.sh) |
 | Stockfish 19 referee | 408 positions, 5M nodes (the 8 hardest 50M) | 10 min 43 s, one core, beside the playouts | fixed nodes, so sharing the CPU changes nothing; [log](raw/g16-stockfish-referee.log) |
 | `evalmap`, 3 nets and Classic | 319,676 positions and their moves | 1.5 s for Classic; the nets not recorded | [log](raw/g16-evalmap.log) |
-| patched 50 ms match (row 81) | 1000 games | 592 s, 7 workers | idle machine, load 2.13 at the start; nothing else ran; [script](raw/g16-matestop-match.sh) |
+| patched 50 ms match (row 81) | 1000 games | 592 s, 7 workers | no other job, load 2.13 at the start, but **on battery and in Modern Standby** (found in G16b, below); [script](raw/g16-matestop-match.sh) |
 | five clips | 1:56 of footage | not recorded | after the match, the machine otherwise idle; [script](raw/g16-clips.sh) |
+
+### The mate-stop fix (G16b, D55), 2026-10-31
+
+All on the G14 in WSL, binary `data/bin/g16b_548f538` (bench 3977846, sha256
+`3fd33e04…`, byte-identical to `g16_matestop`). A sampler logged load and clock
+speed every 30 s through both matches ([log](raw/g16b-machine.log)): load about
+7, 3992 MHz reported.
+
+| job | size | wall | notes |
+|---|---|---|---|
+| gates: two mutations, ctest on Release, Debug, Sanitize, the new tests 20 times | 127 cases each | about 12 min | all green, 0 of 20 failed; both mutations caught ([log](raw/g16b-gates.log), [script](raw/g16b-gates.sh)) |
+| probes, stock / patched / stock (rows 82–84) | 200 games each | 118, 126, 125 s, 7 workers | the binary isn't why row 81 was shallow; [log](raw/g16b-probe.log) |
+| fixed engine, 50 ms (row 85) | 1000 games | 596 s, 7 workers | mains; [script](raw/g16b-rerun.sh) |
+| fixed engine, 10 s + 0.1 s (row 86) | 1000 games | 4171 s (1 h 9 min), 7 workers | mains, 0 forfeits, through two Modern Standby periods with no loss of depth |
+| clip `g16b-mate-that-was` | 0:18 | under 1 min | moves played by [script](raw/g16b-clip-after.py), recorded by [script](raw/g16b-clip.sh) |

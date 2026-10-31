@@ -1,0 +1,17 @@
+A = data/bin/g16_matestop  {'EvalFile': '/mnt/c/Users/tahir/projects/horizon/nets/gen2/final.hnn', 'EvalMode': 'NNUE'}
+B = data/bin/g16_matestop  {'EvalMode': 'Classic'}
+100 pairs, 'go movetime 50' per move, 7 workers
+book: /mnt/c/Users/tahir/projects/horizon/testing/books/balanced8.book
+
+      40 games    96.2%   +563.7 +/- 1598.8 Elo (40 games)      28s
+      80 games    96.9%   +596.5 +/- 1570.8 Elo (80 games)      55s
+     120 games    95.0%   +511.5 +/- 179.6 Elo (120 games)      79s
+     160 games    95.3%   +523.3 +/- 146.1 Elo (160 games)     101s
+     200 games    94.5%   +494.0 +/- 107.4 Elo (200 games)     126s
+
+200 games (100 pairs) in 126s
+A +185 =8 -7   94.5%
+pentanomial: LL 0  LD 1  LW/DD 6  WD 7  WW 86
+endings: {'checkmate': 192, 'draw-fifty': 5, 'move limit': 1, 'draw-repetition': 2}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +494.0 +/- 107.4 Elo (200 games)

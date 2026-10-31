@@ -16,7 +16,7 @@ Footage legend: clip names are `recordings.md` rows; masters in
 | beat | footage | graphics to make |
 |---|---|---|
 | two engines, one search; only the judge differs | `g14-movetime-live` (cold open: gen2 vs Classic, 95.4%) | one search tree, two evaluation boxes plugged into it |
-| what an Elo gap means | n/a | +527 as an expected score; the ratings on one line, with Stockfish's levels beside them |
+| what an Elo gap means | n/a | +541 as an expected score; the ratings on one line, with Stockfish's levels beside them |
 
 ## Act 2: the rules (ch. 2)
 
@@ -96,7 +96,7 @@ Footage legend: clip names are `recordings.md` rows; masters in
 
 | story | footage | graphics to make |
 |---|---|---|
-| Same speed, one move deeper, 527 points stronger | **`g14-movetime-live`** | equal time / nodes / depth bars; NPS 1.04×; one ply deeper |
+| Same speed, one move deeper, 541 points stronger | **`g14-movetime-live`** | equal time / nodes / depth bars; NPS 1.04×; one ply deeper |
 | The opening that hands over the king | **`g14-game-820`** | the mate in seven, move by move |
 
 ## Act 10: the road not taken (ch. 10, G16)
@@ -105,7 +105,8 @@ Footage legend: clip names are `recordings.md` rows; masters in
 |---|---|---|
 | The tablebase we didn't build | **`g16-retrograde-solve`** (paced for the camera, and it says so; the real solve is 3 s), then **`g16-flawless`** | 1994 vs now: 28,056 of 28,056; the same position, three endings side by side |
 | Worse than a random move | **`g16-gen0-shuffle`**, **`g16-classic-hangs`** | the bars: random 10.8%, gen0 7.5%, gen2 23.4%; gen2's eval falling with true distance, 720 to 510 cp |
-| The mate that wasn't | **`g16-mate-that-wasnt`** | "engine says 13, truth 8"; 12 of 1000 on a clock, 0 of 938 at fixed nodes; the one line of code |
+| The mate that wasn't | **`g16-mate-that-wasnt`**, then **`g16b-mate-that-was`** (same position, the fix) | "engine says 13, truth 8"; 12 of 1000 on a clock, 0 of 938 at fixed nodes; the one line of code; 12 → 0 and 8 → 0 |
+| The afternoon the laptop was unplugged | no footage: a graphic | gen2's depth over row 81, the step at 15:20, beside row 85's flat line; "same program, same match, different afternoon" |
 
 ## Gaps, in one place
 

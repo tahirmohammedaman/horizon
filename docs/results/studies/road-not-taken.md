@@ -18,8 +18,9 @@ there. Nothing here touches the engines, the datagen or the training.
 > On a clock, a mate score ends the search at once, even at depth 1 from a
 > hash-table hit. gen2 claimed forced mate and then drew by repetition in
 > **12 of 1000** games on the 10 s + 0.1 s clock and **8 of 1000** at
-> 50 ms. A one-line patch took the 50 ms count to **0**. Nothing changed in
-> the engine: the decision is D55's, and the user's.
+> 50 ms. One line fixed it (`548f538`, G16b, the user's choice): the same two
+> matches on the fixed engine gave **0 and 0**. Of those 20 games, the same
+> openings and colours gave 19 wins and 1 draw.
 
 ## The tables
 
@@ -188,7 +189,9 @@ games where a side reported a forced mate for itself, and then did not win.
 | 50 ms and clock | Classic | 39 | 0 | 74–75 |
 | 100k nodes | gen2 | 938 | **0** | 77 |
 | 20k nodes (SPRT) | gen2 / gen1 | 344 / 239 | 1 / 0 | 56 |
-| **50 ms, patched** | gen2 | **937** | **0** | **81** |
+| **50 ms, patched, on battery** | gen2 | **937** | **0** | **81** |
+| **50 ms, the fixed engine** | gen2 | **940** | **0** | **85** |
+| **clock 10 s + 0.1 s, the fixed engine** | gen2 | **934** | **0** | **86** |
 
 All 32 timed draws were repetitions. The SPRT's single draw was a move-limit
 game, a mate in 2 at depth 245, and not this bug.
@@ -202,11 +205,54 @@ a chance of 1 in 256. gen2's score went from +526.7 ± 43.8 to **+539.0 ±
 45.7** (+937 =40 −23 from +928 =52 −20): more wins, as expected, but inside
 the error bars, so **the Elo is not proven by this match**.
 
-What it leaves open: the rating anchor's games had none of these draws, so
-3198 and 2800 stand. The 10 s + 0.1 s clock was not re-run (68 minutes), and
-on a real clock the patch also spends time in won games that the old code
-saved. Classic has too few claims to show the bug either way, and its code
-path is the same.
+**The fix (G16b, `548f538`).** The same line went into the engine, with two
+tests: the trap has to fire and the search has to go past it, and a mate the
+search has seen must still save the time. Both fail if the fix is reverted or
+the stop removed ([gates](../raw/g16b-gates.log)). The Release build is
+byte-identical to `g16_matestop`. Bench stays 3977846, because bench is `go
+depth`, so it cannot confirm the fix.
+
+**Row 81 turned out not to be a fair copy of row 74.** Pulling its depths for
+the comparison page showed both engines about 0.8 ply shallower on ordinary
+moves, at the same time per move (gen2 10.79 vs 11.58). The first idea, a
+slower binary, was wrong: rows 82–84, stock, patched and stock back to back,
+gave 11.54, 11.52 and 11.52. Windows' battery report had the cause: **the
+laptop was on battery**, unplugged from 13:51 to 15:34 and in Modern Standby
+through the whole match, and the depth steps down at about 15:20 and stays down
+([power](../raw/g16b-power-history.log),
+[depth by time](../raw/g16b-depth-by-time.log)). That the battery caused the
+step is an inference from the timing, not a separate test. Rows 85 and 86 were
+re-run on mains, flat from start to finish even through standby. No other timed
+match was on battery: not rows 57, 74 or 75, and not the rating anchor.
+
+**The results on the fixed engine:**
+
+| | before | after | ledger |
+|---|---|---|---|
+| 50 ms: claimed mate, then drew | 8 | **0** | 74 → 85 |
+| clock: claimed mate, then drew | 12 | **0** | 75 → 86 |
+| 50 ms: Elo | +526.7 ± 43.8 | +541.1 ± 47.7 | 74 → 85 |
+| clock: Elo | +530.7 ± 43.4 | +552.1 ± 46.0 | 75 → 86 |
+| claims at depth ≤ 2, moves | 10,598 | 1,874 | all four rows, gen2 |
+| clock: mean think, gen2 | 252 ms | 249 ms | 75 → 86 |
+
+Every shallow claim left is a mate in 1, one for each checkmate. Row by row,
+each of the 20 drawn games has a twin with the same opening and colours in the
+re-run: 19 wins for gen2 and one draw, by repetition, with no mate claim in it.
+Games on a clock don't repeat exactly, so a twin is the same start, not the same
+game.
+
+Two things this does not show. **The Elo gain is not proven:** both rises are
+inside the error bars. Total draws on the clock stayed at exactly 52, a
+coincidence: 9 fewer repetitions, 5 more move-limit draws and 4 more material
+draws, and none of the six move-limit games held a mate claim, so they never
+reached the changed line. And **the rating anchor was not re-run** (the user's
+choice): none of its 227 claiming games was drawn, so 3198 and 2800 stand, on
+the binary before the fix.
+
+The time the fix might have cost did not appear: 0 forfeits and the same mean
+think as row 75. Classic has too few claims to show the bug either way, and its
+code path is the same.
 
 ## Method
 
@@ -223,6 +269,9 @@ machine, played out, 0 illegal moves and 0 crashes.
 - Results: `raw/g16-solve.log`, `raw/g16-stockfish-referee.log`,
   `raw/g16-grades.md`, `raw/g16-evalmap.log`, `raw/g16-mate-claims.log`,
   `raw/g16-reproduce-playouts.log`, `raw/g16-matestop.log`.
+- The fix (G16b): `raw/g16b-gates.log`, `raw/g16b-mate-claims.log`,
+  `raw/g16b-power-history.log`, `raw/g16b-depth-by-time.log`,
+  `raw/g16b-movetime.log`, `raw/g16b-clock.log`, and their games files.
 - Games and grades: `raw/g16-playouts.tar.gz` (starts, every move of every
   playout, every grade), `raw/g16-matestop-games.jsonl.gz`.
 - Tables: not kept in git, since `solve` rebuilds them in 3 s (sha256

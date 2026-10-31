@@ -1,0 +1,32 @@
+== mutation: the old code (any mate stops)
+>             true)
+/mnt/c/Users/tahir/projects/horizon/tests/search_test.cpp:238: ERROR: CHECK( infos.back().depth > 1 ) is NOT correct!
+/mnt/c/Users/tahir/projects/horizon/tests/search_test.cpp:238: ERROR: CHECK( infos.back().depth > 1 ) is NOT correct!
+[doctest] test cases:  2 |  1 passed | 1 failed | 126 skipped
+[doctest] assertions: 15 | 13 passed | 2 failed |
+[doctest] Status: FAILURE!
+== mutation: the stop removed (no mate stops)
+>             false)
+/mnt/c/Users/tahir/projects/horizon/tests/search_test.cpp:260: ERROR: CHECK( last.depth < 10 ) is NOT correct!
+[doctest] test cases:  2 |  1 passed | 1 failed | 126 skipped
+[doctest] assertions: 15 | 14 passed | 1 failed |
+[doctest] Status: FAILURE!
+== source restored: identical
+== ctest Release
+100% tests passed, 0 tests failed out of 127
+
+Total Test time (real) =  12.22 sec
+== ctest Debug
+100% tests passed, 0 tests failed out of 127
+
+Total Test time (real) = 145.37 sec
+== ctest Sanitize
+100% tests passed, 0 tests failed out of 127
+
+Total Test time (real) =  94.53 sec
+== flakiness: the new tests 20 times, Release
+failures: 0 of 20
+== bench
+Total time (ms) : 1128
+Nodes searched  : 3977846
+Nodes/second    : 3526459

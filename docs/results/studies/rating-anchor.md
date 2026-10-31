@@ -17,7 +17,11 @@ rest of the week can be chosen on real numbers.
   different reference can.
 - **Our engines:** binary `data/bin/g14_1176c5d` (bench 3,977,846).
   HorizonClassic (the M9 eval) and HorizonNN with `nets/gen2/final.hnn`,
-  the gate's winner ([gen2 study](gen2.md)).
+  the gate's winner ([gen2 study](gen2.md)). This is the binary before the
+  mate-stop fix (`548f538`, D55), and the anchor was not re-run on the fixed
+  one: none of its 227 games with a mate claim was drawn, so that bug did not
+  reach these numbers. Every game was on mains power
+  ([history](../raw/g16b-power-history.log)).
 - **Conditions:** 1 thread and 64 MB hash each, the engines' own time
   management on a clock, `balanced8` openings in colour-reversed pairs,
   our engine as referee for every move, adjudication on (resign: both
