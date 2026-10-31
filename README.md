@@ -128,4 +128,4 @@ serves directly — so a deployment is one process rather than two.
 
 ## License
 
-TBD.
+[MIT](LICENSE).

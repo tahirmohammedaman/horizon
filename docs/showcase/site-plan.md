@@ -133,7 +133,7 @@ against NN in two workers, both searches on screen.
 **Download.** One page, one screen to a first game:
 
 - Windows x64 and Linux x64 archives (macOS is the user's call in G21),
-  each with both engines, a short readme, the licence and checksums.
+  each with both engines, a short readme, the MIT licence and checksums.
 - What you're getting: the ratings and how they were measured, single
   thread, needs an AVX2 CPU (about 2013 or newer), and the warning Windows
   shows for an unsigned program, explained rather than hidden.
