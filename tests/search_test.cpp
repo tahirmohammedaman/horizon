@@ -198,6 +198,69 @@ TEST_CASE("search completes the depth it was asked for, mate or not") {
     CHECK(last.depth == 12);  // not 1, where the mate first appears
 }
 
+TEST_CASE("on a clock, a mate from the hash table does not end the search") {
+    // D55. A hash entry from an earlier search hands the next search a mate
+    // score at depth 1, and the search used to stop right there. Depth 1 can't
+    // see a repetition, and a hash score knows nothing of the game's history,
+    // so the engine shuffled a rook back and forth into a draw while reporting
+    // a forced mate: 12 games in 1000 at 10 s + 0.1 s.
+    //
+    // Node and depth limits never reach this code, so no fixed-node match could
+    // see it. Only a clock can, which is why both forms of clock are tried.
+    Position pos("8/8/8/3k4/8/8/8/R3K3 w - - 0 1");
+    REQUIRE(pos.side_to_move() == WHITE);
+
+    search::Limits movetime;
+    movetime.movetime = 100;
+
+    search::Limits clock;
+    clock.time[WHITE] = 2000;
+    clock.time[BLACK] = 2000;
+
+    for (const search::Limits& limits : {movetime, clock}) {
+        auto driver = search::make_search(search::EvalMode::Classic);
+
+        // Fill the hash the way the previous moves of a game would.
+        driver->search(pos, depth_limit(26));
+
+        std::vector<search::SearchInfo> infos;
+        driver->set_info_handler(
+            [&infos](const search::SearchInfo& si) { infos.push_back(si); });
+        driver->search(pos, limits);
+
+        // The trap has to be sprung, or this test proves nothing: a mate
+        // claimed at depth 1, too far away for depth 1 to have seen it.
+        REQUIRE(!infos.empty());
+        REQUIRE(infos.front().depth == 1);
+        REQUIRE(infos.front().mate);
+        REQUIRE(infos.front().score > 1);
+
+        CHECK(infos.back().depth > 1);
+    }
+}
+
+TEST_CASE("on a clock, a mate the search has seen for itself still saves the time") {
+    // The other half of D55: the stop is worth keeping, so a mate that the
+    // finished iteration is deep enough to have seen ends the search early.
+    auto driver = search::make_search(search::EvalMode::Classic);
+
+    search::SearchInfo last;
+    driver->set_info_handler([&last](const search::SearchInfo& si) { last = si; });
+
+    Position pos("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1");
+
+    search::Limits limits;
+    limits.movetime = 2000;
+
+    const auto start = search::now();
+    driver->search(pos, limits);
+
+    CHECK(last.mate);
+    CHECK(last.score == 1);
+    CHECK(last.depth < 10);
+    CHECK(search::elapsed_ms(start) < 1000);
+}
+
 TEST_CASE("search detects a position with no moves") {
     auto driver = search::make_search(search::EvalMode::Classic);
 

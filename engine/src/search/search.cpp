@@ -750,7 +750,14 @@ Move Search<Eval>::search(const Position& position, const Limits& limits) {
         // A forced mate ends the search when the engine is managing its own
         // clock: the game is won, and the time is worth more later.
         //
-        // But an explicit `go depth` or `go nodes` asked for a specific amount
+        // But only once this iteration is deep enough to have seen the mate
+        // for itself. A shallower one read it from the hash table, left there
+        // by an earlier search of this game, and a hash score knows nothing
+        // of the game's history: stopping at depth 1 on a claimed mate in 29
+        // cannot see the repetition it is walking into. That drew 12 won games
+        // in 1000 on a 10 s + 0.1 s clock (D55).
+        //
+        // And an explicit `go depth` or `go nodes` asked for a specific amount
         // of work, and stopping short of it hides shorter mates. The pruning
         // that makes the search fast can leave a mate in 2 sitting behind a
         // mate in 3 for several iterations -- measured at one position where
@@ -758,7 +765,9 @@ Move Search<Eval>::search(const Position& position, const Limits& limits) {
         // Either one wins, so this is worth very little Elo; it is worth
         // having because "go depth 20" meaning twenty is the difference
         // between a search that can be reasoned about and one that cannot.
-        if (std::abs(score) >= VALUE_MATE_IN_MAX_PLY && !limits_.depth && !limits_.nodes) break;
+        if (std::abs(score) >= VALUE_MATE_IN_MAX_PLY && !limits_.depth && !limits_.nodes &&
+            VALUE_MATE - std::abs(score) <= depth)
+            break;
 
         if (limits_.nodes && nodes_.load(std::memory_order_relaxed) >= limits_.nodes) break;
 
