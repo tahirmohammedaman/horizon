@@ -1,9 +1,10 @@
 # The showcase site: plan
 
-Written in G15 (2026-10-30), to be built in G17 and published in G18. The
-user's choices and their reasons are D53. The material is everything else
-in this folder and in `docs/results/`. The site makes it readable; it
-doesn't add claims of its own.
+Written in G15 (2026-10-30), to be built in G17, extended with Play (G20)
+and Download (G21), and published in G22. The user's choices and their
+reasons are D53 and D54. The material is everything else in this folder and
+in `docs/results/`. The site makes it readable; it doesn't add claims of its
+own.
 
 ## What was decided (D53)
 
@@ -13,12 +14,15 @@ doesn't add claims of its own.
 | hosting | **Cloudflare Pages, repo stays private** | built locally, uploaded with `wrangler pages deploy`; nothing on the site may link into the repo |
 | clips | **web-size mp4s on the site** | re-encoded from the 1440p masters, outside git, uploaded with the build |
 | evidence | **the site carries its own evidence** | the build copies `docs/results/`, renders every cited source file, and publishes the cited decisions |
+| playing it (D54) | **in the browser, through WebAssembly** | both engines run on the visitor's machine; no server, and hosting stays free |
+| using it elsewhere (D54) | **both engines as UCI downloads** | a Download page with builds, checksums and a short try-it guide |
 
 ## How it is built
 
 A new `site/` (Astro, its own `package.json`; node 20 via fnm as for `web/`).
-It is separate from `web/`, which is the play app and needs the backend.
-The site is static.
+It is separate from `web/`, the local app that needs the backend and is not
+deployed. The site is static: whatever plays on it runs in the visitor's
+browser.
 
 **One source of truth.** The prose and facts stay where they are kept now:
 `stories.md`, `games.md`, `recordings.md`, `docs/results/**`. The site reads
@@ -57,7 +61,7 @@ them at build time:
 - **Redaction, on the copy only:** 70 files under `docs/results/` and
   `docs/showcase/` hold local paths or the WSL user name
   (`C:\Users\…`, `/mnt/c/Users/…`). The copy step rewrites them to
-  `<repo>` / `<home>`; the originals are never edited. G18 greps the
+  `<repo>` / `<home>`; the originals are never edited. G22 greps the
   final `dist/` for any that slipped through before uploading.
 
 **Boards.** A position is drawn by the existing `web/src/board/Board.tsx`
@@ -82,7 +86,7 @@ scale; the five tricks alone against together; the M7 term ladder;
 training loss curves from the raw logs; Classic against NN three ways,
 NPS beside each.
 
-**Deploy (G18, with the user's OK each time).** `npx wrangler login`
+**Deploy (G22, with the user's OK each time).** `npx wrangler login`
 (interactive: the user runs it with `!`), then
 `npx wrangler pages deploy site/dist --project-name horizon` from Windows.
 No CI deploy, because the mp4s are not in git.
@@ -92,7 +96,11 @@ No CI deploy, because the mp4s are not in git.
 - **Home.** The pitch in one screen: two engines, one search, only the
   evaluation differs. HorizonNN about 3198 and HorizonClassic about 2800
   on CCRL Blitz (±~100 calibration); +527 ± 44 at equal time; NPS 1.04×.
-  The hero is the `g14-movetime-live` clip.
+  The hero is the `g14-movetime-live` clip. Two buttons under it: **Play
+  it** and **Download it** (added by G20 and G21; no stubs before then).
+- **Play** (G20): play either engine in the browser, or watch Classic
+  against NN live. See "Using the engines" below.
+- **Download** (G21): both engines for your own GUI or matches.
 - **Chapters 1–10** (below), each a single long page.
 - **Games**: every game in `games.md`, by chapter, each with its board and
   replay link.
@@ -104,6 +112,39 @@ No CI deploy, because the mp4s are not in git.
 - **Method**: the honesty rules (measured, not guessed; "not recorded"),
   how the results record and this site were kept, and how the clips were
   filmed (D47).
+
+## Using the engines (D54)
+
+**Play.** A React island in `site/src/play/`, reusing the board, eval bar,
+move list and search stats from `web/src/`. Each engine is a WebAssembly
+module in its own Web Worker, so the page never freezes. The visitor picks
+HorizonClassic or HorizonNN, a colour and a level, and can flip the board,
+resign, start again and download the PGN. A panel shows what the engine is
+thinking (depth, score, line, nodes per second). **Watch** runs Classic
+against NN in two workers, both searches on screen.
+
+- No chess in TypeScript (D5): legal moves and SAN come from the engine's
+  `moves` command, the end of the game from `status`.
+- The page says plainly that it runs on the visitor's device, that nothing
+  is sent anywhere, and what the browser costs in strength compared with the
+  published native ratings (G18's measurement).
+- Level names carry a rating only if G19 measured it.
+
+**Download.** One page, one screen to a first game:
+
+- Windows x64 and Linux x64 archives (macOS is the user's call in G21),
+  each with both engines, a short readme, the licence and checksums.
+- What you're getting: the ratings and how they were measured, single
+  thread, needs an AVX2 CPU (about 2013 or newer), and the warning Windows
+  shows for an unsigned program, explained rather than hidden.
+- **Try it in two minutes:** add an engine to a free GUI (Cute Chess is the
+  worked example), play it yourself, then HorizonNN against HorizonClassic.
+  A check that it works: `bench 13` must print 3977846 nodes.
+- **Against other engines:** the same steps with Stockfish, which people
+  fetch themselves (it is never bundled).
+- **Reproduce our result:** the one `cutechess-cli` command and the opening
+  book behind the +527, with what score to expect and how many games
+  it takes to see it. The site's claim becomes something a reader can check.
 
 ## Chapters
 
