@@ -191,6 +191,10 @@ const titleId = full ? g.slug : `${id}-title`;
     let ply = 0;
     let moves: HTMLButtonElement[] = [];
     let timer: number | undefined;
+    // The slide in flight, if any: a new step finishes it at once, so a
+    // late redraw can never put back an earlier position.
+    let pending: (() => void) | null = null;
+    const settle = () => pending?.();
 
     function pieceNode(letter: string, at: number) {
       const g = document.createElementNS(NS, "g");
@@ -256,6 +260,7 @@ const titleId = full ? g.slug : `${id}-title`;
     function go(to: number, animate = false) {
       to = Math.max(-1, Math.min(rec.plies.length - 1, to));
       if (to === ply) return;
+      settle();
       const from = ply;
       ply = to;
       const fen = ply < 0 ? rec.start : rec.plies[ply].fen;
@@ -270,8 +275,10 @@ const titleId = full ? g.slug : `${id}-title`;
           piece.classList.add("moving");
           const [x, y] = xy(dst);
           piece.style.transform = `translate(${x}px, ${y}px)`;
-          piece.addEventListener("transitionend", () => draw(fen), { once: true });
-          setTimeout(() => draw(fen), 400);
+          const done = () => { if (pending !== done) return; pending = null; draw(fen); };
+          pending = done;
+          piece.addEventListener("transitionend", done, { once: true });
+          setTimeout(done, 400);
         } else draw(fen);
       } else draw(fen);
       mark(ply < 0 ? null : rec.plies[ply].uci);
@@ -348,8 +355,9 @@ const titleId = full ? g.slug : `${id}-title`;
     });
     fig.addEventListener("keydown", (e) => {
       if (!fig.classList.contains("live") || (e.target as Element).closest(".gloss, .gf-body")) return;
-      if (e.key === "ArrowLeft") { stop(); go(ply - 1, true); e.preventDefault(); }
-      if (e.key === "ArrowRight") { stop(); go(ply + 1, true); e.preventDefault(); }
+      // A held key steps without sliding: the eye can't follow it anyway.
+      if (e.key === "ArrowLeft") { stop(); go(ply - 1, !e.repeat); e.preventDefault(); }
+      if (e.key === "ArrowRight") { stop(); go(ply + 1, !e.repeat); e.preventDefault(); }
     });
 
     show(0).then(() => {
@@ -380,7 +388,7 @@ const titleId = full ? g.slug : `${id}-title`;
   }
   /* The record reads title first; on a narrow figure the board leads. */
   .gamefig .gf-board { display: grid; gap: var(--s3); order: -1; }
-  .gamefig .pc.moving { transition: transform 260ms var(--ease-out); }
+  .gamefig .pc.moving { transition: transform 240ms var(--ease-move); }
   .gf-controls { display: flex; gap: var(--s1); }
   .gf-controls[hidden] { display: none; }
   /* With scripts on, the controls keep their room until the figure starts,
@@ -431,11 +439,16 @@ const titleId = full ? g.slug : `${id}-title`;
     background: var(--ink-2);
     transform-origin: left;
     transform: scaleX(0);
-    transition: transform 320ms var(--ease-out);
+    transition: transform 240ms var(--ease-out);
   }
   .meter .fill[data-side="black"] { left: 0; transform-origin: right; background: var(--ink); }
   .meter .fill[data-side="white"] { background: var(--ink-3); }
-  .meter .val { font: 600 var(--t-sm) / 1.3 var(--mono); font-variant-numeric: tabular-nums; }
+  .meter .val { font: 600 var(--t-sm) / 1.3 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* A phone: the engine's name over a full-width bar, not a sliver of one. */
+  @media (max-width: 30rem) {
+    .meter, .gamefig.in-chapter .meter { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+    .meter dt .side { display: inline; margin-left: 0.5em; }
+  }
   .gf-key { font-size: var(--t-xs); line-height: 1.45; color: var(--ink-3); margin: var(--s3) 0 0; }
   .gamefig:not(.live) .gf-judge { display: none; }
   .gf-moves { list-style: none; margin: 0 0 var(--s2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1); }
@@ -475,8 +488,8 @@ const titleId = full ? g.slug : `${id}-title`;
     .gamefig.in-chapter .gf-board { grid-column: 1; grid-row: 1; }
     .gamefig.in-chapter .gf-judge { grid-column: 1; grid-row: 2; }
     .gamefig.in-chapter .gf-movesbox { grid-column: 1; grid-row: 3; }
-    .gamefig.in-chapter .meter { grid-template-columns: 7.5rem minmax(0, 1fr); }
-    .gamefig.in-chapter .meter dd { grid-template-columns: minmax(0, 1fr) 6.5rem; }
+    .gamefig.in-chapter .meter { grid-template-columns: 6.75rem minmax(0, 1fr); }
+    .gamefig.in-chapter .meter dd { grid-template-columns: minmax(0, 1fr) 7.5rem; }
   }
   /* A narrow chapter figure: its title, then the board with its judgement
      and moves, then the entry, so the moves sit by the board. */

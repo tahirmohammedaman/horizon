@@ -75,6 +75,8 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* A piece crossing the board: a gentle start and landing (a cubic in-out). */
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
 
   color-scheme: light;
 }
@@ -311,9 +313,10 @@ img, svg, video { max-width: 100%; }
   .margin-notes::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--rule); }
 }
 
-/* The margin rule is drawn down the page once, on arrival. */
+/* The margin rule is drawn down the page once a visit, on the first page
+   (Base.astro marks the later ones "ruled"). */
 @media (prefers-reduced-motion: no-preference) {
-  .sheet::before { animation: rule-in 900ms var(--ease-out) both; }
+  :root:not(.ruled) .sheet::before { animation: rule-in 900ms var(--ease-out) both; }
   @keyframes rule-in { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 }
 
@@ -369,6 +372,12 @@ img, svg, video { max-width: 100%; }
 .notes li { padding: var(--s2) 0 var(--s3); border-top: 1px solid var(--hair); }
 .notes .mark { font: 600 var(--t-xs) var(--mono); color: var(--rule); margin-right: 0.4em; }
 .notes li:target { background: color-mix(in srgb, var(--last) 25%, transparent); }
+
+/* Anything a link lands on (a note, a ledger row, a decision, a cited line)
+   arrives brighter and settles to its steady tint, so the eye finds it. */
+@keyframes arrive { from { background-color: color-mix(in srgb, var(--last) 60%, var(--sheet)); } }
+:is(.notes li, .story .evidence, .decision > h3, .source pre .line):target,
+.table-wrap tr:target > td { animation: arrive 1.2s var(--ease-out); }
 
 footer.site {
   border-top: 2px solid var(--ink);
@@ -803,23 +812,23 @@ svg.board { display: block; width: 100%; height: auto; border: 2px solid var(--i
   width: 0.4rem;
   height: 0.4rem;
   background: var(--rule);
-  scale: 0;
-  transition: scale 200ms var(--ease-out);
+  opacity: 0;
+  scale: 0.4;
+  transition: scale 200ms var(--ease-out), opacity 200ms var(--ease-out);
 }
 .toc-figure a::before { top: 1.55em; }
-.toc a[aria-current]::before { scale: 1; }
+.toc a[aria-current]::before { opacity: 1; scale: 1; }
 @media (hover: hover) and (pointer: fine) {
   .toc a:hover { color: var(--ink); }
 }
 
 .jump-open { display: none; }
-.jump:popover-open {
+.jump[popover] {
   position: fixed;
   inset: auto 0 0 0;
   width: 100%;
   max-height: 78dvh;
   margin: 0;
-  display: flex;
   flex-direction: column;
   padding: var(--s4) var(--pad) max(var(--s5), env(safe-area-inset-bottom));
   background: var(--sheet);
@@ -827,9 +836,12 @@ svg.board { display: block; width: 100%; height: auto; border: 2px solid var(--i
   border: 0;
   border-top: 2px solid var(--ink);
   box-shadow: 0 -12px 30px -8px rgb(0 0 0 / 0.3);
-  transition: translate 280ms var(--ease-out), overlay 280ms allow-discrete, display 280ms allow-discrete;
-  translate: 0 0;
+  /* It leaves the way it came, and quicker than it arrived. */
+  translate: 0 100%;
+  transition: translate 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete;
 }
+.jump:not(:popover-open) { display: none; }
+.jump:popover-open { display: flex; translate: 0 0; transition-duration: 280ms; }
 @starting-style {
   .jump:popover-open { translate: 0 100%; }
 }
@@ -1166,8 +1178,16 @@ a.rowref { white-space: nowrap; }
 a.dref { font-family: var(--mono); font-size: 0.9em; }
 :target { scroll-margin-top: 4.5rem; }
 
+/* Reduced motion: nothing moves, turns or grows. Colour that says what
+   changed stays (an arrival's tint, a hover), and the slips fade in place. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  :is(a, .masthead a, .toc a, .contents .t, .index .t) { transition-duration: 160ms !important; }
+  :is(.notes li, .story .evidence, .decision > h3, .source pre .line):target,
+  .table-wrap tr:target > td, .gloss.flash { animation-duration: 1.2s !important; }
+  .gloss:popover-open, .jump:popover-open { translate: none; transition-property: opacity, overlay, display; transition-duration: 160ms !important; }
+  @starting-style { .gloss:popover-open, .jump:popover-open { translate: none; opacity: 0; } }
+  :is(button, a):active { transform: none !important; }
   /* Tracks the scroll position rather than moving on its own. */
   .progress span { animation-duration: auto !important; }
 }
@@ -1244,4 +1264,3 @@ a.dref { font-family: var(--mono); font-size: 0.9em; }
   transition: transform 200ms var(--ease-out);
 }
 .legend[open] summary::before { transform: rotate(45deg) translate(-2px, -2px); }
-@media (prefers-reduced-motion: reduce) { .legend summary::before { transition: none; } }
