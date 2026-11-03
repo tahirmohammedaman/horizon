@@ -127,15 +127,13 @@ body {
   background-size: 24px 24px;
   color: var(--ink);
   font: 400 var(--t-base) / 1.62 var(--serif);
-  /* A word too long for its line (a bare URL, a path) breaks rather than
-     pushing the page sideways; ordinary words never do. */
-  overflow-wrap: break-word;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-::selection { background: color-mix(in srgb, var(--nn) 22%, transparent); color: inherit; }
+/* The board's last-move tint: blue and orange belong to the engines. */
+::selection { background: color-mix(in srgb, var(--last) 55%, transparent); color: inherit; }
 
 a {
   color: inherit;
@@ -333,6 +331,11 @@ img, svg, video { max-width: 100%; }
 }
 .trail a { color: var(--ink-2); text-decoration-thickness: 1px; }
 .trail .sep { margin: 0 0.5em; color: var(--rule); }
+/* In running text, a word too long for its line (a bare URL, a path)
+   breaks rather than pushing the page sideways; ordinary words never do.
+   Not in headings: a display word is set to fit, and never splits. */
+:is(p, li, td, th, dd, blockquote, figcaption) { overflow-wrap: break-word; }
+.trail .path { font: 500 var(--t-xs) / 1.4 var(--mono); text-transform: none; letter-spacing: 0; }
 
 /* Reading column: text holds a measure, figures may use the sheet. */
 .prose > :where(:not(.bleed, .chart, .clip, .game, .gamefig, .positions, .bank-section, table, pre)) { max-width: var(--measure); }
@@ -961,7 +964,8 @@ svg.board { display: block; width: 100%; height: auto; border: 2px solid var(--i
    the margin rule's mark beside it, and room left for the two heads. */
 .table-wrap tr[id] { scroll-margin-top: calc(var(--head-h) + 1.9rem); }
 .table-wrap tr:target > td { background: color-mix(in srgb, var(--last) 24%, var(--sheet)); }
-.table-wrap tr:target > td:first-child { color: var(--rule); font-weight: 700; box-shadow: inset 3px 0 0 var(--rule); padding-left: 0.6em; }
+.table-wrap tr:target > td { box-shadow: inset 0 1px 0 var(--ink), inset 0 -1px 0 var(--ink); }
+.table-wrap tr:target > td:first-child { color: var(--rule); font-weight: 700; }
 a.rowref { white-space: nowrap; }
 
 /* Narrow: a wide table scrolls sideways in its wrapper, so its head can't
@@ -1004,7 +1008,7 @@ a.rowref { white-space: nowrap; }
     padding-left: 0.25em;
     box-shadow: 1px 0 0 var(--hair);
   }
-  .table-wrap.pin tr:target > td:first-child { background: color-mix(in srgb, var(--last) 24%, var(--sheet)); box-shadow: inset 3px 0 0 var(--rule), 1px 0 0 var(--hair); }
+  .table-wrap.pin tr:target > td:first-child { background: color-mix(in srgb, var(--last) 24%, var(--sheet)); }
 }
 
 /* "Cited in": the places on the site that link here. */
@@ -1222,7 +1226,7 @@ a.dref { font-family: var(--mono); font-size: 0.9em; }
   font-size: var(--t-h2);
   font-stretch: 74%;
 }
-.bank-h .no { display: block; margin-bottom: var(--s2); font: 600 var(--t-sm) / 1 var(--mono); color: var(--rule); }
+.bank-h .no { margin-right: 0.6em; font: 600 0.42em / 1 var(--mono); vertical-align: 0.32em; color: var(--rule); }
 .bank-h a { text-decoration: none; }
 .bank-section > .story:first-of-type, .bank-section > :is(.game, .gamefig):first-of-type { margin-top: var(--s5); }
 .bank-intro { max-width: var(--measure); color: var(--ink-2); }
@@ -1271,3 +1275,71 @@ a.dref { font-family: var(--mono); font-size: 0.9em; }
   transition: transform 200ms var(--ease-out);
 }
 .legend[open] summary::before { transform: rotate(45deg) translate(-2px, -2px); }
+
+/* ---- a page of the record: its title block (R5) ------------------------ */
+
+/* The record's own h1s are long ("Study: HorizonClassic vs HorizonNN, three
+   ways (G14, SPEC §10)"): a section-sized title, balanced, then the opening
+   paragraph at the reading measure like any lede. */
+.record-page > h1 {
+  font-size: clamp(2rem, 1.3rem + 2.2vw, 3.1rem);
+  font-stretch: 76%;
+  line-height: 1.04;
+  text-wrap: balance;
+  max-width: 24ch;
+  margin: 0 0 var(--s5);
+}
+.record-page > h1 + p {
+  max-width: var(--measure);
+  font-size: var(--t-lg);
+  line-height: 1.5;
+  color: var(--ink-2);
+  padding-bottom: var(--s5);
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: var(--s6);
+}
+.record-page > :is(p, ul, ol, blockquote, h2, h3) { max-width: var(--measure); }
+
+/* ---- the ledger on a phone: each row a record, not a sliver (R5) -------- */
+
+/* Below 46rem a row is a block: its number in the margin, the match and
+   its Elo on the first line, the kind, games, verdict and time as labelled
+   values, then the notes at full width. The table head goes to screen
+   readers only; every value carries its column's name. */
+@container sheet (max-width: 46rem) {
+  .table-hint:has(+ .table-wrap.pin) { display: none; }
+  .table-wrap.many.pin { overflow: visible; background: none; }
+  .table-wrap.many.pin table { min-width: 0; }
+  .table-wrap.pin :is(table, tbody) { display: block; }
+  .table-wrap.pin thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table-wrap.pin tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s1) var(--s4);
+    padding: var(--s3) 0 var(--s3) 2.6rem;
+    border-bottom: 1px solid var(--hair);
+  }
+  .table-wrap.pin tr::after { content: ""; order: 2; flex-basis: 100%; height: 0; }
+  .table-wrap.pin td,
+  .table-wrap.pin.many td:last-child,
+  .table-wrap.pin td:nth-child(2) { display: block; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  .table-wrap.pin td:empty { display: none; }
+  .table-wrap.pin td:first-child, .table-wrap.pin :is(td, th):first-child { position: absolute; left: 0; top: var(--s3); padding: 0.2em 0 0; background: none; box-shadow: none; }
+  .table-wrap.pin td:nth-child(2) { order: 1; flex: 1 1 12rem; font-size: 1rem; line-height: 1.45; }
+  .table-wrap.pin td[data-l="Elo"] { order: 1; flex: 0 0 auto; margin-left: auto; text-align: right; font-size: 1rem; }
+  .table-wrap.pin td[data-l] { order: 3; font-size: var(--t-sm); line-height: 1.45; }
+  .table-wrap.pin td[data-l]:last-child { order: 4; flex-basis: 100%; color: var(--ink-2); }
+  .table-wrap.pin td[data-l]:not([data-l="Elo"], :last-child, :nth-child(2))::before {
+    content: attr(data-l);
+    margin-right: 0.4em;
+    font: 650 var(--t-xs) / 1 var(--display);
+    font-stretch: 90%;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-3);
+  }
+  .table-wrap.pin tr:target { background: color-mix(in srgb, var(--last) 24%, var(--sheet)); box-shadow: inset 0 1px 0 var(--ink), inset 0 -1px 0 var(--ink); animation: arrive 1.2s var(--ease-out); }
+  .table-wrap.pin tr:target > td, .table-wrap.pin tr:target > td:first-child { background: none; box-shadow: none; animation: none; }
+}

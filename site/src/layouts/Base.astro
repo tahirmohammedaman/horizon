@@ -66,7 +66,7 @@ const hasNotes = Astro.slots.has("notes");
         {trail && trail.length > 0 && (
           <nav class="trail" aria-label="Breadcrumb">
             {trail.map(([href, label], i) => (
-              <>{i > 0 && <span class="sep" aria-hidden="true">/</span>}{href ? <a href={href}>{label}</a> : <span aria-current="page">{label}</span>}</>
+              <>{i > 0 && <span class="sep" aria-hidden="true">/</span>}{href ? <a href={href}>{label}</a> : <span aria-current="page" class:list={[{ path: label.includes("/") }]}>{label}</span>}</>
             ))}
           </nav>
         )}

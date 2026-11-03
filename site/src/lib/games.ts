@@ -34,6 +34,8 @@ export interface Ply {
   mover: string;
   /** The mover's score in centipawns from White's side (±10000 is mate), or null for book moves. */
   score: number | null;
+  /** The depth the mover's search reached (0 for a book move). */
+  depth: number;
 }
 
 export interface GameSection {
@@ -60,6 +62,8 @@ interface Replayed {
   san: string[];
   evals: (number | null)[];
   movers: string[];
+  /** The mover's search depth per ply (0 for a book move). */
+  depths: number[];
   white: string;
   black: string;
   result: string;
@@ -80,7 +84,7 @@ function replayed(): Replayed[] {
     replayCache = data.matches.flatMap((match: any) =>
       match.highlights.map((g: any) => ({
         label: match.label, number: g.number, fens: g.fens, uci: g.uci, san: g.san,
-        evals: g.evals, movers: g.movers, white: g.white, black: g.black, result: g.result,
+        evals: g.evals, movers: g.movers, depths: g.depths ?? [], white: g.white, black: g.black, result: g.result,
       })),
     );
   }
@@ -199,7 +203,7 @@ export function figureData(label: string, number: number) {
     white: rec.white,
     black: rec.black,
     result: rec.result,
-    plies: rec.plies.map((p, i) => ({ uci: p.uci, fen: p.fen, mover: p.mover, score: p.score, label: label_(i) })),
+    plies: rec.plies.map((p, i) => ({ uci: p.uci, fen: p.fen, mover: p.mover, score: p.score, depth: p.depth, label: label_(i) })),
   };
 }
 
@@ -216,6 +220,6 @@ export function plies(label: string, number: number): { plies: Ply[]; start: str
     white: r.white,
     black: r.black,
     result: r.result,
-    plies: r.uci.map((uci, i) => ({ san: san[i], uci, fen: r.fens[i + 1], mover: r.movers[i], score: r.evals[i] })),
+    plies: r.uci.map((uci, i) => ({ san: san[i], uci, fen: r.fens[i + 1], mover: r.movers[i], score: r.evals[i], depth: r.depths[i] ?? 0 })),
   };
 }

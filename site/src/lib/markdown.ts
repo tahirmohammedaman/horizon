@@ -162,6 +162,18 @@ function shapeTables(html: string, from: string): string {
         .replace(/(<thead>\s*<tr>\s*<th[^>]*>)<\/th>/, '$1<span class="sr">Item</span></th>')
         .replace(/<tr>\n<td>([\s\S]*?)<\/td>/g, (_r, cell: string) => `<tr>\n<th scope="row">${cell}</th>`);
     }
+    // The ledger's tables: every value carries its column's name, for the
+    // stacked rows a phone shows.
+    if (pin) {
+      const names = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").trim());
+      inner = inner.replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/g, (row, attrs: string, cells: string) => {
+        if (!cells.includes("<td")) return row;
+        let i = 0;
+        return `<tr${attrs}>${cells.replace(/<td(?=[\s>])/g, () => { const n = names[i++]; return n && i > 1 ? `<td data-l="${escapeHtml(n)}"` : "<td"; })}</tr>`;
+      });
+    }
+    // A value and its unit or error bar stay on one line: "+552.1 ± 46.0", "4171 s".
+    inner = inner.replace(/(\d) ± (\d)/g, "$1\u00a0±\u00a0$2").replace(/(\d) (ms|s|min|h|KB|MB|GB)\b/g, "$1\u00a0$2");
     const hint = cols >= 5 ? `<p class="table-hint" aria-hidden="true">${cols} columns · scroll sideways</p>` : "";
     return `${hint}<div class="${cls}"><table>${inner}</table></div>`;
   });

@@ -58,7 +58,6 @@ const rec = first.data;
 const last = rec.plies.length - 1;
 const title = figureTitle(g.title);
 const id = typeof fig === "number" ? `fig-${fig}` : `fig-${fig.replace(".", "-")}`;
-const which = order.length > 1 ? `games ${order.map((r) => r.n).join(" and ")}` : `game ${first.n}`;
 const body = full ? markTerms(g.body, terms) : "";
 const config = {
   games: order.map((r) => ({
@@ -67,7 +66,7 @@ const config = {
     black: r.black,
     ink: r.ink,
     src: r.src,
-    data: r.inline ? { start: r.data.start, plies: r.data.plies.map(({ uci, fen, mover, score, label }) => ({ uci, fen, mover: mover === "book" ? "book" : engineName(mover), score, label })) } : null,
+    data: r.inline ? { start: r.data.start, plies: r.data.plies.map(({ uci, fen, mover, score, depth, label }) => ({ uci, fen, mover: mover === "book" ? "book" : engineName(mover), score, depth, label })) } : null,
   })),
 };
 const long = !first.inline;
@@ -76,8 +75,7 @@ const titleId = full ? g.slug : `${id}-title`;
 ---
 <figure class:list={["gamefig", { "in-chapter": full }]} id={id} aria-labelledby={titleId}>
   <figcaption class="gf-text">
-    <span class="figlabel"><span class="figno">Fig. {fig}</span>{which} · {conditions}</span>
-    <H id={titleId}>{title}</H>
+    <H id={titleId}><span class="figno">Fig. {fig}</span>{title}</H>
     {order.length > 1 && (
       <div class="gf-games" role="group" aria-label="Which game">
         {order.map((r, i) => (
@@ -87,7 +85,7 @@ const titleId = full ? g.slug : `${id}-title`;
     )}
     {order.map((r, i) => (
       <p class="gf-players" data-game={i} hidden={i > 0}>
-        <span class={r.ink.w}>{r.white}</span> (White) against <span class={r.ink.b}>{r.black}</span> (Black) · {r.result}
+        <span class={r.ink.w}>{r.white}</span> (White) against <span class={r.ink.b}>{r.black}</span> (Black) · {r.result} · game {r.n} · {conditions}
       </p>
     ))}
     {full ? (
@@ -114,7 +112,7 @@ const titleId = full ? g.slug : `${id}-title`;
   </div>
 
   <div class="gf-judge" aria-live="polite">
-    <p class="gf-now">{rec.plies[last].label} · {engineName(rec.plies[last].mover)}</p>
+    <p class="gf-now">{rec.plies[last].label} · {rec.plies[last].mover === "book" ? "from the opening book" : engineName(rec.plies[last].mover)}{rec.plies[last].depth > 0 && ` · depth ${rec.plies[last].depth}`}</p>
     <dl class="meters">
       {(["w", "b"] as const).map((side) => (
         <div class="meter" data-side={side}>
@@ -123,7 +121,7 @@ const titleId = full ? g.slug : `${id}-title`;
         </div>
       ))}
     </dl>
-    <p class="gf-key">Each engine's score of the position when it last moved, from White's side: above zero White is better, below zero Black. Book moves carry no score.</p>
+    <p class="gf-key">Each engine's score of the position when it last moved, from White's side: above zero White is better, below zero Black. The line above names the move, who chose it and how deep its search went. Book moves carry no score.</p>
   </div>
 
   <div class="gf-movesbox">
@@ -147,7 +145,7 @@ const titleId = full ? g.slug : `${id}-title`;
   const MATE = 10000;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
-  type Ply = { uci: string; fen: string; mover: string; score: number | null; label: string };
+  type Ply = { uci: string; fen: string; mover: string; score: number | null; depth: number; label: string };
   type Record = { start: string; plies: Ply[] };
   type Game = { n: number; white: string; black: string; ink: { w: string; b: string }; src: string; data: Record | null };
   type Config = { games: Game[] };
@@ -246,7 +244,7 @@ const titleId = full ? g.slug : `${id}-title`;
         val.textContent = scoreText(s);
       }
       const p = rec.plies[ply];
-      now.textContent = p ? `${p.label} · ${p.mover === "book" ? "from the opening book" : p.mover}` : "The starting position";
+      now.textContent = p ? `${p.label} · ${p.mover === "book" ? "from the opening book" : p.mover}${p.depth > 0 ? ` · depth ${p.depth}` : ""}` : "The starting position";
     }
 
     // Keep the current move in view inside a long list without moving the page.
@@ -388,6 +386,10 @@ const titleId = full ? g.slug : `${id}-title`;
   }
   /* The record reads title first; on a narrow figure the board leads. */
   .gamefig .gf-board { display: grid; gap: var(--s3); order: -1; }
+  /* On its own (the home page), the judgement follows the board at once, so
+     a step shows its score in the same view as the move. */
+  .gamefig:not(.in-chapter) .gf-judge { order: -1; }
+  .gf-text :is(h2, h3) .figno { font-size: 0.42em; vertical-align: 0.32em; }
   .gamefig .pc.moving { transition: transform 240ms var(--ease-move); }
   .gf-controls { display: flex; gap: var(--s1); }
   .gf-controls[hidden] { display: none; }
