@@ -1,8 +1,9 @@
 // The board: 64 squares and 32 pieces, drawn as one SVG.
 //
 // It knows how to draw a position and how to let you pick a move out of a
-// list. It does not know what a legal move is -- `legal` arrives from the
-// server, which got it from the engine (D5). Everything the board decides is
+// list. It does not know what a legal move is -- `legal` comes from the
+// engine (D5). Moved here from the retired web/ app (D56); the site draws
+// it to static SVG at build time, and the Play page (G20) will use it live. Everything the board decides is
 // about pixels: which square was clicked, which ones to highlight, and which
 // way up to draw.
 
@@ -10,7 +11,12 @@ import { useMemo, useState } from "react";
 
 import { Piece } from "./Piece";
 import { isWhitePiece, kingSquare, parsePlacement, squareIndex, squareName } from "./fen";
-import type { LegalMove } from "../api/types";
+
+/** A legal move as the engine lists it (`moves`): never computed here. */
+export interface LegalMove {
+  uci: string;
+  san: string;
+}
 
 const LIGHT = "#e9e2d0";
 const DARK = "#7f9a68";

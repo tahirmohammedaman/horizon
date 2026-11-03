@@ -11,6 +11,12 @@ const sections = gameSections();
     <h1>Games worth showing</h1>
     <Fragment set:html={sections[0].intro} />
     <p>Every game here can be replayed move by move, with both engines' scores, on <a href="/replays/games.html">the replay page</a>.</p>
+    {sections[0].games.length > 0 && (
+      <section>
+        <h2>gen0 against HorizonClassic</h2>
+        {sections[0].games.map((g) => <Game slug={g.slug} />)}
+      </section>
+    )}
     {sections.slice(1).map((s) => (
       <section>
         <h2>{s.title}</h2>

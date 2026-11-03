@@ -6,17 +6,19 @@ The public site (D53): Astro 7, static, built locally and uploaded by hand
 
 ## Build
 
-Node 22 (`.node-version`; with fnm, `fnm use` in this folder). `web/` stays
-on node 20.
+Node 22 (`.node-version`; with fnm, `fnm use` in this folder, or load fnm
+with `--use-on-cd` in your shell profile) and pnpm. Every script stops with
+a clear message on an older node.
 
 ```bash
-npm install
-npm run build      # copy the evidence, build to dist/, then check every link
-npm run preview    # serve dist/ on http://localhost:4321
-npm run dev        # live reload while writing a chapter
+pnpm install
+pnpm show          # build, check every link, then open http://localhost:4321
+pnpm build         # copy the evidence, build to dist/, then check every link
+pnpm preview       # serve the last build
+pnpm dev           # live reload while writing a chapter
 ```
 
-`npm run build` fails if any link on any page doesn't resolve (including
+`pnpm build` fails if any link on any page doesn't resolve (including
 `#fragments` on site pages) or if any page still holds a local path.
 
 ## Where things come from
@@ -46,6 +48,7 @@ paths in the copies (`src/lib/repo.ts`), never in the originals.
   the replay page holding every game in `games.md`, from the archived games
   files. Rerun it when `games.md` gains a game; add the game's number to its
   list.
-- `scripts/copy-evidence.mjs`, `scripts/check-links.mjs`: run by `npm run build`.
+- `scripts/need-node.mjs`, `scripts/copy-evidence.mjs`,
+  `scripts/check-links.mjs`: run by `pnpm build`.
 - `scripts/encode-clips.sh` (G22): web-size mp4s and last-frame posters into
   `public/media/` (gitignored). Until then each clip shows as a titled frame.

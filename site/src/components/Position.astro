@@ -1,8 +1,8 @@
 ---
-// A position, drawn by the local app's own board component (web/src/board),
+// A position, drawn by the project's own board component (src/board),
 // rendered to static SVG at build time. It reads only the placement field of
 // the FEN: no rules are involved in drawing a board (D5).
-import { Board } from "../../../web/src/board/Board";
+import { Board } from "../board/Board";
 
 interface Props {
   fen: string;

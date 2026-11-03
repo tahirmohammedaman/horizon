@@ -4,11 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "evidence": "node scripts/copy-evidence.mjs",
-    "dev": "node scripts/copy-evidence.mjs && astro dev",
-    "build": "node scripts/copy-evidence.mjs && astro build && node scripts/check-links.mjs",
-    "preview": "astro preview",
-    "check-links": "node scripts/check-links.mjs"
+    "dev": "node scripts/need-node.mjs && node scripts/copy-evidence.mjs && astro dev",
+    "build": "node scripts/need-node.mjs && node scripts/copy-evidence.mjs && astro build && node scripts/check-links.mjs",
+    "preview": "node scripts/need-node.mjs && astro preview",
+    "show": "node scripts/need-node.mjs && node scripts/copy-evidence.mjs && astro build && node scripts/check-links.mjs && astro preview --open",
+    "evidence": "node scripts/need-node.mjs && node scripts/copy-evidence.mjs",
+    "check-links": "node scripts/need-node.mjs && node scripts/check-links.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.0.3",
@@ -28,5 +29,6 @@
   },
   "engines": {
     "node": ">=22.12.0"
-  }
+  },
+  "packageManager": "pnpm@10.10.0+sha512.d615db246fe70f25dcfea6d8d73dee782ce23e2245e3c4f6f888249fb568149318637dca73c2c5c8ef2a4ca0d5657fb9567188bfab47f566d1ee6ce987815c39"
 }

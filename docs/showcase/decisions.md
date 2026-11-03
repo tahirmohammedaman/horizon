@@ -1103,6 +1103,8 @@ has no NN row) and watches an engine against itself only.
   what they meant by playing other engines). **Rejected: a hosted
   backend** (paid always-on server, deployment still to build, 8 engines at
   once by default). `web/` stays a local tool. M14 stays deferred.
+  (Since 2026-11-03 `web/` is retired: the site is the project's browser
+  face, and the Play page builds its own controls.)
 
 **Why D7's objection no longer holds (measured 2026-10-31):**
 `nets/gen2/final.hnn` is 790,987 B (451,241 B gzipped), not the 20–50 MB D7

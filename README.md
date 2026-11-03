@@ -107,22 +107,27 @@ ctest --test-dir build
 `horizon` speaks UCI, so any chess GUI can drive it. It also answers
 `perft`, `bench`, `eval`, `status` and `moves` directly from a shell.
 
-### Playing it in a browser
+### The showcase site
 
-The backend drives engine processes over UCI and the frontend draws the
-board; neither implements any chess rules, because the engine is the only
-component that does and it is the one verified by perft.
+`site/` is the project's public write-up: the story of both engines, the
+games, the clips and every measurement behind them, built from the
+project's own record (see [`site/README.md`](site/README.md)). Node 22:
+
+```bash
+cd site && pnpm install
+pnpm show           # build, check every link, open http://localhost:4321
+```
+
+### The API
+
+`server/` is a FastAPI backend that drives engine processes over UCI and
+implements no chess rules itself. It is a local tool; the browser front end
+it once served was retired in favour of the site (D56).
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e "server[dev]"
-(cd web && npm install)
-
-.venv/bin/python -m uvicorn horizon_server.main:app --app-dir server   # :8000
-(cd web && npm run dev)                                                # :5173
+scripts/serve.sh                                                       # :8000
 ```
-
-`npm run build` puts a static bundle in `web/dist`, which the API process
-serves directly — so a deployment is one process rather than two.
 
 ---
 

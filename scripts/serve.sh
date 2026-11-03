@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# Run the backend, and the frontend dev server alongside it.
+# Run the backend API (the web/ front end it used to serve was retired, D56).
 #
-#   scripts/serve.sh            # API on :8000, Vite on :5173
-#   scripts/serve.sh --api-only # just the API, serving web/dist if it exists
+#   scripts/serve.sh            # API on :8000
 #
-# Unlike the engine, none of this needs the toolbox: Python and node are on
-# the host, and the engine binary the API spawns was built in the container
-# but runs fine outside it.
+# Unlike the engine, this doesn't need the toolbox: Python is on the host,
+# and the engine binary the API spawns runs fine outside it.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -24,20 +22,5 @@ if [[ ! -x "$ROOT/build/Release/horizon" ]]; then
     exit 1
 fi
 
-api_only=0
-[[ "${1:-}" == "--api-only" ]] && api_only=1
-
-cleanup() { jobs -p | xargs -r kill 2>/dev/null || true; }
-trap cleanup EXIT INT TERM
-
-(cd "$ROOT/server" && exec "$VENV/bin/python" -m uvicorn horizon_server.main:app --port "$PORT" --reload) &
-
-if [[ $api_only -eq 0 ]]; then
-    (cd "$ROOT/web" && HORIZON_API="http://127.0.0.1:$PORT" exec npm run dev) &
-    echo "API      http://127.0.0.1:$PORT"
-    echo "Frontend http://127.0.0.1:5173"
-else
-    echo "API      http://127.0.0.1:$PORT"
-fi
-
-wait
+echo "API      http://127.0.0.1:$PORT"
+cd "$ROOT/server" && exec "$VENV/bin/python" -m uvicorn horizon_server.main:app --port "$PORT" --reload
