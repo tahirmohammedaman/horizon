@@ -1,7 +1,12 @@
 ---
 // One story from stories.md, in its three layers: the hook for everyone,
-// "Under the hood" for the technical reader, and the evidence (D46).
+// "Under the hood" for the technical reader, and the evidence (D46). In a
+// chapter the evidence becomes a margin note with a reference mark at the
+// end of the hook, and the first use of a glossary term opens its
+// definition; where there is no margin the evidence stays at the foot.
 import { story } from "../lib/stories";
+import { planFor } from "../lib/chapter";
+import { glossNote, markTerms } from "../lib/chapter-core.mjs";
 
 interface Props {
   slug: string;
@@ -10,15 +15,33 @@ interface Props {
 }
 const s = story(Astro.props.slug);
 const H = Astro.props.level ?? "h2";
+const plan = planFor(Astro.url);
+const mark = plan?.marks.get(s.slug);
+const terms = plan?.terms.stories.get(s.slug) ?? [];
+
+let hook = markTerms(s.hook, terms);
+if (mark) {
+  const ref = `<a class="ref" href="#ev-${s.slug}" aria-label="evidence, note ${mark}">${mark}</a>`;
+  const at = hook.lastIndexOf("</p>");
+  hook = at >= 0 ? hook.slice(0, at) + ref + hook.slice(at) : hook + ref;
+}
 ---
-<article class="story" id={s.slug}>
-  <H><a href={`#${s.slug}`}>{s.title}</a></H>
-  <div class="hook" set:html={s.hook} />
-  {s.hood && (
-    <details open>
-      <summary>Under the hood</summary>
-      <div class="hood" set:html={s.hood} />
-    </details>
-  )}
-  <div class="evidence" set:html={s.evidence} />
+<article class:list={["story", { annotated: !!mark }]} id={s.slug}>
+  <div class="story-main">
+    <H><a href={`#${s.slug}`}>{s.title}</a></H>
+    <div class="hook" set:html={hook} />
+    {s.hood && (
+      <details open>
+        <summary>Under the hood</summary>
+        <div class="hood" set:html={s.hood} />
+      </details>
+    )}
+  </div>
+  <div class="story-notes">
+    <div class="evidence" id={mark ? `ev-${s.slug}` : undefined}>
+      {mark && <><span class="mark" aria-hidden="true">[{mark}]</span><span class="ev-label">Evidence</span></>}
+      <Fragment set:html={s.evidence} />
+    </div>
+    {terms.map((id) => <Fragment set:html={glossNote(id)} />)}
+  </div>
 </article>

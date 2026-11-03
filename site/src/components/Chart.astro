@@ -3,14 +3,17 @@
 // dots with their 95% interval. Every row names the ledger row (or study)
 // its number comes from, and a table view carries the same numbers, so
 // nothing is told by colour or position alone.
+import { figureFor } from "../lib/chapter";
 
 export interface Row {
   label: string;
   value: number;
   /** ± half-width of the 95% interval, if there is one. */
   ci?: number;
-  /** "nn", "classic", "both" (ink: the headline) or "muted"; default "nn". */
-  tone?: "nn" | "classic" | "both" | "muted";
+  /** "plain" (the default), "both" (ink: the headline), "muted", or an
+   *  engine's ink, "nn" or "classic", only when the row is that engine's own
+   *  measurement (DESIGN.md: the inks mean the engines and nothing else). */
+  tone?: "plain" | "nn" | "classic" | "both" | "muted";
   /** Where the number comes from, e.g. "row 85". */
   source: string;
   /** Shown instead of the formatted value. */
@@ -89,12 +92,14 @@ if (log) {
   for (let t = Math.ceil(min / step) * step; t <= max + 1e-9; t += step) ticks.push(+t.toFixed(6));
 }
 const tickText = (t: number) => (format === "compact" || log ? fmt(t) : fmt(t));
-const colour = (tone: Row["tone"]) => `var(--${tone === "classic" ? "classic" : tone === "both" ? "ink" : tone === "muted" ? "draw" : "nn"})`;
+const colour = (tone: Row["tone"]) =>
+  `var(--${tone === "classic" ? "classic" : tone === "nn" ? "nn" : tone === "both" ? "ink" : tone === "muted" ? "draw" : "ink-2"})`;
 const zero = !log && min < 0 && max > 0 ? x(0) : null;
-const id = `chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}`;
+const fig = figureFor(Astro.url, "chart", title);
+const id = fig?.id ?? `chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}`;
 ---
 <figure class="chart bleed" id={id}>
-  <div class="title">{title}</div>
+  <div class="title">{fig && <span class="figno">Fig. {fig.no}</span>}{title}</div>
   <div class="plot"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-t`}>
     <title id={`${id}-t`}>{title}: {rows.map((r) => `${r.label} ${valueText(r)}`).join("; ")}</title>
     {ticks.map((t) => (

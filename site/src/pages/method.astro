@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { render } from "../lib/markdown";
 import { read } from "../lib/repo";
+import { glossary } from "../lib/chapter-core.mjs";
 
 // The results README's own Method section, as kept in the record.
 const results = read("docs/results/README.md");
@@ -44,5 +45,21 @@ const showcase = render(
       <li>Only files tracked in git are published. In the copies, local paths are replaced with <code>&lt;repo&gt;</code> and <code>&lt;home&gt;</code>; nothing else is changed.</li>
       <li>The build fails if any link on any page doesn't resolve, or if any page still holds a local path.</li>
     </ul>
+
+    <h2 id="glossary">Glossary</h2>
+    <p>The words a chess fan may not know. In a chapter, each is defined where the reader first meets it: in the margin, or on a phone, in a note that opens from the word.</p>
+    <dl class="glossary">
+      {glossary().map((t) => (
+        <div id={`term-${t.id}`}><dt>{t.term}</dt><dd>{t.def}</dd></div>
+      ))}
+    </dl>
   </div>
 </Base>
+
+<style is:global>
+  .glossary { margin: var(--s5) 0 0; }
+  .glossary > div { padding: var(--s3) 0; border-top: 1px solid var(--hair); }
+  .glossary dt { font: 760 1.05rem / 1.3 var(--display); font-stretch: 84%; margin-bottom: var(--s1); }
+  .glossary dd { margin: 0; color: var(--ink-2); }
+  .glossary > div:target { background: color-mix(in srgb, var(--last) 25%, transparent); }
+</style>

@@ -3,6 +3,7 @@
 // rendered to static SVG at build time. It reads only the placement field of
 // the FEN: no rules are involved in drawing a board (D5).
 import { Board } from "../board/Board";
+import { figureFor } from "../lib/chapter";
 
 interface Props {
   fen: string;
@@ -14,10 +15,16 @@ interface Props {
 }
 const { fen, caption, flip = false, lastMove, check = false } = Astro.props;
 const side = fen.split(" ")[1] === "b" ? "black" : "white";
+const fig = figureFor(Astro.url, "position", fen);
 ---
-<figure class="position">
+<figure class="position" id={fig?.id}>
   <Board fen={fen} legal={[]} orientation={flip ? "black" : "white"} lastMove={lastMove ?? null} check={check} sideToMove={side} size={360} />
-  {caption && <figcaption set:html={caption} />}
+  {(caption || fig) && (
+    <figcaption>
+      {fig && <span class="figno">Fig. {fig.no}</span>}
+      {caption && <Fragment set:html={caption} />}
+    </figcaption>
+  )}
 </figure>
 <style is:global>
   .position .board-wrap, .game .board-wrap { width: 100% !important; }

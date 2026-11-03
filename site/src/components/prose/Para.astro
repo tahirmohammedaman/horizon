@@ -1,0 +1,23 @@
+---
+// A paragraph or list item of a chapter's own prose (MDX renders its <p> and
+// <li> through these). Where a glossary term is first met in this one, the
+// word opens its definition, and the definition goes first in the
+// paragraph: CSS floats it into the margin when there is one, and a screen
+// reader meets it before the sentence rather than in the middle of it.
+import { planFor } from "../../lib/chapter";
+import { fingerprintHtml, glossNote, markTerms } from "../../lib/chapter-core.mjs";
+
+interface Props {
+  tag: "p" | "li";
+  [attr: string]: unknown;
+}
+const { tag: Tag, ...attrs } = Astro.props;
+let html = await Astro.slots.render("default");
+const ids = planFor(Astro.url)?.terms.prose.get(fingerprintHtml(html)) ?? [];
+let notes = "";
+if (ids.length) {
+  html = markTerms(html, ids);
+  notes = ids.filter((id) => html.includes(`popovertarget="gl-${id}"`)).map((id) => glossNote(id)).join("");
+}
+---
+<Tag {...attrs} set:html={notes + html} />

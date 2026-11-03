@@ -353,8 +353,8 @@ walked to f7.
   drew. Being better on average doesn't mean being better in every
   position.
 - **Under the hood:** at 20k nodes, gen1 scored 5.d5 +1.39 (depth 8) and
-  found mate in 4 after 6...Kg6; gen2 as White played 5.e3 at +1.07 (depth
-  7) and never got the attack. gen2 as Black, after 6.dxe6+, saw −1.91 and
+  found mate in 4 after 6...Kg6; gen2 as White played 5.e3 at +1.07
+  (depth 7) and never got the attack. gen2 as Black, after 6.dxe6+, saw −1.91 and
   walked into it. The opening itself is the other story: `balanced8` was
   screened at M6 by the material-only engine, so a king walk to f7 passes
   as balanced (regenerating it is owed work; see game 599 above).

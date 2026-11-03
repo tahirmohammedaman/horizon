@@ -1,8 +1,15 @@
 ---
-// One game from games.md: its board (the final position the engine
-// recorded), the entry as written, and links into the replay page.
+// One game from games.md. In a chapter, a game with a record becomes a
+// figure the reader steps through (GameFigure); elsewhere, and for entries
+// that are a position rather than a recorded game, it is its board (the
+// final position the engine recorded, or the given one), the entry as
+// written, and links into the replay page.
 import { Board } from "../board/Board";
+import GameFigure from "./GameFigure.astro";
+import Clip from "./Clip.astro";
 import { game, gameBySlug } from "../lib/games";
+import { figureFor, planFor } from "../lib/chapter";
+import { glossNote, markTerms } from "../lib/chapter-core.mjs";
 
 interface Props {
   /** The games-file label and game number, as games.md names them. */
@@ -11,24 +18,36 @@ interface Props {
   slug?: string;
   /** h2 in a chapter; h3 where the page groups games under its own h2s. */
   level?: "h2" | "h3";
+  /** In a chapter: the clip of this game, shown with it. */
+  clip?: string;
 }
-const { file, n, slug } = Astro.props;
+const { file, n, slug, clip } = Astro.props;
 const g = slug ? gameBySlug(slug) : game(file!, n!);
+const key = slug ?? `${file}/${n}`;
+const fig = figureFor(Astro.url, "game", key);
+const terms = planFor(Astro.url)?.terms.games.get(key) ?? [];
 const positionNote = g.replays.length ? "final position" : g.fen ? "the starting position" : "";
 const H = Astro.props.level ?? "h2";
+const body = markTerms(g.body, terms);
 ---
-<article class="game" id={g.slug}>
-  <div class="board-col">
-    {g.fen && <Board fen={g.fen} legal={[]} size={360} label={`${g.title}: ${positionNote}`} />}
-    {positionNote && <span class="caption">{positionNote}</span>}
-    {g.replays.length > 0 && (
-      <span class="replay">
-        {g.replays.map((r) => <a href={r.href}>replay game {r.number} ▸</a>)}
-      </span>
-    )}
-  </div>
-  <div class="body">
-    <H>{g.title}</H>
-    <Fragment set:html={g.body} />
-  </div>
-</article>
+{fig && g.replays.length > 0 && file ? (
+  <GameFigure file={file} n={n!} fig={fig.no} full clip={clip} terms={terms} />
+) : (
+  <article class:list={["game", { "in-chapter": !!fig }]} id={fig?.id ?? g.slug}>
+    <div class="board-col">
+      {g.fen && <Board fen={g.fen} legal={[]} size={360} label={`${g.title}: ${positionNote}`} />}
+      {(positionNote || fig) && <span class="caption">{fig && <span class="figno">Fig. {fig.no}</span>}{positionNote}</span>}
+      {g.replays.length > 0 && (
+        <span class="replay">
+          {g.replays.map((r) => <a href={r.href}>replay game {r.number} ▸</a>)}
+        </span>
+      )}
+    </div>
+    <div class="body">
+      <H>{g.title}</H>
+      <Fragment set:html={body} />
+      {terms.map((t) => <Fragment set:html={glossNote(t, { margin: false })} />)}
+      {clip && <Clip name={clip} footage />}
+    </div>
+  </article>
+)}

@@ -1,0 +1,20 @@
+---
+// A chapter's contents, for the rail and the jump menu: its sections, its
+// stories, and its games and charts by figure number.
+import type { RailItem } from "../lib/chapter";
+
+interface Props {
+  items: RailItem[];
+  id: string;
+}
+const { items, id } = Astro.props;
+---
+{items.length > 0 && (
+  <ol class="toc" id={id}>
+    {items.map((r) => (
+      <li class={`toc-${r.kind}`}>
+        <a href={r.href}>{r.no && <span class="figno no">Fig. {r.no}</span>}{r.label}</a>
+      </li>
+    ))}
+  </ol>
+)}

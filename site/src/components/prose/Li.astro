@@ -1,0 +1,5 @@
+---
+// MDX renders a chapter's list items through this (see Para.astro).
+import Para from "./Para.astro";
+---
+<Para tag="li" {...Astro.props}><slot /></Para>

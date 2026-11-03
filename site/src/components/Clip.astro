@@ -1,26 +1,34 @@
 ---
 // One clip from recordings.md. Until the web-size mp4 is encoded (G22), the
-// frame shows what the clip is, and the source cast is linked.
+// frame shows what the clip is, and the source cast is linked. In a chapter
+// a clip is a numbered figure; the footage of a game sits inside that
+// game's figure instead.
 import { clip } from "../lib/clips";
+import { figureFor } from "../lib/chapter";
 
 interface Props {
   name: string;
   /** Replaces the recordings.md description as the caption. */
   caption?: string;
+  /** Shown inside a game's figure, as that game's footage. */
+  footage?: boolean;
 }
 const c = clip(Astro.props.name);
+const fig = Astro.props.footage ? undefined : figureFor(Astro.url, "clip", c.name);
+const id = fig?.id ?? `clip-${c.name}`;
 ---
-<figure class="clip bleed" id={`clip-${c.name}`}>
+<figure class:list={["clip", { bleed: !Astro.props.footage, footage: Astro.props.footage }]} id={id}>
   {c.video ? (
     <video controls preload="none" playsinline poster={c.poster ?? undefined} src={c.video} />
   ) : (
     <div class="slip">
-      <span class="tag">Recording</span>
+      <span class="tag">{Astro.props.footage ? "Footage" : "Recording"}</span>
       <span class="name">{c.name}</span>
       <span class="when">{c.length} · filmed {c.date} · the video joins the site before it is published</span>
     </div>
   )}
   <figcaption>
+    {fig && <span class="figno">Fig. {fig.no}</span>}
     <span class="name">{c.name}</span> · {c.length} ·{" "}
     {Astro.props.caption ? <Fragment set:html={Astro.props.caption} /> : <Fragment set:html={c.what} />}
   </figcaption>

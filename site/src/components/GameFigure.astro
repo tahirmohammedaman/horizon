@@ -4,38 +4,99 @@
 // position side by side. Everything shown comes from the game record (the
 // replay page's data): the move squares, the positions, the movers' scores.
 // Nothing here knows the rules (D5); stepping is redrawing a recorded FEN.
+//
+// Short games carry their record in the page. Long ones (self-play endings
+// run to 400 plies) fetch theirs from /figures/ when the reader comes near,
+// and until then show the final position and the moves as plain text.
 import { Board } from "../board/Board";
 import { PATHS } from "../board/Piece";
-import { game, plies } from "../lib/games";
+import Clip from "./Clip.astro";
+import { conditions as conditionsOf, engineInk, engineName, figureData, game } from "../lib/games";
+import { figureTitle } from "../lib/chapter";
+import { glossNote, markTerms } from "../lib/chapter-core.mjs";
 
 interface Props {
   file: string;
   n: number;
-  /** The figure's number on its page. */
-  fig: number;
-  /** What the match was, in words: "5,000 nodes a move". */
-  conditions: string;
+  /** The figure's number: 1 on the home page, "9.1" in a chapter. */
+  fig: number | string;
+  /** What the match was, in words; read from the record if left out. */
+  conditions?: string;
+  /** Show the whole games.md entry, not only its line for the fan. */
+  full?: boolean;
+  /** The clip of this game, shown with it. */
+  clip?: string;
+  /** Glossary terms first met in this entry (a chapter's plan). */
+  terms?: string[];
 }
-const { file, n, fig, conditions } = Astro.props;
+const { file, n, fig, full = false, clip, terms = [] } = Astro.props;
 const g = game(file, n);
-const rec = plies(file, n);
-const NAMES: Record<string, string> = { Classic: "HorizonClassic", gen2: "HorizonNN" };
-const name = (m: string) => NAMES[m] ?? m;
-const white = name(rec.white);
-const black = name(rec.black);
-const title = g.title.replace(/\s*\([^)]*\)\s*$/, "");
+const conditions = Astro.props.conditions ?? conditionsOf(file);
+const numbers = g.replays.map((r) => r.number);
+const INLINE = 80;
+const records = numbers.map((num) => {
+  const d = figureData(file, num);
+  return {
+    n: num,
+    data: d,
+    white: engineName(d.white),
+    black: engineName(d.black),
+    ink: { w: engineInk(d.white), b: engineInk(d.black) },
+    result: d.result,
+    inline: d.plies.length <= INLINE,
+    src: `/figures/${file}-${num}.json`,
+  };
+});
+const first = records.find((r) => r.n === n) ?? records[0];
+const order = [first, ...records.filter((r) => r !== first)];
+const rec = first.data;
 const last = rec.plies.length - 1;
-const label = (i: number) => `${Math.floor(i / 2) + 1}${i % 2 ? "…" : "."}${rec.plies[i].san}`;
-const id = `fig-${fig}`;
-const data = {
-  start: rec.start,
-  plies: rec.plies.map((p, i) => ({ ...p, label: label(i), mover: p.mover === "book" ? "book" : name(p.mover) })),
-  white,
-  black,
+const title = figureTitle(g.title);
+const id = typeof fig === "number" ? `fig-${fig}` : `fig-${fig.replace(".", "-")}`;
+const which = order.length > 1 ? `games ${order.map((r) => r.n).join(" and ")}` : `game ${first.n}`;
+const body = full ? markTerms(g.body, terms) : "";
+const config = {
   paths: PATHS,
+  games: order.map((r) => ({
+    n: r.n,
+    white: r.white,
+    black: r.black,
+    ink: r.ink,
+    src: r.src,
+    data: r.inline ? { start: r.data.start, plies: r.data.plies.map(({ uci, fen, mover, score, label }) => ({ uci, fen, mover: mover === "book" ? "book" : engineName(mover), score, label })) } : null,
+  })),
 };
+const long = !first.inline;
+// In a chapter the title keeps the entry's own anchor, so links into it survive.
+const titleId = full ? g.slug : `${id}-title`;
 ---
-<figure class="gamefig" id={id} aria-labelledby={`${id}-title`}>
+<figure class:list={["gamefig", { "in-chapter": full }]} id={id} aria-labelledby={titleId}>
+  <figcaption class="gf-text">
+    <span class="figlabel"><span class="figno">Fig. {fig}</span>{which} · {conditions}</span>
+    <h2 id={titleId}>{title}</h2>
+    {order.length > 1 && (
+      <div class="gf-games" role="group" aria-label="Which game">
+        {order.map((r, i) => (
+          <button type="button" data-game={i} aria-pressed={i === 0 ? "true" : "false"} disabled>Game {r.n} · {r.result}</button>
+        ))}
+      </div>
+    )}
+    {order.map((r, i) => (
+      <p class="gf-players" data-game={i} hidden={i > 0}>
+        <span class={r.ink.w}>{r.white}</span> (White) against <span class={r.ink.b}>{r.black}</span> (Black) · {r.result}
+      </p>
+    ))}
+    {full ? (
+      <div class="gf-body">
+        <Fragment set:html={body} />
+        {terms.map((t) => <Fragment set:html={glossNote(t, { margin: false })} />)}
+      </div>
+    ) : (
+      g.fan && <p class="gf-fan" set:html={g.fan} />
+    )}
+    {clip && <Clip name={clip} footage />}
+  </figcaption>
+
   <div class="gf-board">
     <Board fen={rec.plies[last].fen} legal={[]} size={360} lastMove={rec.plies[last].uci} label={`${title}: the final position`} />
     <div class="gf-controls" hidden>
@@ -46,45 +107,45 @@ const data = {
       <button type="button" data-go="last" aria-label="End of the game"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 4v12M5 4l7 6-7 6" /></svg></button>
     </div>
   </div>
-  <figcaption class="gf-text">
-    <span class="figlabel">Fig. {fig} · game {n} · {conditions}</span>
-    <h2 id={`${id}-title`}>{title}</h2>
-    <p class="gf-players"><span class="classic">{white}</span> (White) against <span class="nn">{black}</span> (Black) · {rec.result}</p>
-    {g.fan && <p class="gf-fan" set:html={g.fan} />}
 
-    <div class="gf-judge" aria-live="polite">
-      <p class="gf-now">{label(last)} · {name(rec.plies[last].mover)}</p>
-      <dl class="meters">
-        {[white, black].map((who) => (
-          <div class="meter" data-who={who}>
-            <dt class={who === white ? "classic" : "nn"}>{who}</dt>
-            <dd><span class="bar" aria-hidden="true"><span class="fill" /></span><span class="val">·</span></dd>
-          </div>
-        ))}
-      </dl>
-      <p class="gf-key">Each engine's score of the position when it last moved, from White's side: above zero White is better, below zero Black. Book moves carry no score.</p>
-    </div>
-
-    <ol class="gf-moves">
-      {rec.plies.map((p, i) => (
-        <li><button type="button" data-ply={i} disabled aria-current={i === last ? "step" : undefined} class={p.mover === "book" ? "book" : ""}>{label(i)}</button></li>
+  <div class="gf-judge" aria-live="polite">
+    <p class="gf-now">{rec.plies[last].label} · {engineName(rec.plies[last].mover)}</p>
+    <dl class="meters">
+      {(["w", "b"] as const).map((side) => (
+        <div class="meter" data-side={side}>
+          <dt><span class="side">{side === "w" ? "White" : "Black"}</span> <span class:list={["who", first.ink[side]]}>{side === "w" ? first.white : first.black}</span></dt>
+          <dd><span class="bar" aria-hidden="true"><span class="fill" /></span><span class="val">·</span></dd>
+        </div>
       ))}
+    </dl>
+    <p class="gf-key">Each engine's score of the position when it last moved, from White's side: above zero White is better, below zero Black. Book moves carry no score.</p>
+  </div>
+
+  <div class="gf-movesbox">
+    <ol class:list={["gf-moves", { long }]} aria-label="Moves">
+      {first.inline
+        ? rec.plies.map((p, i) => (
+            <li><button type="button" data-ply={i} disabled aria-current={i === last ? "step" : undefined} class={p.mover === "book" ? "book" : ""}>{p.label}</button></li>
+          ))
+        : rec.plies.map((p) => <li>{p.label}</li>)}
     </ol>
-    {g.replays[0] && <a class="figlabel gf-replay" href={g.replays[0].href}>Replay with the engines' lines</a>}
-  </figcaption>
-  <script type="application/json" class="gf-data" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+    {g.replays[0] && <a class="figlabel gf-replay" href={g.replays.find((r) => r.number === first.n)?.href ?? g.replays[0].href}>Replay with the engines' lines</a>}
+  </div>
+  <script type="application/json" class="gf-data" set:html={JSON.stringify(config).replace(/</g, "\\u003c")} />
 </figure>
 
 <script>
   // Step through a recorded game. Each step redraws the recorded position;
-  // a single step forward or back first slides the moved piece along the
+  // a single step forward or back first slides the moved piece along its
   // recorded from/to squares, so the eye can follow it.
   const SQ = 45;
   const MATE = 10000;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
-  type Ply = { san: string; uci: string; fen: string; mover: string; score: number | null; label: string };
-  type Data = { start: string; plies: Ply[]; white: string; black: string; paths: Record<string, string> };
+  type Ply = { uci: string; fen: string; mover: string; score: number | null; label: string };
+  type Record = { start: string; plies: Ply[] };
+  type Game = { n: number; white: string; black: string; ink: { w: string; b: string }; src: string; data: Record | null };
+  type Config = { paths: { [k: string]: string }; games: Game[] };
 
   const sqIndex = (s: string) => (s.charCodeAt(1) - 49) * 8 + (s.charCodeAt(0) - 97);
   const xy = (i: number) => [(i & 7) * SQ, (7 - (i >> 3)) * SQ];
@@ -100,17 +161,30 @@ const data = {
     return out;
   }
 
-  for (const fig of document.querySelectorAll<HTMLElement>(".gamefig")) {
-    const data: Data = JSON.parse(fig.querySelector(".gf-data")!.textContent!);
+  const ENGINE = (m: string) => (m === "book" ? "book" : m === "Classic" ? "HorizonClassic" : /^gen\d$/.test(m) ? `HorizonNN ${m}` : m);
+
+  async function load(g: Game): Promise<Record> {
+    if (g.data) return g.data;
+    const r = await fetch(g.src);
+    const d = await r.json();
+    g.data = { start: d.start, plies: d.plies.map((p: Ply) => ({ ...p, mover: ENGINE(p.mover) })) };
+    return g.data;
+  }
+
+  function setup(fig: HTMLElement) {
+    const cfg: Config = JSON.parse(fig.querySelector(".gf-data")!.textContent!);
     const svg = fig.querySelector<SVGSVGElement>("svg.board")!;
     const lasts = [...svg.querySelectorAll<SVGRectElement>("rect.last")];
     const anchor = svg.querySelector('rect[fill="transparent"]');
-    const moves = [...fig.querySelectorAll<HTMLButtonElement>(".gf-moves button")];
+    const list = fig.querySelector<HTMLOListElement>(".gf-moves")!;
     const now = fig.querySelector<HTMLElement>(".gf-now")!;
-    const meters = new Map([...fig.querySelectorAll<HTMLElement>(".meter")].map((m) => [m.dataset.who!, m]));
+    const meters = { w: fig.querySelector<HTMLElement>('.meter[data-side="w"]')!, b: fig.querySelector<HTMLElement>('.meter[data-side="b"]')! };
     const playBtn = fig.querySelector<HTMLButtonElement>(".gf-play")!;
     const NS = "http://www.w3.org/2000/svg";
-    let ply = data.plies.length - 1;
+    let game = cfg.games[0];
+    let rec: Record;
+    let ply = 0;
+    let moves: HTMLButtonElement[] = [];
     let timer: number | undefined;
 
     function pieceNode(letter: string, at: number) {
@@ -120,13 +194,12 @@ const data = {
       const [x, y] = xy(at);
       g.style.transform = `translate(${x}px, ${y}px)`;
       const inner = document.createElementNS(NS, "g");
-      const white = letter === letter.toUpperCase();
-      inner.setAttribute("class", white ? "pw" : "pb");
+      inner.setAttribute("class", letter === letter.toUpperCase() ? "pw" : "pb");
       inner.setAttribute("stroke-width", "1.5");
       inner.setAttribute("stroke-linejoin", "round");
       inner.setAttribute("stroke-linecap", "round");
       const path = document.createElementNS(NS, "path");
-      path.setAttribute("d", data.paths[letter.toLowerCase()]);
+      path.setAttribute("d", cfg.paths[letter.toLowerCase()]);
       inner.append(path);
       g.append(inner);
       return g;
@@ -153,34 +226,43 @@ const data = {
       return s > 0 ? `+${v}` : s < 0 ? `−${v.slice(1)}` : "0.00";
     }
 
+    // Who moved at ply i: the side to move in the position before it.
+    const sideOf = (i: number) => ((i === 0 ? rec.start : rec.plies[i - 1].fen).split(" ")[1] === "b" ? "b" : "w");
+
     function judge() {
-      for (const who of [data.white, data.black]) {
-        const m = meters.get(who)!;
+      for (const side of ["w", "b"] as const) {
+        const m = meters[side];
         let s: number | null = null;
-        for (let i = ply; i >= 0; i--) if (data.plies[i].mover === who) { s = data.plies[i].score; break; }
+        for (let i = ply; i >= 0; i--) if (rec.plies[i].mover !== "book" && sideOf(i) === side) { s = rec.plies[i].score; break; }
         const fill = m.querySelector<HTMLElement>(".fill")!;
         const val = m.querySelector<HTMLElement>(".val")!;
         if (s === null) { fill.style.transform = "scaleX(0)"; val.textContent = "no move yet"; continue; }
-        // Clamp to ±3 pawns for the bar; mate fills it.
         const f = Math.max(-1, Math.min(1, s / 300));
         fill.style.transform = `scaleX(${Math.abs(f)})`;
         fill.dataset.side = f >= 0 ? "white" : "black";
         val.textContent = scoreText(s);
       }
-      const p = data.plies[ply];
+      const p = rec.plies[ply];
       now.textContent = p ? `${p.label} · ${p.mover === "book" ? "from the opening book" : p.mover}` : "The starting position";
     }
 
+    // Keep the current move in view inside a long list without moving the page.
+    function reveal(b: HTMLElement | undefined) {
+      if (!b || list.scrollHeight <= list.clientHeight) return;
+      const top = b.offsetTop - list.offsetTop;
+      if (top < list.scrollTop) list.scrollTop = top - 8;
+      else if (top + b.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + b.offsetHeight - list.clientHeight + 8;
+    }
+
     function go(to: number, animate = false) {
-      to = Math.max(-1, Math.min(data.plies.length - 1, to));
+      to = Math.max(-1, Math.min(rec.plies.length - 1, to));
       if (to === ply) return;
       const from = ply;
       ply = to;
-      const fen = ply < 0 ? data.start : data.plies[ply].fen;
-      const step = Math.abs(to - from) === 1 && animate && !reduce.matches;
-      if (step) {
+      const fen = ply < 0 ? rec.start : rec.plies[ply].fen;
+      if (Math.abs(to - from) === 1 && animate && !reduce.matches) {
         const fwd = to > from;
-        const uci = data.plies[fwd ? to : from].uci;
+        const uci = rec.plies[fwd ? to : from].uci;
         const a = sqIndex(uci.slice(0, 2)), b = sqIndex(uci.slice(2, 4));
         const [src, dst] = fwd ? [a, b] : [b, a];
         const piece = svg.querySelector<SVGGElement>(`.pc[data-sq="${src}"]`);
@@ -193,8 +275,9 @@ const data = {
           setTimeout(() => draw(fen), 400);
         } else draw(fen);
       } else draw(fen);
-      mark(ply < 0 ? null : data.plies[ply].uci);
+      mark(ply < 0 ? null : rec.plies[ply].uci);
       moves.forEach((m, i) => (i === ply ? m.setAttribute("aria-current", "step") : m.removeAttribute("aria-current")));
+      reveal(moves[ply]);
       judge();
     }
 
@@ -206,37 +289,89 @@ const data = {
     }
     function play() {
       if (timer) return stop();
-      if (ply >= data.plies.length - 1) go(-1);
+      if (ply >= rec.plies.length - 1) go(-1);
       fig.classList.add("playing");
       playBtn.setAttribute("aria-label", "Pause");
       timer = window.setInterval(() => {
-        if (ply >= data.plies.length - 1) return stop();
+        if (ply >= rec.plies.length - 1) return stop();
         go(ply + 1, true);
       }, 900);
     }
 
-    fig.querySelector<HTMLElement>(".gf-controls")!.hidden = false;
-    for (const m of moves) m.disabled = false;
-    fig.classList.add("live");
+    function buildMoves() {
+      const existing = [...list.querySelectorAll<HTMLButtonElement>("button[data-ply]")];
+      if (existing.length === rec.plies.length) { moves = existing; return; }
+      list.replaceChildren(...rec.plies.map((p, i) => {
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.ply = String(i);
+        b.textContent = p.label;
+        if (p.mover === "book") b.className = "book";
+        li.append(b);
+        return li;
+      }));
+      moves = [...list.querySelectorAll<HTMLButtonElement>("button")];
+    }
+
+    async function show(i: number) {
+      stop();
+      game = cfg.games[i];
+      rec = await load(game);
+      list.classList.toggle("long", rec.plies.length > 80);
+      buildMoves();
+      for (const m of moves) m.disabled = false;
+      fig.querySelectorAll<HTMLElement>(".gf-players").forEach((p) => (p.hidden = p.dataset.game !== String(i)));
+      fig.querySelectorAll<HTMLButtonElement>(".gf-games button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.game === String(i))));
+      for (const side of ["w", "b"] as const) {
+        const who = meters[side].querySelector<HTMLElement>(".who")!;
+        who.textContent = side === "w" ? game.white : game.black;
+        who.className = `who ${game.ink[side]}`;
+      }
+      ply = rec.plies.length;
+      go(rec.plies.length - 1);
+      list.scrollTop = list.scrollHeight;
+    }
+
     fig.addEventListener("click", (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>("button");
-      if (!b) return;
+      if (!b || !fig.classList.contains("live")) return;
+      if (b.dataset.game) { show(+b.dataset.game); return; }
       if (b.dataset.ply) { stop(); go(+b.dataset.ply); return; }
       const what = b.dataset.go;
+      if (!what) return;
       if (what === "play") return play();
       stop();
       if (what === "first") go(-1);
       if (what === "prev") go(ply - 1, true);
       if (what === "next") go(ply + 1, true);
-      if (what === "last") go(data.plies.length - 1);
+      if (what === "last") go(rec.plies.length - 1);
     });
     fig.addEventListener("keydown", (e) => {
+      if (!fig.classList.contains("live") || (e.target as Element).closest(".gloss, .gf-body")) return;
       if (e.key === "ArrowLeft") { stop(); go(ply - 1, true); e.preventDefault(); }
       if (e.key === "ArrowRight") { stop(); go(ply + 1, true); e.preventDefault(); }
     });
-    // Pieces are drawn by the script from here on, so they can slide.
-    draw(data.plies[ply].fen);
-    judge();
+
+    show(0).then(() => {
+      fig.querySelector<HTMLElement>(".gf-controls")!.hidden = false;
+      fig.querySelectorAll<HTMLButtonElement>(".gf-games button").forEach((b) => (b.disabled = false));
+      fig.classList.add("live");
+    }).catch(() => {
+      // The record didn't arrive: the figure stays a still of the final
+      // position with the moves as text, and the replay link still works.
+    });
+  }
+
+  // A figure whose record is in the page starts at once; one that must
+  // fetch its record waits until the reader is near it.
+  const near = new IntersectionObserver((seen) => {
+    for (const e of seen) if (e.isIntersecting) { near.unobserve(e.target); setup(e.target as HTMLElement); }
+  }, { rootMargin: "600px 0px" });
+  for (const fig of document.querySelectorAll<HTMLElement>(".gamefig")) {
+    const cfg: Config = JSON.parse(fig.querySelector(".gf-data")!.textContent!);
+    if (cfg.games[0].data) setup(fig);
+    else near.observe(fig);
   }
 </script>
 
@@ -247,11 +382,12 @@ const data = {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s4);
   }
-  .gamefig .gf-board { display: grid; gap: var(--s3); }
+  /* The record reads title first; on a narrow figure the board leads. */
+  .gamefig .gf-board { display: grid; gap: var(--s3); order: -1; }
   .gamefig .pc.moving { transition: transform 260ms var(--ease-out); }
   .gf-controls { display: flex; gap: var(--s1); }
   .gf-controls[hidden] { display: none; }
-  .gf-controls button, .gf-moves button {
+  .gf-controls button, .gf-moves button, .gf-games button {
     font: inherit;
     color: var(--ink);
     background: transparent;
@@ -260,9 +396,9 @@ const data = {
     transition: background-color 160ms ease, transform 120ms var(--ease-out), border-color 160ms ease;
   }
   .gf-controls button { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; }
-  .gf-controls button:active, .gf-moves button:active { transform: scale(0.96); }
+  .gf-controls button:active, .gf-moves button:active, .gf-games button:active { transform: scale(0.96); }
   @media (hover: hover) and (pointer: fine) {
-    .gf-controls button:hover, .gf-moves button:hover { border-color: var(--ink); background: var(--sunk); }
+    .gf-controls button:hover, .gf-moves button:not([aria-current]):hover, .gf-games button:not(:disabled, [aria-pressed="true"]):hover { border-color: var(--ink); background: var(--sunk); }
   }
   .gf-controls svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .gf-controls .i-play { fill: currentColor; stroke: none; }
@@ -272,14 +408,23 @@ const data = {
   .gf-text { display: block; min-width: 0; }
   .gf-text h2 { margin: var(--s2) 0 var(--s2); font-size: var(--t-h2); font-stretch: 72%; }
   .gf-players { font: 650 var(--t-sm) / 1.4 var(--display); font-stretch: 90%; margin: 0 0 var(--s3); }
+  .gf-players[hidden] { display: none; }
+  .gf-games { display: flex; flex-wrap: wrap; gap: var(--s1); margin: var(--s2) 0 var(--s3); }
+  .gf-games button { font: 600 var(--t-xs) / 1 var(--mono); min-height: 2.75rem; padding: 0 var(--s3); }
+  .gf-games button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+  .gf-games button:disabled { cursor: default; }
   .gf-fan { font-size: 1rem; line-height: 1.6; color: var(--ink-2); }
   .gf-fan::first-letter { text-transform: uppercase; }
-  .gf-judge { border-top: 2px solid var(--ink); padding-top: var(--s3); margin-top: var(--s4); }
+  .gf-body { font-size: 1rem; line-height: 1.6; max-width: var(--measure); }
+  .gf-body ul { padding-left: 1.1rem; }
+  .gf-body li { margin-bottom: var(--s2); }
+  .gf-judge { border-top: 2px solid var(--ink); padding-top: var(--s3); }
   .gf-now { font: 600 var(--t-sm) / 1.4 var(--mono); margin: 0 0 var(--s2); }
   .meters { margin: 0; display: grid; gap: var(--s2); }
-  .meter { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; gap: var(--s3); }
-  .meter dt { font: 700 var(--t-sm) / 1.3 var(--display); font-stretch: 88%; }
-  .meter dd { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; align-items: center; gap: var(--s3); }
+  .meter { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: center; gap: var(--s3); }
+  .meter dt { font: 700 var(--t-sm) / 1.25 var(--display); font-stretch: 88%; }
+  .meter dt .side { display: block; font-weight: 600; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-3); }
+  .meter dd { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; align-items: center; gap: var(--s3); }
   .meter .bar { position: relative; height: 0.7rem; border: 1px solid var(--ink-3); background: var(--sheet); }
   .meter .bar::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--ink); }
   .meter .fill {
@@ -294,10 +439,57 @@ const data = {
   .meter .val { font: 600 var(--t-sm) / 1.3 var(--mono); font-variant-numeric: tabular-nums; }
   .gf-key { font-size: var(--t-xs); line-height: 1.45; color: var(--ink-3); margin: var(--s3) 0 0; }
   .gamefig:not(.live) .gf-judge { display: none; }
-  .gf-moves { list-style: none; margin: var(--s4) 0 var(--s2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1); }
-  .gf-moves button { font: 500 var(--t-sm) / 1 var(--mono); min-height: 2.25rem; padding: 0 0.55rem; }
+  .gf-moves { list-style: none; margin: 0 0 var(--s2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1); }
+  .gf-moves > li:not(:has(button)) { font: 500 var(--t-sm) / 2.25rem var(--mono); padding: 0 0.55rem; color: var(--ink-2); }
+  .gf-moves.long {
+    max-height: 15rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    align-content: flex-start;
+    padding: var(--s2);
+    border: 1px solid var(--hair);
+    background: var(--sunk);
+  }
+  .gf-moves button { font: 500 var(--t-sm) / 1 var(--mono); min-height: 2.25rem; padding: 0 0.55rem; background: var(--sheet); }
   .gf-moves button.book { color: var(--ink-3); }
   .gf-moves button[aria-current] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
   .gf-moves button:disabled { cursor: default; }
   .gf-replay { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+  /* A chapter's figure across the sheet: the board, its controls, the
+     judgement and the moves on the left; the entry on the right. */
+  .gamefig > * { min-width: 0; }
+  .gamefig.in-chapter {
+    margin: var(--s7) 0;
+    padding-top: var(--s4);
+    border-top: 1px solid var(--ink);
+    clear: both;
+  }
+  @media (min-width: 52rem) {
+    .gamefig.in-chapter {
+      grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: var(--s6);
+      align-items: start;
+    }
+    .gamefig.in-chapter .gf-text { grid-column: 2; grid-row: 1 / span 3; }
+    .gamefig.in-chapter .gf-board { grid-column: 1; grid-row: 1; }
+    .gamefig.in-chapter .gf-judge { grid-column: 1; grid-row: 2; }
+    .gamefig.in-chapter .gf-movesbox { grid-column: 1; grid-row: 3; }
+    .gamefig.in-chapter .meter { grid-template-columns: 7.5rem minmax(0, 1fr); }
+    .gamefig.in-chapter .meter dd { grid-template-columns: minmax(0, 1fr) 6.5rem; }
+  }
+  /* A narrow chapter figure: its title, then the board with its judgement
+     and moves, then the entry, so the moves sit by the board. */
+  @media (max-width: 51.99rem) {
+    .gamefig.in-chapter .gf-text { display: contents; }
+    .gamefig.in-chapter .gf-text > * { order: 0; margin-top: 0; margin-bottom: 0; }
+    .gamefig.in-chapter .gf-board { order: 1; max-width: 26rem; }
+    .gamefig.in-chapter .gf-judge { order: 2; }
+    .gamefig.in-chapter .gf-movesbox { order: 3; }
+    .gamefig.in-chapter .gf-text > :is(.gf-body, .clip) { order: 4; }
+    .gamefig.in-chapter { row-gap: var(--s3); }
+  }
+  .gamefig.in-chapter .gf-text h2 { font-size: var(--t-h3); font-stretch: 80%; margin: var(--s2) 0 var(--s3); }
+  .gamefig .clip { margin: var(--s5) 0 0; }
 </style>

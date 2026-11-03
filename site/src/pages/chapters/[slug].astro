@@ -1,6 +1,15 @@
 ---
+// A chapter: the reading page (R2). The title block, the chapter's own
+// prose with its stories and numbered figures, and the apparatus around it:
+// a contents rail in the margin (a jump menu on a phone), a reading-progress
+// mark on the red margin rule, and a close that opens the next chapter.
 import Base from "../../layouts/Base.astro";
+import Contents from "../../components/Contents.astro";
+import Toc from "../../components/Toc.astro";
+import P from "../../components/prose/P.astro";
+import Li from "../../components/prose/Li.astro";
 import { chapters } from "../../lib/chapters";
+import { chapterPlan } from "../../lib/chapter";
 
 export function getStaticPaths() {
   return chapters.map((c, i) => ({
@@ -13,16 +22,123 @@ const { i } = Astro.props;
 const c = chapters[i];
 const prev = chapters[i - 1];
 const next = chapters[i + 1];
+const plan = chapterPlan(c.slug);
 const { Content } = c;
+const two = (n: number) => String(n).padStart(2, "0");
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 ---
 <Base title={c.title} description={c.blurb} current="Chapters" trail={[["/", "Horizon"], ["/chapters/", "Chapters"], [null, `Chapter ${c.n}`]]}>
-  <article class="prose">
-    <h1>{c.title}</h1>
-    <p class="lede">{c.blurb}</p>
-    <Content />
-    <nav class="chapter-nav" aria-label="Chapters">
-      {prev && <a href={`/chapters/${prev.slug}/`}><span class="dir">Previous · chapter {prev.n}</span><span class="t">{prev.title}</span></a>}
-      {next && <a class="next" href={`/chapters/${next.slug}/`}><span class="dir">Next · chapter {next.n}</span><span class="t">{next.title}</span></a>}
-    </nav>
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <article class="prose chapter">
+    <header class="ch-head">
+      <h1>{c.title}</h1>
+      <p class="lede">{c.blurb}</p>
+      <p class="ch-meta">
+        <span>Chapter {c.n} of {chapters.length}</span>
+        {plan.counts.stories > 0 && <span>{count(plan.counts.stories, "story", "stories")}</span>}
+        {plan.counts.games > 0 && <span>{count(plan.counts.games, "game", "games")}</span>}
+        {plan.counts.figures > 0 && <span>{count(plan.counts.figures, "figure", "figures")}</span>}
+      </p>
+    </header>
+
+    <Content components={{ p: P, li: Li }} />
+
+    <section class="ch-close" aria-labelledby="ch-close-h">
+      {next ? (
+        <>
+          <h2 id="ch-close-h"><a href={`/chapters/${next.slug}/`}><span class="no">{two(next.n)}</span>{next.title}</a></h2>
+          <p class="ch-close-hook">{next.blurb}</p>
+          <p class="ch-close-go">
+            <a class="go" href={`/chapters/${next.slug}/`}>Read chapter {next.n}</a>
+            {prev && <a href={`/chapters/${prev.slug}/`}>Back to chapter {prev.n}</a>}
+            <a href="/chapters/">All chapters</a>
+          </p>
+        </>
+      ) : (
+        <>
+          <h2 id="ch-close-h">The end of the record</h2>
+          <p class="ch-close-hook">Every chapter, to read again from anywhere:</p>
+          <Contents short />
+          <p class="ch-close-go">
+            {prev && <a href={`/chapters/${prev.slug}/`}>Back to chapter {prev.n}</a>}
+            <a href="/stories/">All the stories</a>
+          </p>
+        </>
+      )}
+    </section>
   </article>
+
+  <button type="button" class="jump-open" popovertarget="jump">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h8" /></svg>
+    <span>In this chapter</span>
+  </button>
+  <nav class="jump" id="jump" popover="auto" aria-label="In this chapter, jump to">
+    <p class="rail-h"><span class="no">{two(c.n)}</span>{c.title}</p>
+    <Toc items={plan.rail} id="jump-list" />
+    <button type="button" class="gloss-x" popovertarget="jump" popovertargetaction="hide" aria-label="Close the contents"></button>
+  </nav>
+
+  <nav class="rail" slot="notes" aria-label="In this chapter">
+    <p class="rail-h"><span class="no">{two(c.n)}</span>In this chapter</p>
+    <Toc items={plan.rail} id="rail-list" />
+  </nav>
 </Base>
+
+<script>
+  // Mark where the reader is, in the rail and the jump menu: the last
+  // section, story or figure whose top has passed the upper third of the
+  // window. Choosing a place in the jump menu closes it.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
+  const ids = [...new Set(links.map((a) => a.hash.slice(1)))];
+  const targets = ids.map((id) => document.getElementById(id)).filter((x): x is HTMLElement => !!x);
+  const rail = document.querySelector<HTMLElement>(".rail");
+  let current = "";
+  let queued = false;
+  function update() {
+    queued = false;
+    const line = innerHeight * 0.33;
+    let at = "";
+    for (const t of targets) if (t.getBoundingClientRect().top <= line) at = t.id;
+    if (at === current) return;
+    current = at;
+    for (const a of links) {
+      if (a.hash === `#${at}`) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    }
+    // Keep the marked entry in view inside a long rail.
+    const mark = rail?.querySelector<HTMLElement>('a[aria-current="location"]');
+    const list = rail?.querySelector<HTMLElement>(".toc");
+    if (mark && list && list.scrollHeight > list.clientHeight) {
+      const top = mark.offsetTop - list.offsetTop;
+      if (top < list.scrollTop || top > list.scrollTop + list.clientHeight - mark.offsetHeight) list.scrollTop = top - list.clientHeight / 3;
+    }
+  }
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+  const jump = document.getElementById("jump");
+  jump?.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) (jump as any).hidePopover?.(); });
+
+  // The progress mark: CSS drives it where scroll timelines exist; elsewhere
+  // this keeps it in step.
+  if (!CSS.supports("animation-timeline: scroll()")) {
+    const bar = document.querySelector<HTMLElement>(".progress span");
+    const step = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar?.style.setProperty("transform", `scaleY(${max > 0 ? Math.min(1, scrollY / max) : 0})`);
+    };
+    addEventListener("scroll", step, { passive: true });
+    step();
+  }
+
+  // A definition that already sits in the margin doesn't need to open: the
+  // word points at it instead.
+  for (const note of document.querySelectorAll<HTMLElement>(".gloss:not(.gloss-pop)")) {
+    note.addEventListener("beforetoggle", (e: any) => {
+      if (e.newState !== "open" || getComputedStyle(note).getPropertyValue("--in-margin").trim() !== "1") return;
+      e.preventDefault();
+      note.classList.remove("flash");
+      void note.offsetWidth;
+      note.classList.add("flash");
+    });
+  }
+</script>

@@ -66,6 +66,7 @@ interface Replayed {
 }
 
 let replayCache: Replayed[] | null = null;
+const goCache = new Map<string, string>();
 
 /** The games in the replay page, read back from its embedded data. */
 function replayed(): Replayed[] {
@@ -75,6 +76,7 @@ function replayed(): Replayed[] {
     if (!m) throw new Error("games.html: no match data");
     // export_games.py escapes "</" as "<\/" inside the script tag.
     const data = JSON.parse(m[1].split("<\/").join("</"));
+    for (const match of data.matches) goCache.set(match.label, match.go ?? "");
     replayCache = data.matches.flatMap((match: any) =>
       match.highlights.map((g: any) => ({
         label: match.label, number: g.number, fens: g.fens, uci: g.uci, san: g.san,
@@ -167,6 +169,38 @@ function writtenMoves(body: string): string[] {
     .split(/\s+/)
     .map((t) => t.replace(/^\d+\.(\.\.)?/, ""))
     .filter((t) => /^[KQRBNa-hO]/.test(t));
+}
+
+/** How a match was played, in words, from its go command in the record. */
+export function conditions(label: string): string {
+  replayed();
+  const go = goCache.get(label) ?? "";
+  const n = (s: string) => Number(s).toLocaleString("en-US");
+  let m;
+  if ((m = /^go nodes (\d+)/.exec(go))) return `${n(m[1])} nodes a move`;
+  if ((m = /^go movetime (\d+)/.exec(go))) return `${n(m[1])} ms a move`;
+  if ((m = /^go depth (\d+)/.exec(go))) return `depth ${m[1]}`;
+  if ((m = /^datagen nodes (\d+)/.exec(go))) return `self-play, ${n(m[1])} nodes a move`;
+  if ((m = /^clock (\d+)\+(\d+)/.exec(go))) return `${+m[1] / 1000} s + ${+m[2] / 1000} s a game`;
+  return "";
+}
+
+/** The engines' names as the site writes them, and the ink that marks them. */
+export const engineName = (m: string) => (m === "Classic" ? "HorizonClassic" : /^gen\d$/.test(m) ? `HorizonNN ${m}` : m);
+export const engineInk = (m: string) => (m === "Classic" ? "classic" : /^gen\d$/.test(m) ? "nn" : "");
+
+/** One game as a figure steps through it: the positions, the moves as the
+ *  reader sees them, and each mover's recorded score. */
+export function figureData(label: string, number: number) {
+  const rec = plies(label, number);
+  const label_ = (i: number) => `${Math.floor(i / 2) + 1}${i % 2 ? "…" : "."}${rec.plies[i].san}`;
+  return {
+    start: rec.start,
+    white: rec.white,
+    black: rec.black,
+    result: rec.result,
+    plies: rec.plies.map((p, i) => ({ uci: p.uci, fen: p.fen, mover: p.mover, score: p.score, label: label_(i) })),
+  };
 }
 
 /** Every move of one game, for a figure that steps through it. */

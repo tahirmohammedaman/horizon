@@ -311,7 +311,7 @@ img, svg, video { max-width: 100%; }
 .trail .sep { margin: 0 0.5em; color: var(--rule); }
 
 /* Reading column: text holds a measure, figures may use the sheet. */
-.prose > *:not(.bleed):not(.chart):not(.clip):not(.game):not(.positions):not(table):not(pre) { max-width: var(--measure); }
+.prose > :where(:not(.bleed, .chart, .clip, .game, .gamefig, .positions, table, pre)) { max-width: var(--measure); }
 .prose > h1 { max-width: 16ch !important; }
 .wide { max-width: none; }
 .bleed { width: 100%; }
@@ -385,8 +385,8 @@ footer.site .colophon { grid-column: 1 / -1; margin: 0; }
   padding-top: var(--s4);
   border-top: 2px solid var(--ink);
 }
-.story > h2, .story > h3 { margin: 0 0 var(--s3); font-size: var(--t-h3); font-stretch: 80%; }
-.story > :is(h2, h3) a { text-decoration: none; }
+.story :is(.story-main, .story) > :is(h2, h3) { margin: 0 0 var(--s3); font-size: var(--t-h3); font-stretch: 80%; }
+.story :is(h2, h3) > a { text-decoration: none; }
 .story .hook > :first-child { margin-top: 0; }
 .story .hook > :last-child { margin-bottom: 0; }
 .story details { margin-top: var(--s4); padding-top: var(--s2); border-top: 1px solid var(--hair); }
@@ -533,17 +533,349 @@ svg.board { display: block; width: 100%; height: auto; border: 2px solid var(--i
   .contents a:hover .t { text-decoration-color: var(--rule); }
 }
 
-.chapter-nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s4);
-  margin-top: var(--s8);
-  border-top: 2px solid var(--ink);
+/* ---- the chapter: the reading page (R2) ------------------------------- */
+
+/* The sheet measures itself: margin notes go into its own right margin
+   when there is room for them beside the reading column. */
+.sheet { container: sheet / inline-size; }
+
+.ch-head { margin-bottom: var(--s7); }
+.ch-head .lede { margin-bottom: var(--s5); }
+.ch-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  margin: 0;
+  padding-top: var(--s3);
+  border-top: 1px solid var(--hair);
+  font: 650 var(--t-xs) / 1.4 var(--display);
+  font-stretch: 90%;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
 }
-.chapter-nav a { display: block; padding: var(--s4) 0; text-decoration: none; }
-.chapter-nav .dir { display: block; font: 650 var(--t-xs) / 1 var(--display); font-stretch: 90%; text-transform: uppercase; letter-spacing: 0.08em; color: var(--rule); margin-bottom: var(--s2); }
-.chapter-nav .t { font: 760 1.15rem / 1.3 var(--display); font-stretch: 84%; }
-.chapter-nav .next { grid-column: 2; text-align: right; }
+.ch-meta span:first-child { color: var(--ink); }
+
+/* Figure numbers: Fig. 9.1, in the annotation red. */
+.figno {
+  font: 600 0.8em / 1 var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rule);
+  margin-right: 0.65em;
+  white-space: nowrap;
+}
+.chart .title .figno { font-size: 0.72em; vertical-align: 0.12em; }
+
+/* Everything a figure-sized element is placed below any margin note that
+   hangs over from the text before it. */
+.prose > :is(.story, .chart, .clip, .gamefig, .game, .positions, .position, .ch-close, h2) { clear: right; }
+
+/* ---- glossary terms: the word, and its definition ---------------------- */
+
+.term {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: help;
+  text-decoration: underline dotted var(--rule) 1.5px;
+  text-underline-offset: 0.24em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .term:hover { text-decoration-style: solid; }
+}
+
+/* By default a definition opens from the word as a slip at the foot of
+   the window (a phone, or a figure with no margin to hand). */
+.gloss { --in-margin: 0; }
+/* A definition shown in the margin is an ordinary note, not a popover:
+   undo the browser's popover box. */
+.gloss:not(:popover-open) {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.gloss:popover-open {
+  position: fixed;
+  inset: auto 0 max(0.6rem, env(safe-area-inset-bottom)) 0;
+  width: min(100% - 1.2rem, 34rem);
+  margin: 0 auto;
+  padding: var(--s4) 3.5rem var(--s4) var(--s5);
+  background: var(--sheet);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font: 400 1rem / 1.55 var(--serif);
+  box-shadow: 0 10px 28px -6px rgb(0 0 0 / 0.28);
+  transition: opacity 200ms var(--ease-out), translate 240ms var(--ease-out), overlay 240ms allow-discrete, display 240ms allow-discrete;
+  opacity: 1;
+  translate: 0 0;
+}
+@starting-style {
+  .gloss:popover-open { opacity: 0; translate: 0 0.75rem; }
+}
+.gloss::backdrop { background: transparent; }
+.gloss-t {
+  display: block;
+  font: 760 var(--t-sm) / 1.3 var(--display);
+  font-stretch: 84%;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--rule);
+  margin-bottom: var(--s1);
+}
+.gloss-x {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.gloss-x::before, .gloss-x::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.05rem;
+  height: 2px;
+  background: currentColor;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+.gloss-x::after { rotate: -45deg; }
+
+/* With a margin to hand, the definition stands in it beside the paragraph
+   that first uses the word, like any other margin note. */
+@container sheet (min-width: 55rem) {
+  .prose > p > .gloss:not(:popover-open),
+  .prose > :is(ul, ol) > li > .gloss:not(:popover-open) {
+    --in-margin: 1;
+    display: block;
+    position: relative;
+    float: right;
+    clear: right;
+    width: 13rem;
+    margin: 0.3rem -15rem var(--s3) 0;
+    padding-top: var(--s2);
+    border-top: 1px solid var(--hair);
+    font: 400 var(--t-sm) / 1.5 var(--serif);
+    color: var(--ink-2);
+  }
+  .prose > :is(ul, ol) > li > .gloss:not(:popover-open) { margin-right: -16.5rem; }
+  .gloss:not(:popover-open) .gloss-t { display: inline; font-size: var(--t-xs); margin: 0 0.35em 0 0; }
+  .gloss:not(:popover-open) .gloss-x { display: none; }
+
+  /* A story: the reading column, and beside it its evidence (with the
+     reference mark at the end of the hook) and its definitions. */
+  .prose > .story { max-width: calc(var(--measure) + 15rem); }
+  .story:is(.annotated, :has(.gloss)) {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) 13rem;
+    column-gap: 2rem;
+    align-items: start;
+  }
+  .story-notes { padding-top: 0.3rem; }
+  .story-notes .evidence { font-size: var(--t-xs); line-height: 1.55; overflow-wrap: anywhere; }
+  .story-notes .evidence :not(pre) > code { background: none; border: 0; padding: 0; font-size: 0.95em; }
+  .story.annotated .evidence { margin-top: 0; }
+  .story-notes .gloss:not(:popover-open) {
+    --in-margin: 1;
+    display: block;
+    margin-top: var(--s3);
+    padding-top: var(--s2);
+    border-top: 1px solid var(--hair);
+    font: 400 var(--t-sm) / 1.5 var(--serif);
+    color: var(--ink-2);
+  }
+}
+.gloss.flash { animation: note-flash 1.2s var(--ease-out); }
+@keyframes note-flash { from { background: color-mix(in srgb, var(--last) 45%, transparent); } to { background: transparent; } }
+
+/* The evidence of a story in a chapter: its reference mark, then the label. */
+.story.annotated .evidence::before { content: none; }
+.story .evidence .mark { font: 600 var(--t-xs) var(--mono); color: var(--rule); margin-right: 0.5em; }
+.story .evidence .ev-label {
+  font: 650 var(--t-xs) / 1 var(--display);
+  font-stretch: 90%;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--rule);
+  margin-right: 0.8em;
+}
+.story .evidence:target { background: color-mix(in srgb, var(--last) 25%, transparent); }
+
+/* ---- the contents rail, and the jump menu on a phone ------------------- */
+
+.rail {
+  position: sticky;
+  top: calc(3.25rem + 2px + var(--s5));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 3.25rem - 2px - var(--s5) * 2);
+  background: var(--sheet);
+  border-top: 2px solid var(--ink);
+  padding: var(--s3) var(--s4) var(--s3);
+}
+.rail-h {
+  margin: 0 0 var(--s2);
+  font: 760 var(--t-sm) / 1.3 var(--display);
+  font-stretch: 84%;
+  color: var(--ink);
+}
+.rail-h .no { font: 600 var(--t-xs) / 1 var(--mono); color: var(--rule); margin-right: 0.6em; }
+.toc { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.toc li { border-top: 1px solid var(--hair); }
+.toc a {
+  position: relative;
+  display: block;
+  padding: 0.4rem 0 0.45rem 0.9rem;
+  font: 400 var(--t-sm) / 1.35 var(--serif);
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+.toc .no { display: block; font-size: 0.7rem; margin: 0 0 0.1rem; }
+.toc-section a {
+  margin-top: var(--s2);
+  font: 700 var(--t-xs) / 1.3 var(--display);
+  font-stretch: 88%;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink);
+}
+.toc a[aria-current] { color: var(--ink); font-weight: 600; }
+.toc a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.95em;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--rule);
+  scale: 0;
+  transition: scale 200ms var(--ease-out);
+}
+.toc-figure a::before { top: 1.55em; }
+.toc a[aria-current]::before { scale: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .toc a:hover { color: var(--ink); }
+}
+
+.jump-open { display: none; }
+.jump:popover-open {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-height: 78dvh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s4) var(--pad) max(var(--s5), env(safe-area-inset-bottom));
+  background: var(--sheet);
+  color: var(--ink);
+  border: 0;
+  border-top: 2px solid var(--ink);
+  box-shadow: 0 -12px 30px -8px rgb(0 0 0 / 0.3);
+  transition: translate 280ms var(--ease-out), overlay 280ms allow-discrete, display 280ms allow-discrete;
+  translate: 0 0;
+}
+@starting-style {
+  .jump:popover-open { translate: 0 100%; }
+}
+.jump::backdrop { background: rgb(0 0 0 / 0.25); }
+.jump .rail-h { padding-right: 3rem; }
+.jump .toc a { padding-top: 0.6rem; padding-bottom: 0.65rem; font-size: 1rem; }
+
+@media (max-width: 68rem) {
+  .margin-notes:has(> .rail:only-child) { display: none; }
+  .jump-open {
+    position: fixed;
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    min-height: 2.75rem;
+    padding: 0 var(--s4);
+    border: 0;
+    background: var(--ink);
+    color: var(--sheet);
+    font: 650 var(--t-xs) / 1 var(--display);
+    font-stretch: 90%;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    box-shadow: 0 6px 16px -4px rgb(0 0 0 / 0.35);
+    cursor: pointer;
+    transition: transform 120ms var(--ease-out);
+  }
+  .jump-open:active { transform: scale(0.96); }
+  .jump-open svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+}
+
+/* ---- reading progress: ink drawn down the red margin rule -------------- */
+
+.progress {
+  position: sticky;
+  top: calc(3.25rem + 2px);
+  z-index: 2;
+  height: 0;
+  margin-left: calc(-1 * var(--pad));
+}
+.progress span {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 4px;
+  height: calc(100dvh - 3.25rem - 2px);
+  background: var(--ink);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+@supports (animation-timeline: scroll()) {
+  .progress span { animation: read-progress linear both; animation-timeline: scroll(root block); }
+}
+@keyframes read-progress { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* ---- the close: the next chapter's hook -------------------------------- */
+
+.ch-close { margin-top: var(--s9); padding-top: var(--s5); border-top: 2px solid var(--ink); }
+.ch-close h2 { margin: 0 0 var(--s3); font-size: var(--t-h2); }
+.ch-close h2 a { display: inline-flex; align-items: baseline; gap: var(--s4); text-decoration: none; }
+.ch-close h2 .no { font: 600 var(--t-lg) / 1 var(--mono); color: var(--rule); }
+.ch-close-hook { font-size: var(--t-lg); line-height: 1.5; color: var(--ink-2); }
+.ch-close-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); margin-top: var(--s5); }
+.ch-close-go a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font: 650 var(--t-xs) / 1 var(--display);
+  font-stretch: 90%;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.ch-close-go a.go { padding: 0 var(--s5); background: var(--ink); color: var(--sheet); text-decoration: none; transition: transform 120ms var(--ease-out); }
+.ch-close-go a.go:active { transform: scale(0.96); }
+@media (hover: hover) and (pointer: fine) {
+  .ch-close h2 a:hover { text-decoration: underline var(--rule) 2px; text-underline-offset: 0.15em; }
+}
+
+.clip.footage { margin: var(--s5) 0 0; }
+.game.in-chapter { clear: both; }
 
 /* ---- evidence and source pages --------------------------------------- */
 
@@ -569,6 +901,8 @@ a.dref { font-family: var(--mono); font-size: 0.9em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  /* Tracks the scroll position rather than moving on its own. */
+  .progress span { animation-duration: auto !important; }
 }
 
 @media (max-width: 30rem) {
