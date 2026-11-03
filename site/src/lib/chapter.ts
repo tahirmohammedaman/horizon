@@ -6,6 +6,7 @@
 
 import { chapterSources, gameEntry, plan, segments } from "./chapter-core.mjs";
 import { story } from "./stories";
+import { curl } from "./markdown";
 
 export type FigureKind = "chart" | "game" | "clip" | "position";
 
@@ -70,12 +71,16 @@ export function chapterPlan(slug: string): ChapterPlan {
       let title = "";
       if (s.kind === "game") {
         games++;
-        title = figureTitle(gameEntry({ slug: s.entry }).title);
+        title = curl(figureTitle(gameEntry({ slug: s.entry }).title));
       } else if (s.kind === "chart") title = s.title;
       figures.push({ kind: s.kind, key: s.key, no, id, title, entry: s.entry, clip: s.clip });
-      // Clips and positions are numbered in place; the rail lists what a
-      // reader looks for by name: the games and the charts.
-      if (s.kind === "game" || s.kind === "chart") rail.push({ kind: "figure", href: `#${id}`, label: title, no });
+      // Every numbered figure is in the rail, so its numbers never skip:
+      // games and charts by title, a clip as the recording it is, a
+      // position by the first sentence of its caption.
+      const label = s.kind === "clip" ? `Recording: ${s.key}`
+        : s.kind === "position" ? (s.caption ?? "A position").split(/(?<=[.:;])\s/)[0].replace(/[.:;]$/, "")
+        : title;
+      rail.push({ kind: "figure", href: `#${id}`, label, no });
     }
   }
   const p: ChapterPlan = {

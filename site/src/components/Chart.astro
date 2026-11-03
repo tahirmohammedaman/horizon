@@ -103,6 +103,9 @@ const tickText = (t: number) => (format === "compact" || log ? fmt(t) : fmt(t));
 const colour = (tone: Row["tone"]) =>
   `var(--${tone === "classic" ? "classic" : tone === "nn" ? "nn" : tone === "both" ? "ink" : tone === "muted" ? "draw" : "ink-2"})`;
 const zero = !log && min < 0 && max > 0 ? x(0) : null;
+// The same scale as a share of the track, for the narrow form.
+const pc = (v: number) => +(((x(v) - plotL) / (plotR - plotL)) * 100).toFixed(2);
+const pcZero = !log && min < 0 && max > 0 ? pc(0) : null;
 const fig = figureFor(Astro.url, "chart", title);
 const id = fig?.id ?? `chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}`;
 ---
@@ -146,6 +149,31 @@ const id = fig?.id ?? `chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").s
       </g>
     ))}
   </svg></div>
+  {/* Narrow: each row is its label and value on one line, over a full-width
+      track with its bar (or dot) and interval. The svg above carries the
+      accessible text; this form is drawn for the eye only. */}
+  <ol class="plot-narrow" aria-hidden="true">
+    {laid.map((r) => {
+      const base = log ? 0 : pc(Math.max(min, 0));
+      const end = pc(r.value);
+      return (
+        <>
+          {r.group && <li class="pn-group">{r.group}</li>}
+          <li class="pn-row">
+            <span class="pn-label">{r.label}</span>
+            <span class="pn-val">{valueText(r)}</span>
+            <span class="pn-track">
+              {pcZero !== null && <span class="pn-zero" style={`left:${pcZero}%`} />}
+              {kind === "bar"
+                ? <span class="pn-bar" style={`left:${Math.min(base, end)}%;width:${Math.max(0.6, Math.abs(end - base))}%;background:${colour(r.tone)}`} />
+                : <span class="pn-dot" style={`left:${end}%;background:${colour(r.tone)}`} />}
+              {r.ci && <span class="pn-ci" style={`left:${pc(r.value - r.ci)}%;width:${pc(r.value + r.ci) - pc(r.value - r.ci)}%`} />}
+            </span>
+          </li>
+        </>
+      );
+    })}
+  </ol>
   {captionHtml && <figcaption set:html={captionHtml} />}
   <details class="table-view">
     <summary>The numbers, and where each comes from</summary>
@@ -163,6 +191,22 @@ const id = fig?.id ?? `chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").s
   /* On a phone the plot keeps a readable size and scrolls inside its frame. */
   .chart .plot { overflow-x: auto; }
   .chart .plot svg { min-width: 34rem; }
+  .chart .plot-narrow { display: none; list-style: none; margin: 0; padding: 0; }
+  @container sheet (max-width: 40rem) {
+    .chart .plot { display: none; }
+    .chart .plot-narrow { display: block; }
+  }
+  .chart .pn-group { margin: var(--s4) 0 var(--s1); font: 760 0.8rem / 1.3 var(--display); }
+  .chart .pn-group:first-child { margin-top: 0; }
+  .chart .pn-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem var(--s3); padding: 0.4rem 0; }
+  .chart .pn-label { font: 400 var(--t-sm) / 1.35 var(--serif); color: var(--ink-2); }
+  .chart .pn-val { font: 500 var(--t-xs) / 1.6 var(--mono); color: var(--ink); white-space: nowrap; }
+  .chart .pn-track { grid-column: 1 / -1; position: relative; height: 0.8rem; }
+  .chart .pn-bar { position: absolute; top: 0.1rem; bottom: 0.1rem; border-radius: 2px; }
+  .chart .pn-dot { position: absolute; top: 50%; width: 0.6rem; height: 0.6rem; border-radius: 50%; translate: -50% -50%; box-shadow: 0 0 0 2px var(--sheet); z-index: 1; }
+  .chart .pn-zero { position: absolute; top: -0.2rem; bottom: -0.2rem; width: 1.5px; background: var(--ink-3); }
+  .chart .pn-ci { position: absolute; top: 50%; height: 0.55rem; translate: 0 -50%; border: 1.5px solid var(--ink); border-top: 0; border-bottom: 0; opacity: 0.75; }
+  .chart .pn-ci::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--ink); }
   .chart .row .hit:hover { fill: color-mix(in srgb, var(--ink) 6%, transparent); }
   .chart .table-view { margin-top: 0.4rem; font-size: 0.85rem; }
   .chart .table-view summary { cursor: pointer; color: var(--ink-2); font-family: var(--mono); font-size: 0.78rem; }

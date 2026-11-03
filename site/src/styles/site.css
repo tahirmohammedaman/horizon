@@ -363,6 +363,9 @@ img, svg, video { max-width: 100%; }
   text-decoration: none;
   color: var(--rule);
 }
+/* A mark is small to read but not to tap: padding widens its hit area
+   (about 26 by 28 px) and matching negative margins keep the line as set. */
+.ref { padding: 0.55em 0.4em; margin: -0.55em -0.4em -0.55em -0.25em; }
 .ref::before { content: "["; }
 .ref::after { content: "]"; }
 
@@ -1226,7 +1229,7 @@ a.dref { font-family: var(--mono); font-size: 0.9em; }
   font-size: var(--t-h2);
   font-stretch: 74%;
 }
-.bank-h .no { margin-right: 0.6em; font: 600 0.42em / 1 var(--mono); vertical-align: 0.32em; color: var(--rule); }
+.bank-h .no { margin-right: 0.6em; font: 600 max(var(--t-xs), 0.42em) / 1 var(--mono); vertical-align: 0.32em; color: var(--rule); }
 .bank-h a { text-decoration: none; }
 .bank-section > .story:first-of-type, .bank-section > :is(.game, .gamefig):first-of-type { margin-top: var(--s5); }
 .bank-intro { max-width: var(--measure); color: var(--ink-2); }
