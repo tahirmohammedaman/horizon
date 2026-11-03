@@ -873,6 +873,8 @@ svg.board { display: block; width: 100%; height: auto; border: 2px solid var(--i
     transition: transform 120ms var(--ease-out);
   }
   .jump-open:active { transform: scale(0.96); }
+  /* Room at the foot of the page, so the button never covers its last line. */
+  body:has(.jump-open) footer.site { padding-bottom: 4.5rem; }
   .jump-open svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 }
 
@@ -954,7 +956,7 @@ svg.board { display: block; width: 100%; height: auto; border: 2px solid var(--i
 
 /* A ledger row someone linked to: the row tinted, its number in red with
    the margin rule's mark beside it, and room left for the two heads. */
-.table-wrap tr[id] { scroll-margin-top: calc(var(--head-h) + 3.25rem); }
+.table-wrap tr[id] { scroll-margin-top: calc(var(--head-h) + 1.9rem); }
 .table-wrap tr:target > td { background: color-mix(in srgb, var(--last) 24%, var(--sheet)); }
 .table-wrap tr:target > td:first-child { color: var(--rule); font-weight: 700; box-shadow: inset 3px 0 0 var(--rule); padding-left: 0.6em; }
 a.rowref { white-space: nowrap; }
@@ -989,6 +991,8 @@ a.rowref { white-space: nowrap; }
   /* The ledger's "A vs B" is the row's name: wide enough to read in a few lines. */
   .table-wrap.pin td:nth-child(2) { min-width: 11rem; }
   .table-wrap.many thead th { position: static; box-shadow: none; border-bottom: 2px solid var(--ink); }
+  /* No sticky table head here: the row lands just under the running head. */
+  .table-wrap.many tr[id] { scroll-margin-top: calc(var(--head-h) + 0.75rem); }
   .table-wrap.pin :is(td, th):first-child {
     position: sticky;
     left: 0;

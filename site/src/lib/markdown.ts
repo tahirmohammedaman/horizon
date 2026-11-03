@@ -186,10 +186,33 @@ export interface RenderOptions {
   decisions?: boolean;
 }
 
+/** Straight quotes to curly ones. A quote opens after a space, a bracket
+ *  or a dash (or at the start of a run of text) when a word follows it;
+ *  otherwise it closes, so a quote just after a code span closes, and
+ *  "packed.h's" keeps its apostrophe. */
+export function curl(text: string): string {
+  // A cell holding only " is a ditto mark (the ledger's "as above").
+  if (/^\s*["']\s*$/.test(text)) return text;
+  return text
+    .replace(/(^|[\s(\[{—–/])"(?=[^\s.,;:!?)\]])/g, "$1“")
+    .replace(/"/g, "”")
+    .replace(/(^|[\s(\[{—–/])'(?=\w)(?!(?:s|t|re|ve|ll|d|m)\b)/g, "$1‘")
+    .replace(/'/g, "’");
+}
+
 export function render(markdown: string, opts: RenderOptions): string {
   const fromDir = path.posix.dirname(opts.from);
   let linkDepth = 0;
   const marked = new Marked({ gfm: true });
+  // Typographic quotes in running text, as the chapters get from MDX: a
+  // quote opens after a space or an opening bracket and closes otherwise.
+  // Code, links' targets and raw HTML are other token types, left alone.
+  marked.use({
+    walkTokens(token) {
+      if (token.type !== "text" || "tokens" in token && token.tokens?.length) return;
+      token.text = curl(token.text);
+    },
+  });
   marked.use({
     renderer: {
       link(this: any, token: Tokens.Link) {
