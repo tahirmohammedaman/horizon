@@ -108,12 +108,42 @@ packages, pinned; the two first-screen faces are preloaded in Base.
 - **Chart inks:** bars are `--ink-2` by default, `--ink` for the headline,
   `--draw` for a diagnostic; blue or orange only for one engine's own
   measurement.
-- **Clip:** until the mp4 exists, a dashed "Recording" slip with the name,
-  length and date, not an empty 16:9 frame.
+- **Clip (R3):** a plate. A head line: "Recording" (or "Footage" inside a
+  game's figure) in red, the name in mono, the length and date to the
+  right. Then the film in a 16:9 frame (2 px ink, the terminal's dark
+  behind it, the clip's last frame as its poster) once G22 encodes it into
+  `public/media/`, or until then a dashed slip that links the source cast,
+  never an empty 16:9 frame. The caption carries the figure number. On the
+  Clips page (`detail`) it adds the command filmed and "Told in". The
+  frame's class is `.film`: `.frame` is the page's own layout grid.
 - **Contents:** the chapter list as a ruled two-column table of contents,
   red chapter numbers in mono.
+- **The banks (R3): Stories, Games, Clips.** A title block like a
+  chapter's (h1, lede, a ruled line of counts); a page contents list in
+  the same ruled form (`.page-contents`, a wider number column for
+  ranges such as G.1–6); sections under a 4 px ink rule (`.bank-h`) with
+  a red mono number; and, on Stories and Games, the chapter's rail and
+  jump menu (`Rail.astro`, "On this page"). Every entry keeps its
+  stories.md / games.md slug as its anchor.
+- **Told in:** under a story, game or clip outside the chapters, "Told in
+  chapter 7 Fig. 7.3" in uppercase Archivo, linked to its place there
+  (`whereTold()` in `lib/chapter.ts`).
+- **Games page figures:** every games.md entry, numbered Fig. G.1 onward
+  for that page, in the chapter form; an entry that is a position, not a
+  recorded game, shows its board with the same number. The file legend
+  is folded into "How to read a game here".
+- **404:** "No entry at this address", the address in mono, the nearest
+  entries as a ruled list with marks [a] to [e] (matched by edit distance
+  against `dist/site-index.json`, written by `scripts/site-index.mjs`
+  after the build), then the chapter contents.
 - **Board:** `site/src/board/` themed by CSS classes (`sq-l`, `sq-d`, `pw`,
-  `pb`, `co-l`, `co-d`, `last`) over its attribute colours.
+  `pb`, `co-l`, `co-d`, `last`) over its attribute colours. Since R3 a
+  board is one light rect, one path for the 32 dark squares, its pieces
+  as `<use href="#hz-p">` of the six outlines Base draws once per page
+  (`PieceDefs`), inside `g.pieces`, and click targets only when it takes
+  moves: about 4.5 KB instead of 21 KB. Figures start (and fetch long
+  records) when the reader comes near; with scripts on, their controls
+  keep their room before that (`:root.js`), so nothing shifts.
 
 ## Motion
 

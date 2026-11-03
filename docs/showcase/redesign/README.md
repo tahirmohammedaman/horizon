@@ -73,10 +73,49 @@ mate.
     practices and SEO are 100 on all four, with CLS 0. Most of the bytes
     are the four self-hosted fonts (about 375 KB).
 
+- **R3, the reference pages** (2026-11-03). The author kept the Games page
+  in games.md's own sections, by match, and chose a 404 page that guesses
+  what you meant.
+  - **A board was 21 KB, most of it repetition.** A static board drew
+    64 squares as 64 rects, 64 invisible click targets that nothing could
+    click, and each piece's full outline once per square it stood on. Now
+    the squares are one rect and one path, the six outlines are drawn
+    once per page and placed with `<use>`, and click targets exist only on
+    a board that takes moves. A board on the Games page went from 20,984
+    to 4,512 bytes on average (19 boards). Chapter 7's page fell from 340
+    to 200 KB, and the home page from 49 to 28 KB.
+  - **Smaller, and also bigger.** The Games page fell from 438 to 290 KB,
+    but grew from 26.6 to 43.8 KB gzipped. It now carries 17 game records
+    to step through, and their move buttons. The 19 copies of the same
+    board SVG had compressed very well. Lighthouse mobile performance
+    stayed at 89, because about 384 KB of fonts hold its LCP at 3.3 s. The
+    layout shift went from 0.081 to 0: figures now start only when the
+    reader comes near, and their controls keep their room until then.
+  - **The video that was 9.6 pixels wide.** The new clip frame was tested
+    with one clip encoded for the web. The poster never showed: in the
+    browser the `<video>` measured 9.59 px wide inside a 968 px frame.
+    The frame's class was `frame`, which is also the class of the page's
+    own four-column layout grid. The clip had become a copy of the page's
+    grid, and the video sat in its first, gutter column. Renamed `film`;
+    the poster appeared.
+  - **A 404 that reads the address.** A script written after the build
+    lists every page and evidence file, 406 entries in 30 KB. A broken
+    address is matched against them by edit distance, over the whole path
+    and over its last part alone. `/evidence/results/raw/g13-anchr.txt`
+    offers the g13 anchor log, script and rating files. `/storeis/`
+    offers All stories.
+  - **Lighthouse** (one run each, simulated mobile): Clips 98, home 97,
+    404 97, chapter 9 97, Stories 91, chapter 7 90, Games 89 performance.
+    Accessibility, best practices and SEO are 100 on every page type, with
+    CLS 0.
+
 **Evidence.**
 - Screenshots in this folder.
 - R2: `docs/results/raw/site-r2-lighthouse.txt`; the commit
   `feat(site): chapters as the reading page (R2)`.
+- R3: `docs/results/raw/site-r3-lighthouse.txt` (page sizes before and
+  after are in its notes); the commit
+  `feat(site): stories, games, clips and a 404 in the Record (R3)`.
 - The critique snapshot: `site/.impeccable/critique/2026-11-03T07-58-46Z__src-pages-index-astro.md`.
 - Lighthouse summaries: `docs/results/raw/site-r1-lighthouse.txt`.
 - The commit: `feat(site): the Record, foundations and home page`.
@@ -90,6 +129,8 @@ mate.
 | `after/` | R1's site: home first screen and full page, light and dark; chapter 9; Fig. 1 stepped to 6.axb6 and 6…Bh4+ in both themes |
 | `before/r2-*` | the chapters before R2 (commit `c74800d`): chapters 2, 6 and 9, desktop and phone, light |
 | `after/r2-*` | R2's chapters: 2, 6 and 9 at desktop and phone width in both themes; chapter 9 full page; the phone jump menu and a term's note; a margin note; Fig. 7 figures for a two-game entry and a 395-ply game |
+| `before/r3-*` | the reference pages before R3 (commit `5748cd9`): Stories, Games (top, an entry, phone) and Clips at desktop width, and a broken address (Astro preview's own fallback; the site had no 404 page) |
+| `after/r3-*` | R3's pages: Stories, Games, Clips and the 404 at desktop and phone width in both themes; a story with its "Told in"; Fig. G.1; the Games page in full; a chapter's clips; `r3-clip-film-test-*`, the film frame with one clip encoded for the test (the media was removed again; G22 encodes the real ones) |
 
 **A correction to the mockups.** Directions A and B show game 820's moves.
 They were typed by hand for the mockups, and two of them are wrong:

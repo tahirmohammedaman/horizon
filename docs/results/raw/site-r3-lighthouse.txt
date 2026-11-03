@@ -1,0 +1,28 @@
+# Site redesign R3 (2026-11-03): Lighthouse 12.2.1, Edge headless, against astro preview (localhost:4321), on the committed build 2fed277.
+# columns: page, form factor, performance, accessibility, best-practices, seo, LCP, CLS, TBT, total bytes
+# Single runs; run-to-run spread was not measured. R1's games page for comparison (site-r1-lighthouse.txt, 1089a9a): mobile 89, LCP 3.3 s, CLS 0.081.
+# The 404 page was measured at /404.html: Lighthouse won't audit a page served with status 404, and that is what a real broken address gets.
+home mobile 97 100 100 100 LCP 2.6 s CLS 0 TBT 0 ms bytes 276993
+home desktop 100 100 100 100 LCP 0.5 s CLS 0.005 TBT 0 ms bytes 276993
+games mobile 89 100 100 100 LCP 3.3 s CLS 0 TBT 0 ms bytes 443540
+games desktop 100 100 100 100 LCP 0.7 s CLS 0 TBT 0 ms bytes 443540
+stories mobile 91 100 100 100 LCP 3.3 s CLS 0 TBT 0 ms bytes 430504
+stories desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 430504
+clips mobile 98 100 100 100 LCP 2.4 s CLS 0 TBT 0 ms bytes 277831
+clips desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 277831
+404 mobile 97 100 100 100 LCP 2.6 s CLS 0 TBT 0 ms bytes 275451
+404 desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 275451
+chapter-07 mobile 90 100 100 100 LCP 3.3 s CLS 0 TBT 0 ms bytes 439737
+chapter-07 desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 439737
+chapter-09 mobile 97 100 100 100 LCP 2.6 s CLS 0 TBT 0 ms bytes 282819
+chapter-09 desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 282819
+# Transfer on games mobile: Source Serif italic 130,510; Source Serif 122,682; Archivo 90,424; the page 44,167; JetBrains Mono 40,724; CSS 9,793; figure script 2,717.
+# Pages with italics carry ~384 KB of fonts; that, not the page, is what holds mobile LCP at 3.3 s (R5 subsets them).
+# Page HTML, raw / gzipped, before (5748cd9) -> after (2fed277), from dist/:
+#   games     437,794 / 26,587 -> 290,279 / 43,750   (now 17 step-through records and their move buttons in the page; the repeated board SVG had compressed well)
+#   chapter 7 340,116 / 52,729 -> 200,328 / 39,938
+#   chapter 6 211,183 / 23,568 ->  99,314 / 19,210
+#   home       49,250 /  8,463 ->  27,666 /  7,790
+#   stories    94,721 / 30,773 -> 120,201 / 35,259   (contents list, rail, "told in" links)
+#   clips      37,979 /  9,152 ->  54,993 / 11,371
+# One static board's SVG on the games page: mean 20,984 bytes -> 4,512 (19 boards).
