@@ -8,7 +8,8 @@ import { Board } from "../board/Board";
 import GameFigure from "./GameFigure.astro";
 import Clip from "./Clip.astro";
 import { game, gameBySlug } from "../lib/games";
-import { figureFor, planFor } from "../lib/chapter";
+import { figureFor, figureTitle, planFor, type Told } from "../lib/chapter";
+import ToldIn from "./ToldIn.astro";
 import { glossNote, markTerms } from "../lib/chapter-core.mjs";
 
 interface Props {
@@ -20,18 +21,22 @@ interface Props {
   level?: "h2" | "h3";
   /** In a chapter: the clip of this game, shown with it. */
   clip?: string;
+  /** Outside a chapter: the figure number this page gives it (G.3). */
+  fig?: string;
+  /** Where the chapters tell this game, on a page outside them. */
+  told?: Told[];
 }
-const { file, n, slug, clip } = Astro.props;
+const { file, n, slug, clip, told = [] } = Astro.props;
 const g = slug ? gameBySlug(slug) : game(file!, n!);
 const key = slug ?? `${file}/${n}`;
-const fig = figureFor(Astro.url, "game", key);
+const fig = figureFor(Astro.url, "game", key) ?? (Astro.props.fig ? { no: Astro.props.fig, id: g.slug } : undefined);
 const terms = planFor(Astro.url)?.terms.games.get(key) ?? [];
 const positionNote = g.replays.length ? "final position" : g.fen ? "the starting position" : "";
 const H = Astro.props.level ?? "h2";
 const body = markTerms(g.body, terms);
 ---
-{fig && g.replays.length > 0 && file ? (
-  <GameFigure file={file} n={n!} fig={fig.no} full clip={clip} terms={terms} />
+{fig && g.replays.length > 0 && g.label ? (
+  <GameFigure file={g.label} n={n ?? g.numbers[0]} fig={fig.no} full clip={clip} terms={terms} level={H} told={told} />
 ) : (
   <article class:list={["game", { "in-chapter": !!fig }]} id={fig?.id ?? g.slug}>
     <div class="board-col">
@@ -44,10 +49,11 @@ const body = markTerms(g.body, terms);
       )}
     </div>
     <div class="body">
-      <H>{g.title}</H>
+      <H>{figureTitle(g.title)}</H>
       <Fragment set:html={body} />
       {terms.map((t) => <Fragment set:html={glossNote(t, { margin: false })} />)}
       {clip && <Clip name={clip} footage />}
+      <ToldIn told={told} />
     </div>
   </article>
 )}

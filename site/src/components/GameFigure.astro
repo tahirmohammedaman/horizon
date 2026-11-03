@@ -9,10 +9,10 @@
 // run to 400 plies) fetch theirs from /figures/ when the reader comes near,
 // and until then show the final position and the moves as plain text.
 import { Board } from "../board/Board";
-import { PATHS } from "../board/Piece";
 import Clip from "./Clip.astro";
 import { conditions as conditionsOf, engineInk, engineName, figureData, game } from "../lib/games";
-import { figureTitle } from "../lib/chapter";
+import { figureTitle, type Told } from "../lib/chapter";
+import ToldIn from "./ToldIn.astro";
 import { glossNote, markTerms } from "../lib/chapter-core.mjs";
 
 interface Props {
@@ -28,8 +28,13 @@ interface Props {
   clip?: string;
   /** Glossary terms first met in this entry (a chapter's plan). */
   terms?: string[];
+  /** h3 where the page groups its figures under its own h2s. */
+  level?: "h2" | "h3";
+  /** Where the chapters tell this game, on a page outside them. */
+  told?: Told[];
 }
-const { file, n, fig, full = false, clip, terms = [] } = Astro.props;
+const { file, n, fig, full = false, clip, terms = [], level = "h2", told = [] } = Astro.props;
+const H = level;
 const g = game(file, n);
 const conditions = Astro.props.conditions ?? conditionsOf(file);
 const numbers = g.replays.map((r) => r.number);
@@ -56,7 +61,6 @@ const id = typeof fig === "number" ? `fig-${fig}` : `fig-${fig.replace(".", "-")
 const which = order.length > 1 ? `games ${order.map((r) => r.n).join(" and ")}` : `game ${first.n}`;
 const body = full ? markTerms(g.body, terms) : "";
 const config = {
-  paths: PATHS,
   games: order.map((r) => ({
     n: r.n,
     white: r.white,
@@ -73,7 +77,7 @@ const titleId = full ? g.slug : `${id}-title`;
 <figure class:list={["gamefig", { "in-chapter": full }]} id={id} aria-labelledby={titleId}>
   <figcaption class="gf-text">
     <span class="figlabel"><span class="figno">Fig. {fig}</span>{which} · {conditions}</span>
-    <h2 id={titleId}>{title}</h2>
+    <H id={titleId}>{title}</H>
     {order.length > 1 && (
       <div class="gf-games" role="group" aria-label="Which game">
         {order.map((r, i) => (
@@ -95,6 +99,7 @@ const titleId = full ? g.slug : `${id}-title`;
       g.fan && <p class="gf-fan" set:html={g.fan} />
     )}
     {clip && <Clip name={clip} footage />}
+    <ToldIn told={told} />
   </figcaption>
 
   <div class="gf-board">
@@ -145,7 +150,7 @@ const titleId = full ? g.slug : `${id}-title`;
   type Ply = { uci: string; fen: string; mover: string; score: number | null; label: string };
   type Record = { start: string; plies: Ply[] };
   type Game = { n: number; white: string; black: string; ink: { w: string; b: string }; src: string; data: Record | null };
-  type Config = { paths: { [k: string]: string }; games: Game[] };
+  type Config = { games: Game[] };
 
   const sqIndex = (s: string) => (s.charCodeAt(1) - 49) * 8 + (s.charCodeAt(0) - 97);
   const xy = (i: number) => [(i & 7) * SQ, (7 - (i >> 3)) * SQ];
@@ -175,7 +180,7 @@ const titleId = full ? g.slug : `${id}-title`;
     const cfg: Config = JSON.parse(fig.querySelector(".gf-data")!.textContent!);
     const svg = fig.querySelector<SVGSVGElement>("svg.board")!;
     const lasts = [...svg.querySelectorAll<SVGRectElement>("rect.last")];
-    const anchor = svg.querySelector('rect[fill="transparent"]');
+    const layer = svg.querySelector<SVGGElement>("g.pieces")!;
     const list = fig.querySelector<HTMLOListElement>(".gf-moves")!;
     const now = fig.querySelector<HTMLElement>(".gf-now")!;
     const meters = { w: fig.querySelector<HTMLElement>('.meter[data-side="w"]')!, b: fig.querySelector<HTMLElement>('.meter[data-side="b"]')! };
@@ -193,21 +198,15 @@ const titleId = full ? g.slug : `${id}-title`;
       g.dataset.sq = String(at);
       const [x, y] = xy(at);
       g.style.transform = `translate(${x}px, ${y}px)`;
-      const inner = document.createElementNS(NS, "g");
-      inner.setAttribute("class", letter === letter.toUpperCase() ? "pw" : "pb");
-      inner.setAttribute("stroke-width", "1.5");
-      inner.setAttribute("stroke-linejoin", "round");
-      inner.setAttribute("stroke-linecap", "round");
-      const path = document.createElementNS(NS, "path");
-      path.setAttribute("d", cfg.paths[letter.toLowerCase()]);
-      inner.append(path);
-      g.append(inner);
+      const use = document.createElementNS(NS, "use");
+      use.setAttribute("href", `#hz-${letter.toLowerCase()}`);
+      use.setAttribute("class", letter === letter.toUpperCase() ? "pw" : "pb");
+      g.append(use);
       return g;
     }
 
     function draw(fen: string) {
-      for (const p of svg.querySelectorAll(".pc")) p.remove();
-      placement(fen).forEach((letter, i) => { if (letter) svg.insertBefore(pieceNode(letter, i), anchor); });
+      layer.replaceChildren(...placement(fen).flatMap((letter, i) => (letter ? [pieceNode(letter, i)] : [])));
     }
 
     function mark(uci: string | null) {
@@ -363,16 +362,13 @@ const titleId = full ? g.slug : `${id}-title`;
     });
   }
 
-  // A figure whose record is in the page starts at once; one that must
-  // fetch its record waits until the reader is near it.
+  // A figure starts when the reader comes near it; one whose record must be
+  // fetched fetches it then. A page of nineteen figures does no work for
+  // the ones below the fold.
   const near = new IntersectionObserver((seen) => {
     for (const e of seen) if (e.isIntersecting) { near.unobserve(e.target); setup(e.target as HTMLElement); }
   }, { rootMargin: "600px 0px" });
-  for (const fig of document.querySelectorAll<HTMLElement>(".gamefig")) {
-    const cfg: Config = JSON.parse(fig.querySelector(".gf-data")!.textContent!);
-    if (cfg.games[0].data) setup(fig);
-    else near.observe(fig);
-  }
+  for (const fig of document.querySelectorAll<HTMLElement>(".gamefig")) near.observe(fig);
 </script>
 
 <style is:global>
@@ -387,6 +383,9 @@ const titleId = full ? g.slug : `${id}-title`;
   .gamefig .pc.moving { transition: transform 260ms var(--ease-out); }
   .gf-controls { display: flex; gap: var(--s1); }
   .gf-controls[hidden] { display: none; }
+  /* With scripts on, the controls keep their room until the figure starts,
+     so nothing below them moves. */
+  :root.js .gf-controls[hidden] { display: flex; visibility: hidden; }
   .gf-controls button, .gf-moves button, .gf-games button {
     font: inherit;
     color: var(--ink);
@@ -406,7 +405,7 @@ const titleId = full ? g.slug : `${id}-title`;
   .gamefig.playing .i-play { display: none; }
   .gamefig.playing .i-pause { display: block; }
   .gf-text { display: block; min-width: 0; }
-  .gf-text h2 { margin: var(--s2) 0 var(--s2); font-size: var(--t-h2); font-stretch: 72%; }
+  .gf-text :is(h2, h3) { margin: var(--s2) 0 var(--s2); font-size: var(--t-h2); font-stretch: 72%; }
   .gf-players { font: 650 var(--t-sm) / 1.4 var(--display); font-stretch: 90%; margin: 0 0 var(--s3); }
   .gf-players[hidden] { display: none; }
   .gf-games { display: flex; flex-wrap: wrap; gap: var(--s1); margin: var(--s2) 0 var(--s3); }
@@ -487,9 +486,9 @@ const titleId = full ? g.slug : `${id}-title`;
     .gamefig.in-chapter .gf-board { order: 1; max-width: 26rem; }
     .gamefig.in-chapter .gf-judge { order: 2; }
     .gamefig.in-chapter .gf-movesbox { order: 3; }
-    .gamefig.in-chapter .gf-text > :is(.gf-body, .clip) { order: 4; }
+    .gamefig.in-chapter .gf-text > :is(.gf-body, .clip, .told) { order: 4; }
     .gamefig.in-chapter { row-gap: var(--s3); }
   }
-  .gamefig.in-chapter .gf-text h2 { font-size: var(--t-h3); font-stretch: 80%; margin: var(--s2) 0 var(--s3); }
+  .gamefig.in-chapter .gf-text :is(h2, h3) { font-size: var(--t-h3); font-stretch: 80%; margin: var(--s2) 0 var(--s3); }
   .gamefig .clip { margin: var(--s5) 0 0; }
 </style>

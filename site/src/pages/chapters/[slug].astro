@@ -5,7 +5,7 @@
 // mark on the red margin rule, and a close that opens the next chapter.
 import Base from "../../layouts/Base.astro";
 import Contents from "../../components/Contents.astro";
-import Toc from "../../components/Toc.astro";
+import Rail from "../../components/Rail.astro";
 import P from "../../components/prose/P.astro";
 import Li from "../../components/prose/Li.astro";
 import { chapters } from "../../lib/chapters";
@@ -68,56 +68,11 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
     </section>
   </article>
 
-  <button type="button" class="jump-open" popovertarget="jump">
-    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h8" /></svg>
-    <span>In this chapter</span>
-  </button>
-  <nav class="jump" id="jump" popover="auto" aria-label="In this chapter, jump to">
-    <p class="rail-h"><span class="no">{two(c.n)}</span>{c.title}</p>
-    <Toc items={plan.rail} id="jump-list" />
-    <button type="button" class="gloss-x" popovertarget="jump" popovertargetaction="hide" aria-label="Close the contents"></button>
-  </nav>
-
-  <nav class="rail" slot="notes" aria-label="In this chapter">
-    <p class="rail-h"><span class="no">{two(c.n)}</span>In this chapter</p>
-    <Toc items={plan.rail} id="rail-list" />
-  </nav>
+  <Rail part="jump" items={plan.rail} no={two(c.n)} title={c.title} label="In this chapter" />
+  <Rail part="rail" slot="notes" items={plan.rail} no={two(c.n)} title={c.title} label="In this chapter" />
 </Base>
 
 <script>
-  // Mark where the reader is, in the rail and the jump menu: the last
-  // section, story or figure whose top has passed the upper third of the
-  // window. Choosing a place in the jump menu closes it.
-  const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
-  const ids = [...new Set(links.map((a) => a.hash.slice(1)))];
-  const targets = ids.map((id) => document.getElementById(id)).filter((x): x is HTMLElement => !!x);
-  const rail = document.querySelector<HTMLElement>(".rail");
-  let current = "";
-  let queued = false;
-  function update() {
-    queued = false;
-    const line = innerHeight * 0.33;
-    let at = "";
-    for (const t of targets) if (t.getBoundingClientRect().top <= line) at = t.id;
-    if (at === current) return;
-    current = at;
-    for (const a of links) {
-      if (a.hash === `#${at}`) a.setAttribute("aria-current", "location");
-      else a.removeAttribute("aria-current");
-    }
-    // Keep the marked entry in view inside a long rail.
-    const mark = rail?.querySelector<HTMLElement>('a[aria-current="location"]');
-    const list = rail?.querySelector<HTMLElement>(".toc");
-    if (mark && list && list.scrollHeight > list.clientHeight) {
-      const top = mark.offsetTop - list.offsetTop;
-      if (top < list.scrollTop || top > list.scrollTop + list.clientHeight - mark.offsetHeight) list.scrollTop = top - list.clientHeight / 3;
-    }
-  }
-  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-  update();
-  const jump = document.getElementById("jump");
-  jump?.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) (jump as any).hidePopover?.(); });
-
   // The progress mark: CSS drives it where scroll timelines exist; elsewhere
   // this keeps it in step.
   if (!CSS.supports("animation-timeline: scroll()")) {

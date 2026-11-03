@@ -1,0 +1,99 @@
+---
+// The page for an address the record has no entry at. The site has
+// hundreds of deep links into its evidence, so the page guesses which entry
+// was meant: it matches the broken address against every page and evidence
+// file (site-index.json, written after the build) and lists the nearest.
+// Without scripts it is still the chapter contents and the ways in.
+import Base from "../layouts/Base.astro";
+import Contents from "../components/Contents.astro";
+---
+<Base title="No entry at this address" trail={[["/", "Horizon"], [null, "No entry"]]} description="The record has no entry at this address.">
+  <div class="prose missing">
+    <header class="ch-head">
+      <h1>No entry at this address</h1>
+      <p class="lede">The record has nothing at <code class="addr">this address</code>. The link may have a typo, or the entry may have moved when the site was rebuilt.</p>
+      <p class="ch-meta"><span>Error 404</span><span>page not found</span></p>
+    </header>
+
+    <section class="near" aria-labelledby="near-h" hidden>
+      <h2 id="near-h" class="bank-h">The nearest entries in the record</h2>
+      <ol class="contents page-contents near-list"></ol>
+    </section>
+
+    <section aria-labelledby="start-h">
+      <h2 id="start-h" class="bank-h">Or start from the contents</h2>
+      <Contents />
+      <p class="ways">Or go in by <a href="/stories/">the stories</a>, <a href="/games/">the games</a> or <a href="/evidence/">the evidence</a>.</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // The nearest entries: by edit distance over the whole address, and over
+  // its last part alone (a typo in a file name, or a file that moved to
+  // another folder), best five under a cut-off.
+  const here = decodeURIComponent(location.pathname);
+  const addr = document.querySelector(".addr");
+  if (addr) addr.textContent = here;
+
+  const norm = (s: string) => s.toLowerCase().replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/+$/, "");
+  const base = (s: string) => s.slice(s.lastIndexOf("/") + 1);
+  const dir = (s: string) => s.slice(0, s.lastIndexOf("/"));
+
+  function lev(a: string, b: string): number {
+    if (a === b) return 0;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  function score(q: string, p: string): number {
+    const whole = lev(q, p) / Math.max(q.length, p.length, 1);
+    const qb = base(q), pb = base(p);
+    const last = qb && pb ? lev(qb, pb) / Math.max(qb.length, pb.length) + (dir(q) === dir(p) ? 0 : 0.15) : 1;
+    return Math.min(whole, last);
+  }
+
+  const marks = "abcde";
+  fetch("/site-index.json")
+    .then((r) => r.json())
+    .then((index: [string, string][]) => {
+      const q = norm(here);
+      const best = index
+        .map(([url, title]) => ({ url, title, s: score(q, norm(url)) }))
+        .filter((x) => x.s < 0.5)
+        .sort((a, b) => a.s - b.s)
+        .slice(0, 5);
+      if (!best.length) return;
+      const list = document.querySelector(".near-list")!;
+      list.replaceChildren(...best.map((x, i) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = x.url;
+        const no = document.createElement("span");
+        no.className = "no";
+        no.textContent = `[${marks[i]}]`;
+        const t = document.createElement("span");
+        t.className = "t";
+        t.textContent = x.title;
+        const d = document.createElement("span");
+        d.className = "d mono";
+        d.textContent = x.url;
+        a.append(no, t, d);
+        li.append(a);
+        return li;
+      }));
+      document.querySelector<HTMLElement>(".near")!.hidden = false;
+    })
+    .catch(() => {});
+</script>
+
+<style>
+  .missing .addr { font-size: 0.85em; overflow-wrap: anywhere; color: var(--ink); }
+  .near-list .d { font-size: var(--t-xs); overflow-wrap: anywhere; }
+  .ways { margin-top: var(--s5); }
+</style>

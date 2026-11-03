@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "start": "node scripts/need-node.mjs && node scripts/copy-evidence.mjs && astro build && node scripts/check-links.mjs && astro preview --open",
+    "start": "node scripts/need-node.mjs && node scripts/copy-evidence.mjs && astro build && node scripts/site-index.mjs && node scripts/check-links.mjs && astro preview --open",
     "dev": "node scripts/need-node.mjs && node scripts/copy-evidence.mjs && astro dev",
-    "build": "node scripts/need-node.mjs && node scripts/copy-evidence.mjs && astro build && node scripts/check-links.mjs",
+    "build": "node scripts/need-node.mjs && node scripts/copy-evidence.mjs && astro build && node scripts/site-index.mjs && node scripts/check-links.mjs",
     "preview": "node scripts/need-node.mjs && astro preview",
     "evidence": "node scripts/need-node.mjs && node scripts/copy-evidence.mjs",
     "check-links": "node scripts/need-node.mjs && node scripts/check-links.mjs"

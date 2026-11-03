@@ -16,6 +16,9 @@ export interface Figure {
   no: string;
   id: string;
   title: string;
+  /** A game's games.md entry (its slug); a game's clip, by name. */
+  entry?: string;
+  clip?: string;
 }
 
 export interface RailItem {
@@ -69,7 +72,7 @@ export function chapterPlan(slug: string): ChapterPlan {
         games++;
         title = figureTitle(gameEntry({ slug: s.entry }).title);
       } else if (s.kind === "chart") title = s.title;
-      figures.push({ kind: s.kind, key: s.key, no, id, title });
+      figures.push({ kind: s.kind, key: s.key, no, id, title, entry: s.entry, clip: s.clip });
       // Clips and positions are numbered in place; the rail lists what a
       // reader looks for by name: the games and the charts.
       if (s.kind === "game" || s.kind === "chart") rail.push({ kind: "figure", href: `#${id}`, label: title, no });
@@ -96,4 +99,42 @@ export function planFor(url: URL): ChapterPlan | null {
 
 export function figureFor(url: URL, kind: FigureKind, key: string): Figure | undefined {
   return planFor(url)?.figures.find((f) => f.kind === kind && f.key === key);
+}
+
+/** A place in a chapter where something is told. */
+export interface Told {
+  n: number;
+  slug: string;
+  href: string;
+  /** The figure number there, for games and clips. */
+  no?: string;
+}
+
+let toldCache: { stories: Map<string, Told[]>; games: Map<string, Told[]>; clips: Map<string, Told[]> } | null = null;
+
+/** Where each story, games.md entry and clip is told in the chapters, in
+ *  reading order: so the Stories, Games and Clips pages can point back into
+ *  the chapters. A game's clip is told inside that game's figure. */
+export function whereTold() {
+  if (toldCache) return toldCache;
+  const out = { stories: new Map<string, Told[]>(), games: new Map<string, Told[]>(), clips: new Map<string, Told[]>() };
+  const add = (m: Map<string, Told[]>, key: string, t: Told) => {
+    const list = m.get(key) ?? [];
+    if (!list.some((x) => x.n === t.n)) list.push(t);
+    m.set(key, list);
+  };
+  const sources = [...chapterSources().entries()].sort((a, b) => a[1].n - b[1].n);
+  for (const [slug] of sources) {
+    const p = chapterPlan(slug);
+    const base = `/chapters/${slug}/`;
+    for (const key of p.marks.keys()) add(out.stories, key, { n: p.n, slug, href: `${base}#${key}` });
+    for (const f of p.figures) {
+      const t = { n: p.n, slug, href: `${base}#${f.id}`, no: f.no };
+      if (f.kind === "game" && f.entry) add(out.games, f.entry, t);
+      if (f.kind === "clip") add(out.clips, f.key, t);
+      if (f.kind === "game" && f.clip) add(out.clips, f.clip, t);
+    }
+  }
+  toldCache = out;
+  return out;
 }

@@ -1,10 +1,14 @@
 ---
-// One clip from recordings.md. Until the web-size mp4 is encoded (G22), the
-// frame shows what the clip is, and the source cast is linked. In a chapter
-// a clip is a numbered figure; the footage of a game sits inside that
-// game's figure instead.
+// One clip from recordings.md, as a plate: a head line (Recording, the
+// clip's name, its length and date), then the film in a 16:9 frame with its
+// last frame as the poster, or, until the web-size mp4 is encoded (G22), a
+// slip that says what the clip is. In a chapter a clip is a numbered
+// figure; the footage of a game sits inside that game's figure instead. On
+// the Clips page (detail) it also shows the command that was filmed, its
+// source cast, and where the chapters show it.
 import { clip } from "../lib/clips";
-import { figureFor } from "../lib/chapter";
+import { figureFor, type Told } from "../lib/chapter";
+import ToldIn from "./ToldIn.astro";
 
 interface Props {
   name: string;
@@ -12,24 +16,39 @@ interface Props {
   caption?: string;
   /** Shown inside a game's figure, as that game's footage. */
   footage?: boolean;
+  /** The Clips page: the command, the source cast, and where it is told. */
+  detail?: boolean;
+  told?: Told[];
 }
-const c = clip(Astro.props.name);
-const fig = Astro.props.footage ? undefined : figureFor(Astro.url, "clip", c.name);
+const { name, caption, footage = false, detail = false, told = [] } = Astro.props;
+const c = clip(name);
+const fig = footage ? undefined : figureFor(Astro.url, "clip", c.name);
 const id = fig?.id ?? `clip-${c.name}`;
+const tag = footage ? "Footage" : "Recording";
 ---
-<figure class:list={["clip", { bleed: !Astro.props.footage, footage: Astro.props.footage }]} id={id}>
+<figure class:list={["clip", { bleed: !footage, footage, detail }]} id={id}>
+  <p class="plate-head">
+    <span class="tag">{tag}</span>
+    <span class="name">{c.name}</span>
+    <span class="when">{c.length} · filmed {c.date}</span>
+  </p>
   {c.video ? (
-    <video controls preload="none" playsinline poster={c.poster ?? undefined} src={c.video} />
+    <div class="film">
+      <video controls preload={c.poster ? "none" : "metadata"} playsinline poster={c.poster ?? undefined} src={c.video} width="2560" height="1440" aria-label={`${c.name}, a terminal recording`} />
+    </div>
   ) : (
     <div class="slip">
-      <span class="tag">{Astro.props.footage ? "Footage" : "Recording"}</span>
-      <span class="name">{c.name}</span>
-      <span class="when">{c.length} · filmed {c.date} · the video joins the site before it is published</span>
+      <span class="pending">The video joins the site before it is published.</span>
+      {c.cast && <a class="cast" href={c.cast}>The source cast: every byte the program printed, and when</a>}
     </div>
   )}
   <figcaption>
     {fig && <span class="figno">Fig. {fig.no}</span>}
-    <span class="name">{c.name}</span> · {c.length} ·{" "}
-    {Astro.props.caption ? <Fragment set:html={Astro.props.caption} /> : <Fragment set:html={c.what} />}
+    {caption ? <Fragment set:html={caption} /> : <Fragment set:html={c.what} />}
+    {detail && (
+      <span class="cmd"><span class="sr">The command filmed: </span><code>$ {c.command}</code></span>
+    )}
+    {detail && c.video && c.cast && <a class="cast" href={c.cast}>source cast</a>}
+    {detail && <ToldIn told={told} />}
   </figcaption>
 </figure>

@@ -43,7 +43,7 @@ export function clips(): Clip[] {
         name,
         length,
         what: renderInline(what, { from: FROM }),
-        command: redact(command.join(" | ").replace(/^`|`$/g, "")),
+        command: redact(command.join(" | ").replace(/`/g, "")),
         cast: cast ? `/evidence/showcase/recordings/${path.basename(cast)}` : null,
         video: has("mp4") ? `/media/${name}.mp4` : null,
         poster: has("jpg") ? `/media/${name}.jpg` : null,

@@ -1,0 +1,18 @@
+---
+// "Told in chapter 7": on the Stories, Games and Clips pages, where the
+// chapters tell this story, game or clip, linked to its place there.
+import type { Told } from "../lib/chapter";
+
+interface Props {
+  told: Told[];
+}
+const { told } = Astro.props;
+---
+{told.length > 0 && (
+  <p class="told">
+    <span class="told-h">Told in</span>
+    {told.map((t, i) => (
+      <>{i > 0 && <span class="sep">,</span>}<a href={t.href}>chapter {t.n}{t.no && <span class="figno">Fig. {t.no}</span>}</a></>
+    ))}
+  </p>
+)}

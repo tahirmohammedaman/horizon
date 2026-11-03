@@ -1,33 +1,65 @@
 ---
+// The clips (D47), grouped by the chapter that shows them first, in that
+// chapter's reading order; the ones no chapter shows come last, in the
+// order they were filmed. Each keeps its #clip-<name> anchor.
 import Base from "../layouts/Base.astro";
+import Clip from "../components/Clip.astro";
 import { clips } from "../lib/clips";
+import { chapters } from "../lib/chapters";
+import { whereTold } from "../lib/chapter";
 import { render } from "../lib/markdown";
 import { read } from "../lib/repo";
 
 const all = clips();
+const told = whereTold().clips;
 // The page's own explanation: recordings.md up to its table.
 const intro = read("docs/showcase/recordings.md").split("## The clips")[0].replace(/^# .*\n/, "");
 const introHtml = render(intro, { from: "docs/showcase/recordings.md" });
+const figOrder = (no?: string) => (no ? +no.split(".")[1] : 0);
+const groups = chapters
+  .map((c) => ({
+    c,
+    list: all
+      .filter((x) => told.get(x.name)?.[0]?.n === c.n)
+      .sort((a, b) => figOrder(told.get(a.name)![0].no) - figOrder(told.get(b.name)![0].no)),
+  }))
+  .filter((g) => g.list.length > 0);
+const rest = all.filter((x) => !told.has(x.name));
+const two = (n: number) => String(n).padStart(2, "0");
 ---
 <Base title="Clips" current="Clips" trail={[["/", "Horizon"], [null, "Clips"]]} description="Terminal recordings of real runs, filmed headless as they happened.">
   <div class="wide">
-    <h1>Clips</h1>
-    <p class="lede">{all.length} recordings of real runs: training, self-play, matches, bugs on screen. None is a screen capture and none is mocked; each was drawn from a byte-for-byte record of what the program printed, and when.</p>
-    {all.map((c) => (
-      <figure class="clip" id={`clip-${c.name}`}>
-        {c.video ? (
-          <video controls preload="none" playsinline poster={c.poster ?? undefined} src={c.video} />
-        ) : (
-          <div class="slip"><span class="tag">Recording</span><span class="name">{c.name}</span><span class="when">{c.length} · filmed {c.date}</span></div>
-        )}
-        <figcaption>
-          <span class="name">{c.name}</span> · {c.date} · {c.length} · <Fragment set:html={c.what} />
-          <br /><span class="mono dim" style="font-size:0.78rem">$ {c.command}</span>
-          {c.cast && <> · <a href={c.cast}>source cast</a></>}
-        </figcaption>
-      </figure>
+    <header class="ch-head prose">
+      <h1>Clips</h1>
+      <p class="lede">{all.length} recordings of real runs: training, self-play, matches, bugs on screen. None is a screen capture and none is mocked; each was drawn from a byte-for-byte record of what the program printed, and when.</p>
+      <p class="ch-meta"><span>{all.length} clips</span><span>{groups.length} chapters show them</span><span><a href="#how">How they were made</a></span></p>
+    </header>
+
+    <ol class="contents page-contents" aria-label="By chapter">
+      {groups.map(({ c, list }) => (
+        <li><a href={`#clips-${c.slug}`}><span class="no">{two(c.n)}</span><span class="t">{c.title}</span><span class="d">{list.length} {list.length === 1 ? "clip" : "clips"}</span></a></li>
+      ))}
+      {rest.length > 0 && (
+        <li><a href="#clips-more"><span class="no">··</span><span class="t">Not in a chapter</span><span class="d">{rest.length} {rest.length === 1 ? "clip" : "clips"}, in the order they were filmed</span></a></li>
+      )}
+    </ol>
+
+    {groups.map(({ c, list }) => (
+      <section class="bank-section" aria-labelledby={`clips-${c.slug}`}>
+        <h2 id={`clips-${c.slug}`} class="bank-h"><span class="no">{two(c.n)}</span><a href={`/chapters/${c.slug}/`}>{c.title}</a></h2>
+        {list.map((x) => <Clip name={x.name} detail told={told.get(x.name)} />)}
+      </section>
     ))}
-    <h2>How they were made</h2>
-    <div class="prose" style="margin:0"><Fragment set:html={introHtml} /></div>
+    {rest.length > 0 && (
+      <section class="bank-section" aria-labelledby="clips-more">
+        <h2 id="clips-more" class="bank-h">Not in a chapter</h2>
+        {rest.map((x) => <Clip name={x.name} detail />)}
+      </section>
+    )}
+
+    <section class="bank-section" aria-labelledby="how">
+      <h2 id="how" class="bank-h">How they were made</h2>
+      <div class="prose" style="margin:0"><Fragment set:html={introHtml} /></div>
+    </section>
   </div>
 </Base>

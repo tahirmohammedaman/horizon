@@ -1,20 +1,57 @@
 ---
+// Every story in the bank (D46), in stories.md's order and sections: a
+// contents list by section first, a rail beside the reading (a jump menu on
+// a phone), and under each story a link to where a chapter tells it. Each
+// story keeps its slug as its anchor, so /stories/#<slug> links stay good.
 import Base from "../layouts/Base.astro";
 import Story from "../components/Story.astro";
+import Rail from "../components/Rail.astro";
 import { stories } from "../lib/stories";
+import { slugify } from "../lib/repo";
+import { whereTold, type RailItem } from "../lib/chapter";
 
 const all = stories();
-const sections = [...new Set(all.map((s) => s.section))];
+const told = whereTold().stories;
+const sections = [...new Set(all.map((s) => s.section))].map((title, i) => {
+  const list = all.filter((s) => s.section === title);
+  const chapters = [...new Set(list.flatMap((s) => (told.get(s.slug) ?? []).map((t) => t.n)))].sort((a, b) => a - b);
+  return { title, id: slugify(title), no: String(i + 1).padStart(2, "0"), list, chapters };
+});
+const rail: RailItem[] = sections.flatMap((sec) => [
+  { kind: "section" as const, href: `#${sec.id}`, label: sec.title },
+  ...sec.list.map((s) => ({ kind: "story" as const, href: `#${s.slug}`, label: s.title })),
+]);
+const inWords = (ns: number[]) =>
+  ns.length === 0 ? "" : ns.length === 1 ? `chapter ${ns[0]}` : `chapters ${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]}`;
 ---
 <Base title="All stories" current="Stories" trail={[["/", "Horizon"], [null, "Stories"]]} description="Every story in the project's story bank, in the order they happened.">
   <div class="prose">
-    <h1>All {all.length} stories</h1>
-    <p class="lede">Every story on this site in one place, in the order they happened. The chapters tell them with the games and clips around them.</p>
+    <header class="ch-head">
+      <h1>All {all.length} stories</h1>
+      <p class="lede">Every story on this site in one place, in the order they happened: the bugs, the failed ideas, the surprises. The chapters tell them with the games and clips around them.</p>
+      <p class="ch-meta"><span>{sections.length} sections</span><span>{all.length} stories</span><span>each with its evidence</span></p>
+    </header>
+
+    <ol class="contents page-contents" aria-label="Sections">
+      {sections.map((sec) => (
+        <li>
+          <a href={`#${sec.id}`}>
+            <span class="no">{sec.no}</span>
+            <span class="t">{sec.title}</span>
+            <span class="d">{sec.list.length} {sec.list.length === 1 ? "story" : "stories"}{sec.chapters.length > 0 && `, told in ${inWords(sec.chapters)}`}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+
     {sections.map((sec) => (
-      <section>
-        <h2>{sec}</h2>
-        {all.filter((s) => s.section === sec).map((s) => <Story slug={s.slug} level="h3" />)}
+      <section class="bank-section" aria-labelledby={sec.id}>
+        <h2 id={sec.id} class="bank-h"><span class="no">{sec.no}</span>{sec.title}</h2>
+        {sec.list.map((s) => <Story slug={s.slug} level="h3" told={told.get(s.slug)} />)}
       </section>
     ))}
   </div>
+
+  <Rail part="jump" items={rail} title="All stories" label="On this page" />
+  <Rail part="rail" slot="notes" items={rail} title="All stories" label="On this page" />
 </Base>

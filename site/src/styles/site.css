@@ -311,7 +311,8 @@ img, svg, video { max-width: 100%; }
 .trail .sep { margin: 0 0.5em; color: var(--rule); }
 
 /* Reading column: text holds a measure, figures may use the sheet. */
-.prose > :where(:not(.bleed, .chart, .clip, .game, .gamefig, .positions, table, pre)) { max-width: var(--measure); }
+.prose > :where(:not(.bleed, .chart, .clip, .game, .gamefig, .positions, .bank-section, table, pre)) { max-width: var(--measure); }
+.bank-section > :where(:not(.bleed, .clip, .game, .gamefig, .bank-h)) { max-width: var(--measure); }
 .prose > h1 { max-width: 16ch !important; }
 .wide { max-width: none; }
 .bleed { width: 100%; }
@@ -464,6 +465,7 @@ footer.site .colophon { grid-column: 1 / -1; margin: 0; }
 
 /* ---- the board, themed from the tokens -------------------------------- */
 
+.piece-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .board-wrap { width: 100% !important; }
 svg.board { display: block; width: 100%; height: auto; border: 2px solid var(--ink); }
 .board .sq-l { fill: var(--sq-l); }
@@ -474,24 +476,41 @@ svg.board { display: block; width: 100%; height: auto; border: 2px solid var(--i
 .board .pb { fill: var(--pc-b); stroke: var(--pc-b-line); }
 .board .last { fill: var(--last); }
 
-/* ---- clip: a recording slip until the video exists -------------------- */
+/* ---- clip: a plate, its film or a slip until the film exists -------- */
 
 .clip { margin: var(--s6) 0; }
-.clip video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #101216; border: 2px solid var(--ink); }
+.clip .plate-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s4);
+  margin: 0 0 var(--s2);
+}
+.clip .tag { font: 650 var(--t-xs) / 1.2 var(--display); font-stretch: 90%; text-transform: uppercase; letter-spacing: 0.08em; color: var(--rule); }
+.clip .plate-head .name { font: 600 var(--t-sm) / 1.3 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.clip .plate-head .when { margin-left: auto; font: 400 var(--t-xs) / 1.3 var(--mono); color: var(--ink-3); }
+/* The film: mounted in the record's 2 px ink frame, the terminal's own dark
+   behind it, so a poster or a loading video never flashes the sheet. */
+.clip .film { border: 2px solid var(--ink); background: #101216; aspect-ratio: 16 / 9; }
+.clip video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .clip .slip {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--s1) var(--s4);
   align-items: baseline;
   padding: var(--s3) var(--s4);
   border: 1px dashed var(--ink-3);
   background: var(--sunk);
+  font: 400 var(--t-xs) / 1.4 var(--mono);
+  color: var(--ink-2);
 }
-.clip .slip .tag { font: 650 var(--t-xs) / 1.2 var(--display); font-stretch: 90%; text-transform: uppercase; letter-spacing: 0.08em; color: var(--rule); }
-.clip .slip .name { font: 600 var(--t-sm) / 1.3 var(--mono); }
-.clip .slip .when { grid-column: 2; font: 400 var(--t-xs) / 1.3 var(--mono); color: var(--ink-3); }
+.clip .slip .cast { font-family: var(--serif); font-size: var(--t-sm); }
 .clip figcaption { font-size: var(--t-sm); color: var(--ink-2); margin-top: var(--s2); max-width: var(--measure); }
-.clip figcaption .name { font-family: var(--mono); font-size: 0.92em; color: var(--ink); }
+.clip figcaption .cmd { display: block; margin-top: var(--s2); }
+.clip figcaption code { font: 400 var(--t-xs) / 1.5 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.clip figcaption .cast { display: inline-block; margin-top: var(--s1); }
+.clip.detail { margin: var(--s6) 0 var(--s7); }
+.clip.detail .told { margin-top: var(--s2); }
 
 /* ---- position --------------------------------------------------------- */
 
@@ -908,3 +927,73 @@ a.dref { font-family: var(--mono); font-size: 0.9em; }
 @media (max-width: 30rem) {
   .lede { font-size: 1.12rem; }
 }
+
+/* ---- the banks: Stories, Games, Clips (R3) ----------------------------- */
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A page's contents by section, ruled like the chapter list; the numbers
+   may be a range (G.1–6), so the column is wider. */
+.page-contents { margin: 0 0 var(--s7); }
+.page-contents a { grid-template-columns: 4.25rem minmax(0, 1fr); padding: var(--s2) 0 var(--s3); }
+.page-contents .t { font-size: 1.05rem; }
+.page-contents .d { font-size: var(--t-sm); }
+
+.bank-section { scroll-margin-top: 4rem; }
+.bank-h {
+  margin: var(--s8) 0 var(--s4);
+  padding-top: var(--s3);
+  border-top: 4px solid var(--ink);
+  font-size: var(--t-h2);
+  font-stretch: 74%;
+}
+.bank-h .no { display: block; margin-bottom: var(--s2); font: 600 var(--t-sm) / 1 var(--mono); color: var(--rule); }
+.bank-h a { text-decoration: none; }
+.bank-section > .story:first-of-type, .bank-section > :is(.game, .gamefig):first-of-type { margin-top: var(--s5); }
+.bank-intro { max-width: var(--measure); color: var(--ink-2); }
+.bank-intro > :first-child { margin-top: 0; }
+
+/* "Told in chapter 7, Fig. 7.3": a place in the chapters. */
+.told {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s2);
+  margin: var(--s3) 0 0;
+  font: 650 var(--t-xs) / 1.3 var(--display);
+  font-stretch: 90%;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.told-h { color: var(--ink-3); }
+.told a { display: inline-flex; align-items: center; min-height: 2.75rem; gap: 0.5em; }
+.told .figno { display: inline-block; margin: 0; font-size: 0.95em; }
+.told .sep { margin-left: -0.4em; color: var(--ink-3); }
+.story .told { margin-top: var(--s2); }
+
+/* The games file legend, folded: for the reader who wants the files. */
+.legend { margin: 0 0 var(--s6); padding-top: var(--s2); border-top: 1px solid var(--hair); font-size: 1rem; }
+.legend summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 2.75rem;
+  font: 650 var(--t-xs) / 1 var(--display);
+  font-stretch: 90%;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.legend summary::-webkit-details-marker { display: none; }
+.legend summary::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--rule);
+  border-bottom: 2px solid var(--rule);
+  transform: rotate(-45deg);
+  transition: transform 200ms var(--ease-out);
+}
+.legend[open] summary::before { transform: rotate(45deg) translate(-2px, -2px); }
+@media (prefers-reduced-motion: reduce) { .legend summary::before { transition: none; } }

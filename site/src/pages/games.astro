@@ -1,27 +1,69 @@
 ---
+// Every game in games.md, in its own sections (by match), each as a figure
+// the reader steps through: Fig. G.1 onward, numbered for this page. Entries
+// that are a position rather than a recorded game show their board. Each
+// figure says where a chapter tells it; each keeps its games.md slug as an
+// anchor, so /games/#<slug> links stay good.
 import Base from "../layouts/Base.astro";
 import Game from "../components/Game.astro";
+import Rail from "../components/Rail.astro";
 import { gameSections } from "../lib/games";
+import { slugify } from "../lib/repo";
+import { figureTitle, whereTold, type RailItem } from "../lib/chapter";
 
-const sections = gameSections();
+const raw = gameSections();
+const told = whereTold().games;
+let k = 0;
+const sections = raw.map((s, i) => {
+  const title = i === 0 ? "gen0 against HorizonClassic" : s.title;
+  const games = s.games.map((g) => ({ g, no: `G.${++k}` }));
+  return { title, id: slugify(title), intro: i === 0 ? "" : s.intro, games };
+}).filter((s) => s.games.length > 0);
+const total = k;
+const rail: RailItem[] = sections.flatMap((s) => [
+  { kind: "section" as const, href: `#${s.id}`, label: s.title },
+  ...s.games.map(({ g, no }) => ({ kind: "figure" as const, href: `#${g.slug}`, label: figureTitle(g.title), no })),
+]);
+const range = (s: (typeof sections)[number]) => {
+  const a = s.games[0].no, b = s.games[s.games.length - 1].no;
+  return a === b ? a : `${a}–${b.slice(2)}`;
+};
 ---
-<Base title="Games" current="Games" trail={[["/", "Horizon"], [null, "Games"]]} description="Every game the project wrote about, checked by hand against the recorded moves, with its board and a replay.">
+<Base title="Games" current="Games" trail={[["/", "Horizon"], [null, "Games"]]} description="Every game the project wrote about, checked by hand against the recorded moves, to step through with both engines' scores.">
   <div class="prose">
-    <h1>Games worth showing</h1>
-    <Fragment set:html={sections[0].intro} />
-    <p>Every game here can be replayed move by move, with both engines' scores, on <a href="/replays/games.html">the replay page</a>.</p>
-    {sections[0].games.length > 0 && (
-      <section>
-        <h2>gen0 against HorizonClassic</h2>
-        {sections[0].games.map((g) => <Game slug={g.slug} level="h3" />)}
-      </section>
-    )}
-    {sections.slice(1).map((s) => (
-      <section>
-        <h2>{s.title}</h2>
-        <Fragment set:html={s.intro} />
-        {s.games.map((g) => <Game slug={g.slug} level="h3" />)}
+    <header class="ch-head">
+      <h1>Games worth showing</h1>
+      <p class="lede">The games the record kept: sacrifices, odd mates, collapses and comebacks. Step through each one with both engines' recorded scores, or open the replay page for their full lines.</p>
+      <p class="ch-meta"><span>{total} figures</span><span>{sections.length} matches and runs</span><span>every move checked by hand</span></p>
+    </header>
+
+    <ol class="contents page-contents" aria-label="Matches">
+      {sections.map((s) => (
+        <li>
+          <a href={`#${s.id}`}>
+            <span class="no">{range(s)}</span>
+            <span class="t">{s.title}</span>
+            <span class="d">{s.games.length} {s.games.length === 1 ? "game" : "games"}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+
+    <details class="legend">
+      <summary>How to read a game here</summary>
+      <Fragment set:html={raw[0].intro} />
+      <p>Every game can also be replayed with the engines' lines on <a href="/replays/games.html">the replay page</a>.</p>
+    </details>
+
+    {sections.map((s) => (
+      <section class="bank-section" aria-labelledby={s.id}>
+        <h2 id={s.id} class="bank-h">{s.title}</h2>
+        {s.intro && <div class="bank-intro" set:html={s.intro} />}
+        {s.games.map(({ g, no }) => <Game slug={g.slug} fig={no} told={told.get(g.slug)} level="h3" />)}
       </section>
     ))}
   </div>
+
+  <Rail part="jump" items={rail} title="Games worth showing" label="On this page" />
+  <Rail part="rail" slot="notes" items={rail} title="Games worth showing" label="On this page" />
 </Base>

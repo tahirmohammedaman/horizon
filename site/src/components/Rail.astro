@@ -1,0 +1,73 @@
+---
+// A page's contents, kept beside the reading: in the notes column a sticky
+// rail (part "rail", placed in Base's notes slot), and below 68rem a fixed
+// button that opens the same list as a bottom sheet (part "jump", in the
+// page). The current place is marked in both as the reader scrolls. Used by
+// the chapters and by the Stories and Games pages.
+import Toc from "./Toc.astro";
+import type { RailItem } from "../lib/chapter";
+
+interface Props {
+  part: "rail" | "jump";
+  items: RailItem[];
+  /** The list's heading: an optional red number and a title. */
+  no?: string;
+  title: string;
+  /** What the rail and the button say: "In this chapter", "On this page". */
+  label: string;
+}
+const { part, items, no, title, label } = Astro.props;
+---
+{part === "rail" ? (
+  <nav class="rail" aria-label={label}>
+    <p class="rail-h">{no && <span class="no">{no}</span>}{label}</p>
+    <Toc items={items} id="rail-list" />
+  </nav>
+) : (
+  <>
+    <button type="button" class="jump-open" popovertarget="jump">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h8" /></svg>
+      <span>{label}</span>
+    </button>
+    <nav class="jump" id="jump" popover="auto" aria-label={`${label}, jump to`}>
+      <p class="rail-h">{no && <span class="no">{no}</span>}{title}</p>
+      <Toc items={items} id="jump-list" />
+      <button type="button" class="gloss-x" popovertarget="jump" popovertargetaction="hide" aria-label="Close the contents"></button>
+    </nav>
+  </>
+)}
+
+<script>
+  // Mark where the reader is, in the rail and the jump menu: the last
+  // section, story or figure whose top has passed the upper third of the
+  // window. Choosing a place in the jump menu closes it.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
+  const ids = [...new Set(links.map((a) => a.hash.slice(1)))];
+  const targets = ids.map((id) => document.getElementById(id)).filter((x): x is HTMLElement => !!x);
+  const rail = document.querySelector<HTMLElement>(".rail");
+  let current = "";
+  let queued = false;
+  function update() {
+    queued = false;
+    const line = innerHeight * 0.33;
+    let at = "";
+    for (const t of targets) if (t.getBoundingClientRect().top <= line) at = t.id;
+    if (at === current) return;
+    current = at;
+    for (const a of links) {
+      if (a.hash === `#${at}`) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    }
+    // Keep the marked entry in view inside a long rail.
+    const mark = rail?.querySelector<HTMLElement>('a[aria-current="location"]');
+    const list = rail?.querySelector<HTMLElement>(".toc");
+    if (mark && list && list.scrollHeight > list.clientHeight) {
+      const top = mark.offsetTop - list.offsetTop;
+      if (top < list.scrollTop || top > list.scrollTop + list.clientHeight - mark.offsetHeight) list.scrollTop = top - list.clientHeight / 3;
+    }
+  }
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+  const jump = document.getElementById("jump");
+  jump?.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) (jump as any).hidePopover?.(); });
+</script>

@@ -3,6 +3,7 @@
 // (D57: the site as the project's lab record).
 import "../styles/site.css";
 import { commit } from "../lib/repo";
+import { PieceDefs } from "../board/Piece";
 // The two faces the first screen sets in, fetched before the CSS asks.
 import archivo from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
 import serif from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2?url";
@@ -46,7 +47,9 @@ const hasNotes = Astro.slots.has("notes");
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
+    <script is:inline>document.documentElement.classList.add("js");</script>
     <a class="skip" href="#main">Skip to the content</a>
+    <PieceDefs />
     <header class="masthead">
       <nav aria-label="Site">
         <a class="brand" href="/">Horizon <span class="sub">a record of two chess engines</span></a>

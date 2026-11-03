@@ -5,13 +5,16 @@
 // end of the hook, and the first use of a glossary term opens its
 // definition; where there is no margin the evidence stays at the foot.
 import { story } from "../lib/stories";
-import { planFor } from "../lib/chapter";
+import { planFor, type Told } from "../lib/chapter";
+import ToldIn from "./ToldIn.astro";
 import { glossNote, markTerms } from "../lib/chapter-core.mjs";
 
 interface Props {
   slug: string;
   /** h2 in a chapter; h3 where the page groups stories under its own h2s. */
   level?: "h2" | "h3";
+  /** Where the chapters tell this story, on a page outside them. */
+  told?: Told[];
 }
 const s = story(Astro.props.slug);
 const H = Astro.props.level ?? "h2";
@@ -42,6 +45,7 @@ if (mark) {
       {mark && <><span class="mark" aria-hidden="true">[{mark}]</span><span class="ev-label">Evidence</span></>}
       <Fragment set:html={s.evidence} />
     </div>
+    <ToldIn told={Astro.props.told ?? []} />
     {terms.map((id) => <Fragment set:html={glossNote(id)} />)}
   </div>
 </article>

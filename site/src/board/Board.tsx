@@ -21,6 +21,15 @@ export interface LegalMove {
 const LIGHT = "#e9e2d0";
 const DARK = "#7f9a68";
 
+/** The dark squares as one path. a1 is dark, and the pattern is the same
+ *  seen from either side, so the orientation doesn't change it. */
+function darkSquares(sq: number): string {
+  let d = "";
+  for (let row = 0; row < 8; row++)
+    for (let col = (row + 1) % 2; col < 8; col += 2) d += `M${col * sq} ${row * sq}h${sq}v${sq}h-${sq}z`;
+  return d;
+}
+
 interface Props {
   fen: string;
   legal: LegalMove[];
@@ -131,21 +140,10 @@ export function Board({
         role="img"
         aria-label={label}
       >
-        {Array.from({ length: 64 }, (_, index) => {
-          const { x, y } = position(index);
-          const light = ((index & 7) + (index >> 3)) % 2 === 1;
-          return (
-            <rect
-              key={`sq-${index}`}
-              x={x}
-              y={y}
-              width={square}
-              height={square}
-              fill={light ? LIGHT : DARK}
-              className={light ? "sq-l" : "sq-d"}
-            />
-          );
-        })}
+        {/* The squares: the board in the light colour, the 32 dark squares
+            as one path over it. */}
+        <rect width={size} height={size} fill={LIGHT} className="sq-l" />
+        <path d={darkSquares(square)} fill={DARK} className="sq-d" />
 
         {[lastFrom, lastTo].map((index, n) =>
           index === null ? null : (
@@ -207,32 +205,36 @@ export function Board({
           );
         })}
 
-        {placement.map((piece, index) => {
-          if (!piece) return null;
-          const { x, y } = position(index);
-          return (
-            <g key={`p-${index}`} className="pc" data-sq={index} transform={`translate(${x},${y})`}>
-              <Piece piece={piece} size={square} />
-            </g>
-          );
-        })}
+        <g className="pieces">
+          {placement.map((piece, index) => {
+            if (!piece) return null;
+            const { x, y } = position(index);
+            return (
+              <g key={`p-${index}`} className="pc" data-sq={index} transform={`translate(${x},${y})`}>
+                <Piece piece={piece} size={square} />
+              </g>
+            );
+          })}
+        </g>
 
-        {/* Click targets last, so nothing is drawn over them. */}
-        {Array.from({ length: 64 }, (_, index) => {
-          const { x, y } = position(index);
-          return (
-            <rect
-              key={`hit-${index}`}
-              x={x}
-              y={y}
-              width={square}
-              height={square}
-              fill="transparent"
-              style={{ cursor: onMove ? "pointer" : "default" }}
-              onClick={() => handleClick(index)}
-            />
-          );
-        })}
+        {/* Click targets last, so nothing is drawn over them; only on a
+            board you can move on. */}
+        {onMove &&
+          Array.from({ length: 64 }, (_, index) => {
+            const { x, y } = position(index);
+            return (
+              <rect
+                key={`hit-${index}`}
+                x={x}
+                y={y}
+                width={square}
+                height={square}
+                fill="transparent"
+                style={{ cursor: "pointer" }}
+                onClick={() => handleClick(index)}
+              />
+            );
+          })}
 
         {/* Coordinates, tucked into the corner of the edge squares: ranks
             down the left-hand column, files along the bottom row, each drawn

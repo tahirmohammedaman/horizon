@@ -1,4 +1,4 @@
-// Chess pieces as inline SVG paths.
+// Chess pieces as SVG paths, drawn once per page and placed with <use>.
 //
 // Hand-rolled rather than pulled from a library, for the same reason as the
 // board: the piece set is the thin end of a dependency that also wants to
@@ -17,6 +17,21 @@ export const PATHS: Record<string, string> = {
   k: "M 22.5,11.63 L 22.5,6 M 20,8 L 25,8 M 22.5,25 C 22.5,25 27,17.5 25.5,14.5 C 25.5,14.5 24.5,12 22.5,12 C 20.5,12 19.5,14.5 19.5,14.5 C 18,17.5 22.5,25 22.5,25 M 12.5,37 C 18,40.5 27,40.5 32.5,37 L 32.5,30 C 32.5,30 41.5,25.5 38.5,19.5 C 34.5,13 25,16 22.5,23.5 L 22.5,27 L 22.5,23.5 C 20,16 10.5,13 6.5,19.5 C 3.5,25.5 12.5,30 12.5,30 L 12.5,37 z",
 };
 
+/** The six outlines, once per page (Base draws them). Every board places
+ *  its pieces with <use>, so a page of boards carries each outline once
+ *  rather than once per square; the colours come from the <use>. */
+export function PieceDefs() {
+  return (
+    <svg className="piece-defs" width={0} height={0} aria-hidden="true" focusable="false">
+      <defs>
+        {Object.entries(PATHS).map(([letter, d]) => (
+          <path key={letter} id={`hz-${letter}`} d={d} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
+        ))}
+      </defs>
+    </svg>
+  );
+}
+
 interface Props {
   piece: PieceLetter;
   size: number;
@@ -24,21 +39,16 @@ interface Props {
 
 export function Piece({ piece, size }: Props) {
   const white = piece === piece.toUpperCase();
-  const path = PATHS[piece.toLowerCase()];
   const scale = size / 45;
 
   return (
-    <g
-      transform={`scale(${scale})`}
+    <use
+      href={`#hz-${piece.toLowerCase()}`}
+      transform={scale === 1 ? undefined : `scale(${scale})`}
       className={white ? "pw" : "pb"}
       fill={white ? "#f7f4ec" : "#2b2b2b"}
       stroke={white ? "#20201d" : "#0d0d0d"}
-      strokeWidth={1.5}
-      strokeLinejoin="round"
-      strokeLinecap="round"
       pointerEvents="none"
-    >
-      <path d={path} />
-    </g>
+    />
   );
 }
