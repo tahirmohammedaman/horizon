@@ -443,10 +443,9 @@ const titleId = full ? g.slug : `${id}-title`;
     transform: scaleX(0);
     transition: transform 240ms var(--ease-out);
   }
-  /* Each side fills in its own piece colours, as on the board, so the
-     meaning holds in both themes. */
-  .meter .fill[data-side="black"] { left: 0; transform-origin: right; background: var(--pc-b); box-shadow: inset 0 0 0 1px var(--ink-2); }
-  .meter .fill[data-side="white"] { background: var(--pc-w); box-shadow: inset 0 0 0 1px var(--ink-2); }
+  /* Which side is ahead is the direction (right of zero White, left Black)
+     and the value; both fill in one ink, so nothing swaps meaning at night. */
+  .meter .fill[data-side="black"] { left: 0; transform-origin: right; }
   .meter .val { font: 600 var(--t-sm) / 1.3 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* A phone: the engine's name over a full-width bar, not a sliver of one. */
   @media (max-width: 30rem) {

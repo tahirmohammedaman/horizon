@@ -466,9 +466,9 @@ in the site, D5).
   mover · depth N" (the recorded depth; "from the opening book" for book
   moves), then two meters: White and Black, each engine's latest recorded
   score as a centred bar (above zero White, below Black; ±3 pawns full scale,
-  mate fills), its value in mono that never wraps. Each side fills in its
-  own piece colours (`--pc-w`, `--pc-b`) with a 1 px `--ink-2` outline, as
-  on the board, so the meaning holds at night. On a phone (below 30rem) a
+  mate fills), its value in mono that never wraps. Both sides fill in
+  `--ink-2`: the side ahead is the direction and the value, so nothing
+  swaps meaning at night (R4 filled Black in `--ink`, near-white in dark). On a phone (below 30rem) a
   meter puts the engine name over a full-width bar. A key line in `--ink-3`
   explains the bars.
 - **Order:** on the home page the judgement follows the board directly. In a
