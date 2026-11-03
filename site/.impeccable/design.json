@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-03T12:00:00Z",
+  "title": "Design System: Horizon, The Record",
+  "extensions": {
+    "colorMeta": {
+      "rule": { "role": "primary", "displayName": "Margin Red", "canonical": "oklch(54.3% 0.174 30)", "dark": "#e4604e", "tonalRamp": ["oklch(15% 0.078 30)", "oklch(26% 0.106 30)", "oklch(38% 0.134 30)", "oklch(49% 0.162 30)", "oklch(61% 0.158 30)", "oklch(72% 0.131 30)", "oklch(84% 0.103 30)", "oklch(95% 0.075 30)"] },
+      "nn": { "role": "secondary", "displayName": "HorizonNN Blue", "canonical": "oklch(48.3% 0.176 262)", "dark": "#73a2f7", "tonalRamp": ["oklch(15% 0.094 262)", "oklch(26% 0.122 262)", "oklch(38% 0.151 262)", "oklch(49% 0.174 262)", "oklch(61% 0.146 262)", "oklch(72% 0.118 262)", "oklch(84% 0.089 262)", "oklch(95% 0.061 262)"] },
+      "classic": { "role": "secondary", "displayName": "HorizonClassic Orange", "canonical": "oklch(53.7% 0.155 42)", "dark": "#f0884a", "tonalRamp": ["oklch(15% 0.071 42)", "oklch(26% 0.096 42)", "oklch(38% 0.121 42)", "oklch(49% 0.146 42)", "oklch(61% 0.140 42)", "oklch(72% 0.115 42)", "oklch(84% 0.090 42)", "oklch(95% 0.065 42)"] },
+      "last": { "role": "tertiary", "displayName": "Last-Move Gold", "canonical": "oklch(83.4% 0.138 92)", "dark": "#d9b440", "tonalRamp": ["oklch(15% 0.034 92)", "oklch(26% 0.034 92)", "oklch(38% 0.050 92)", "oklch(49% 0.072 92)", "oklch(61% 0.094 92)", "oklch(72% 0.116 92)", "oklch(84% 0.137 92)", "oklch(95% 0.115 92)"] },
+      "code-string": { "role": "tertiary", "displayName": "Code Green", "canonical": "oklch(47.5% 0.098 149)", "dark": "#9cc9a3", "tonalRamp": ["oklch(15% 0.053 149)", "oklch(26% 0.069 149)", "oklch(38% 0.084 149)", "oklch(49% 0.095 149)", "oklch(61% 0.080 149)", "oklch(72% 0.064 149)", "oklch(84% 0.048 149)", "oklch(95% 0.033 149)"] },
+      "code-constant": { "role": "tertiary", "displayName": "Code Plum", "canonical": "oklch(45.1% 0.112 337)", "dark": "#d8a6cc", "tonalRamp": ["oklch(15% 0.065 337)", "oklch(26% 0.082 337)", "oklch(38% 0.100 337)", "oklch(49% 0.105 337)", "oklch(61% 0.087 337)", "oklch(72% 0.069 337)", "oklch(84% 0.051 337)", "oklch(95% 0.034 337)"] },
+      "code-deleted": { "role": "tertiary", "displayName": "Code Deleted Red", "dark": "#f0907f" },
+      "sheet": { "role": "neutral", "displayName": "Sheet", "canonical": "oklch(98.4% 0.004 106)", "dark": "#121614", "tonalRamp": ["oklch(15% 0.004 106)", "oklch(26% 0.004 106)", "oklch(38% 0.004 106)", "oklch(49% 0.004 106)", "oklch(61% 0.004 106)", "oklch(72% 0.004 106)", "oklch(84% 0.004 106)", "oklch(95% 0.004 106)"] },
+      "ground": { "role": "neutral", "displayName": "Ground", "canonical": "oklch(94.6% 0.007 124)", "dark": "#0d100e", "tonalRamp": ["oklch(15% 0.007 124)", "oklch(26% 0.007 124)", "oklch(38% 0.007 124)", "oklch(49% 0.007 124)", "oklch(61% 0.007 124)", "oklch(72% 0.007 124)", "oklch(84% 0.007 124)", "oklch(95% 0.007 124)"] },
+      "grid": { "role": "neutral", "displayName": "Graph-Paper Grid", "canonical": "oklch(88.5% 0.012 133)", "dark": "#1a201c", "tonalRamp": ["oklch(15% 0.012 133)", "oklch(26% 0.012 133)", "oklch(38% 0.012 133)", "oklch(49% 0.012 133)", "oklch(61% 0.012 133)", "oklch(72% 0.012 133)", "oklch(84% 0.012 133)", "oklch(95% 0.012 133)"] },
+      "sunk": { "role": "neutral", "displayName": "Sunk", "canonical": "oklch(95.6% 0.007 116)", "dark": "#0c0f0d", "tonalRamp": ["oklch(15% 0.007 116)", "oklch(26% 0.007 116)", "oklch(38% 0.007 116)", "oklch(49% 0.007 116)", "oklch(61% 0.007 116)", "oklch(72% 0.007 116)", "oklch(84% 0.007 116)", "oklch(95% 0.007 116)"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "oklch(20.4% 0.007 258)", "dark": "#e5e8e2", "tonalRamp": ["oklch(15% 0.007 258)", "oklch(26% 0.007 258)", "oklch(38% 0.007 258)", "oklch(49% 0.007 258)", "oklch(61% 0.007 258)", "oklch(72% 0.007 258)", "oklch(84% 0.007 258)", "oklch(95% 0.007 258)"] },
+      "ink-2": { "role": "neutral", "displayName": "Ink 2", "canonical": "oklch(41.4% 0.015 256)", "dark": "#b0b8b0", "tonalRamp": ["oklch(15% 0.015 256)", "oklch(26% 0.015 256)", "oklch(38% 0.015 256)", "oklch(49% 0.015 256)", "oklch(61% 0.015 256)", "oklch(72% 0.015 256)", "oklch(84% 0.015 256)", "oklch(95% 0.015 256)"] },
+      "ink-3": { "role": "neutral", "displayName": "Ink 3 (faintest text)", "canonical": "oklch(49.7% 0.017 255)", "dark": "#939c94", "tonalRamp": ["oklch(15% 0.017 255)", "oklch(26% 0.017 255)", "oklch(38% 0.017 255)", "oklch(49% 0.017 255)", "oklch(61% 0.017 255)", "oklch(72% 0.017 255)", "oklch(84% 0.017 255)", "oklch(95% 0.017 255)"] },
+      "hair": { "role": "neutral", "displayName": "Hair", "canonical": "oklch(87.4% 0.012 129)", "dark": "#29302b", "tonalRamp": ["oklch(15% 0.012 129)", "oklch(26% 0.012 129)", "oklch(38% 0.012 129)", "oklch(49% 0.012 129)", "oklch(61% 0.012 129)", "oklch(72% 0.012 129)", "oklch(84% 0.012 129)", "oklch(95% 0.012 129)"] },
+      "draw": { "role": "neutral", "displayName": "Draw Grey", "canonical": "oklch(65.7% 0.014 252)", "dark": "#6d756e", "tonalRamp": ["oklch(15% 0.014 252)", "oklch(26% 0.014 252)", "oklch(38% 0.014 252)", "oklch(49% 0.014 252)", "oklch(61% 0.014 252)", "oklch(72% 0.014 252)", "oklch(84% 0.014 252)", "oklch(95% 0.014 252)"] },
+      "sq-l": { "role": "neutral", "displayName": "Light Square", "canonical": "oklch(95.2% 0.008 122)", "dark": "#c4cdc3" },
+      "sq-d": { "role": "neutral", "displayName": "Sage Square", "canonical": "oklch(74.9% 0.031 154)", "dark": "#6e8875" },
+      "pc-w": { "role": "neutral", "displayName": "White Piece", "dark": "#f6f6f1" },
+      "pc-w-line": { "role": "neutral", "displayName": "White Piece Outline", "dark": "#161715" },
+      "pc-b": { "role": "neutral", "displayName": "Black Piece", "dark": "#1d1f22" },
+      "pc-b-line": { "role": "neutral", "displayName": "Black Piece Outline", "dark": "#060707" },
+      "film": { "role": "neutral", "displayName": "Film Dark", "dark": "#101216" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The home page's h1 only, in capitals, max 9ch." },
+      "headline": { "displayName": "Headline", "purpose": "A chapter's or bank's h1 (--t-h1), max 16ch in prose." },
+      "headline-record": { "displayName": "Headline, record", "purpose": "The h1 of a page of the record: section-sized, 76% wide, balanced, max 24ch." },
+      "title": { "displayName": "Title", "purpose": "h2 (--t-h2): section and bank heads; a standalone figure's title." },
+      "title-sm": { "displayName": "Title, small", "purpose": "h3 (--t-h3): story, game, chart and chapter-figure titles." },
+      "body": { "displayName": "Body", "purpose": "Running text at the 40rem measure." },
+      "lede": { "displayName": "Lede", "purpose": "The paragraph under a title, in --ink-2." },
+      "note": { "displayName": "Note", "purpose": "Margin notes, margin definitions, captions." },
+      "label": { "displayName": "Label", "purpose": "Uppercase Archivo labels: Results, Evidence, Cited in, Told in, table heads, breadcrumb, counts. Never a kicker above a heading." },
+      "nav": { "displayName": "Nav", "purpose": "The running head and footer nav." },
+      "data": { "displayName": "Data", "purpose": "Mono for figure and section numbers, the Fig. N legend and meter values, moves, paths, counts." },
+      "mark": { "displayName": "Reference mark", "purpose": "[x] in red mono superscript, linking a claim to its margin note." }
+    },
+    "shadows": [
+      { "name": "slip", "value": "0 10px 28px -6px rgb(0 0 0 / 0.28)", "purpose": "A glossary definition opened as a popover at the foot of the window." },
+      { "name": "sheet-from-below", "value": "0 -12px 30px -8px rgb(0 0 0 / 0.3)", "purpose": "The phone's jump sheet, over a 25% black backdrop." },
+      { "name": "floating-button", "value": "0 6px 16px -4px rgb(0 0 0 / 0.35)", "purpose": "The phone's In this chapter / On this page button." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Strong ease-out: arrivals, the margin rule, slips, sheets, bars, presses." },
+      { "name": "ease-in-out", "value": "cubic-bezier(0.77, 0, 0.175, 1)", "purpose": "Declared token; not observed in use in the R5 build." },
+      { "name": "ease-move", "value": "cubic-bezier(0.65, 0, 0.35, 1)", "purpose": "A piece crossing the board: a gentle start and landing." },
+      { "name": "rule-in", "value": "900ms var(--ease-out), scaleY 0 to 1 from the top", "purpose": "The red margin rule draws down the sheet on a visit's first page only (sessionStorage 'ruled')." },
+      { "name": "arrive", "value": "1.2s var(--ease-out), from 60% --last over the sheet to the steady tint", "purpose": "Anything a link lands on: ledger row, margin note, story evidence, decision heading, cited source line." },
+      { "name": "piece-slide", "value": "transform 240ms var(--ease-move)", "purpose": "Fig. N: a single step slides the moved piece; a new step finishes the slide in flight first; a held arrow key steps without sliding." },
+      { "name": "score-bar", "value": "transform 240ms var(--ease-out)", "purpose": "Fig. N meters ease to their new value." },
+      { "name": "jump-sheet", "value": "translate 280ms in, 200ms out, var(--ease-out)", "purpose": "The phone's contents sheet leaves the way it came, quicker than it arrived." },
+      { "name": "gloss-slip", "value": "opacity 200ms, translate 0.75rem 240ms, var(--ease-out)", "purpose": "A definition slip rises and fades in." },
+      { "name": "rail-square", "value": "scale 0.4 to 1 with opacity, 200ms var(--ease-out)", "purpose": "The rail's current-place mark." },
+      { "name": "gloss-flash", "value": "1.2s var(--ease-out), from 45% --last", "purpose": "A margin definition pointed at from its word." },
+      { "name": "press", "value": "scale(0.96), 120ms var(--ease-out)", "purpose": "Buttons on :active. Off under reduced motion." },
+      { "name": "colour", "value": "160ms ease", "purpose": "Link underlines, nav colour, contents titles, button borders." },
+      { "name": "reduced-motion", "value": "prefers-reduced-motion: reduce", "purpose": "Nothing moves, turns or grows. Colour changes (160ms), arrivals and the flash (1.2s), and the slips' and sheet's in-place fades (160ms) stay; press scale is off; reading progress still tracks the scroll." }
+    ],
+    "breakpoints": [
+      { "name": "notes-fold", "value": "68rem", "purpose": "Notes column folds onto the sheet; the rail becomes the floating jump button." },
+      { "name": "home-stack", "value": "58rem", "purpose": "Home title block and Fig. 1 stack." },
+      { "name": "margin-gloss", "value": "55rem (sheet container)", "purpose": "Definitions and story evidence go into the sheet's right margin." },
+      { "name": "chapter-figure", "value": "52rem", "purpose": "A chapter's GameFigure goes side by side." },
+      { "name": "table-narrow", "value": "46rem (sheet container)", "purpose": "Wide tables scroll sideways; the ledger stacks as records." },
+      { "name": "compact", "value": "44rem", "purpose": "Masthead compacts, footer one column; file rows stack at a 44rem sheet." },
+      { "name": "game-stack", "value": "40rem", "purpose": "A bank game stacks board over entry." },
+      { "name": "phone", "value": "30rem", "purpose": "Meters put the engine name over a full-width bar; smaller lede." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Running head",
+      "kind": "nav",
+      "refersTo": "masthead-link",
+      "description": "Sticky, sheet-coloured, a 2 px ink rule under it; the current page in ink with a 3 px red underline.",
+      "html": "<header class=\"ds-masthead\"><nav><a class=\"ds-brand\" href=\"#\">Horizon <span>a record of two chess engines</span></a><a href=\"#\" aria-current=\"page\">Chapters</a><a href=\"#\">Stories</a><a href=\"#\">Games</a><a href=\"#\">Evidence</a></nav></header>",
+      "css": ".ds-masthead { background: var(--sheet, #fafaf7); border-bottom: 2px solid var(--ink, #15171a); } .ds-masthead nav { display: flex; align-items: stretch; gap: 1.5rem; min-height: 3.25rem; padding: 0 1.5rem; } .ds-masthead a { display: inline-flex; align-items: center; min-height: 2.75rem; font: 650 0.875rem/1 'Archivo Variable', 'Arial Narrow', sans-serif; font-stretch: 88%; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-2, #464c54); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: color 160ms ease, border-color 160ms ease; } .ds-masthead a:hover { color: var(--ink, #15171a); } .ds-masthead a:focus-visible { outline: 2px solid var(--ink, #15171a); outline-offset: 3px; border-radius: 2px; } .ds-masthead a[aria-current='page'] { color: var(--ink, #15171a); border-bottom-color: var(--rule, #c0392b); } .ds-masthead .ds-brand { margin-right: auto; gap: 0.75rem; font-size: 1.3rem; font-weight: 860; font-stretch: 68%; letter-spacing: 0.02em; color: var(--ink, #15171a); } .ds-masthead .ds-brand span { font: 400 0.875rem/1.2 'Source Serif 4 Variable', Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--ink-3, #5c636c); }"
+    },
+    {
+      "name": "Reference mark and margin note",
+      "kind": "custom",
+      "refersTo": "reference-mark",
+      "description": "A claim's [a] in red mono links to a margin note that says what was measured and links to the evidence; the note arrives in gold when linked to.",
+      "html": "<p class=\"ds-p\">It scores 95.8%<a class=\"ds-ref\" href=\"#ds-note-b\">b</a></p><ol class=\"ds-notes\"><li id=\"ds-note-b\"><span class=\"ds-mark\">[b]</span>1,000 games at 50 ms a move, ± 48 at 95% confidence. <a href=\"#\">Ledger, row 85</a></li></ol>",
+      "css": ".ds-p { font: 400 1.125rem/1.62 'Source Serif 4 Variable', Georgia, serif; color: var(--ink, #15171a); } .ds-ref { font: 600 0.68em/1 'JetBrains Mono Variable', ui-monospace, monospace; vertical-align: super; margin-left: 0.15em; text-decoration: none; color: var(--rule, #c0392b); } .ds-ref::before { content: '['; } .ds-ref::after { content: ']'; } .ds-ref:focus-visible { outline: 2px solid var(--ink, #15171a); outline-offset: 3px; } .ds-notes { list-style: none; margin: 0; padding: 0; font: 400 0.875rem/1.5 'Source Serif 4 Variable', Georgia, serif; color: var(--ink-2, #464c54); max-width: 17rem; } .ds-notes li { padding: 0.5rem 0 0.75rem; border-top: 1px solid var(--hair, #d3d7cf); } .ds-notes a { color: inherit; text-decoration-color: color-mix(in srgb, var(--rule, #c0392b) 70%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; } .ds-notes a:hover { text-decoration-color: var(--rule, #c0392b); text-decoration-thickness: 2.5px; } .ds-mark { font: 600 0.78rem 'JetBrains Mono Variable', ui-monospace, monospace; color: var(--rule, #c0392b); margin-right: 0.4em; } @keyframes ds-arrive { from { background-color: color-mix(in srgb, var(--last, #e9c552) 60%, var(--sheet, #fafaf7)); } } .ds-notes li:target { background: color-mix(in srgb, var(--last, #e9c552) 25%, transparent); animation: ds-arrive 1.2s cubic-bezier(0.23, 1, 0.32, 1); }"
+    },
+    {
+      "name": "Figure controls",
+      "kind": "button",
+      "refersTo": "figure-control",
+      "description": "Fig. N's first, back, play, forward, last: 44 px squares with drawn SVG icons, hair border, ink on hover, pressed to 0.96.",
+      "html": "<div class=\"ds-controls\"><button type=\"button\" aria-label=\"First move\"><svg viewBox=\"0 0 20 20\"><path d=\"M5 4v12M15 4l-6 6 6 6\"/></svg></button><button type=\"button\" aria-label=\"Back\"><svg viewBox=\"0 0 20 20\"><path d=\"M12 4l-6 6 6 6\"/></svg></button><button type=\"button\" aria-label=\"Play\"><svg viewBox=\"0 0 20 20\"><path class=\"ds-fill\" d=\"M6 4v12l10-6z\"/></svg></button><button type=\"button\" aria-label=\"Forward\"><svg viewBox=\"0 0 20 20\"><path d=\"M8 4l6 6-6 6\"/></svg></button><button type=\"button\" aria-label=\"Last move\"><svg viewBox=\"0 0 20 20\"><path d=\"M15 4v12M5 4l6 6-6 6\"/></svg></button></div>",
+      "css": ".ds-controls { display: flex; gap: 0.25rem; } .ds-controls button { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; color: var(--ink, #15171a); background: transparent; border: 1px solid var(--hair, #d3d7cf); border-radius: 0; cursor: pointer; transition: background-color 160ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease; } .ds-controls button:hover { border-color: var(--ink, #15171a); background: var(--sunk, #f0f1ec); } .ds-controls button:focus-visible { outline: 2px solid var(--ink, #15171a); outline-offset: 3px; border-radius: 2px; } .ds-controls button:active { transform: scale(0.96); } .ds-controls svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .ds-controls .ds-fill { fill: currentColor; stroke: none; }"
+    },
+    {
+      "name": "Fig. N judgement",
+      "kind": "custom",
+      "refersTo": "figure-move",
+      "description": "Under a 2 px ink rule: the legend line 'move · mover · depth N' in mono, then each engine's latest recorded score as a centred bar; values never wrap.",
+      "html": "<div class=\"ds-judge\"><p class=\"ds-now\">8…Qxg3# · HorizonNN gen2 · depth 142</p><dl class=\"ds-meters\"><div class=\"ds-meter\"><dt><span class=\"ds-side\">White</span> <span class=\"ds-classic\">HorizonClassic</span></dt><dd><span class=\"ds-bar\"><span class=\"ds-fill ds-b\" style=\"transform: scaleX(1)\"></span></span><span class=\"ds-val\">mate for Black</span></dd></div><div class=\"ds-meter\"><dt><span class=\"ds-side\">Black</span> <span class=\"ds-nn\">HorizonNN gen2</span></dt><dd><span class=\"ds-bar\"><span class=\"ds-fill ds-b\" style=\"transform: scaleX(1)\"></span></span><span class=\"ds-val\">mate for Black</span></dd></div></dl></div>",
+      "css": ".ds-judge { border-top: 2px solid var(--ink, #15171a); padding-top: 0.75rem; max-width: 25rem; } .ds-now { font: 600 0.875rem/1.4 'JetBrains Mono Variable', ui-monospace, monospace; margin: 0 0 0.5rem; color: var(--ink, #15171a); } .ds-meters { margin: 0; display: grid; gap: 0.5rem; } .ds-meter { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: center; gap: 0.75rem; } .ds-meter dt { font: 700 0.875rem/1.25 'Archivo Variable', 'Arial Narrow', sans-serif; font-stretch: 88%; } .ds-side { display: block; font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-3, #5c636c); } .ds-nn { color: var(--nn, #1f56c0); } .ds-classic { color: var(--classic, #b4460f); } .ds-meter dd { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; align-items: center; gap: 0.75rem; } .ds-bar { position: relative; height: 0.7rem; border: 1px solid var(--ink-3, #5c636c); background: var(--sheet, #fafaf7); } .ds-bar::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--ink, #15171a); } .ds-fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; background: var(--ink-3, #5c636c); transform-origin: left; transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-fill.ds-b { left: 0; transform-origin: right; background: var(--ink, #15171a); } .ds-val { font: 600 0.875rem/1.3 'JetBrains Mono Variable', ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; } @media (max-width: 30rem) { .ds-meter { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; } .ds-side { display: inline; margin-left: 0.5em; } }"
+    },
+    {
+      "name": "Story entry",
+      "kind": "card",
+      "refersTo": "margin-note",
+      "description": "An entry under a 2 px ink rule: title, hook, 'Under the hood' with a drawn red chevron, and the red 'Evidence' label. Not a card: no box, no fill.",
+      "html": "<article class=\"ds-story\"><h3>Two characters that hid every header</h3><p>The hook, in plain words for the fan.</p><details><summary>Under the hood</summary><p>The mechanism and the numbers.</p></details><div class=\"ds-evidence\"><p><a href=\"#\">Ledger, row 85</a></p></div></article>",
+      "css": ".ds-story { padding-top: 1rem; border-top: 2px solid var(--ink, #15171a); max-width: 40rem; font: 400 1.125rem/1.62 'Source Serif 4 Variable', Georgia, serif; color: var(--ink, #15171a); } .ds-story h3 { margin: 0 0 0.75rem; font: 760 1.3rem/1.15 'Archivo Variable', 'Arial Narrow', sans-serif; font-stretch: 80%; } .ds-story details { margin-top: 1rem; padding-top: 0.5rem; border-top: 1px solid var(--hair, #d3d7cf); } .ds-story summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font: 650 0.78rem/1 'Archivo Variable', 'Arial Narrow', sans-serif; font-stretch: 90%; text-transform: uppercase; letter-spacing: 0.08em; } .ds-story summary::-webkit-details-marker { display: none; } .ds-story summary::before { content: ''; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--rule, #c0392b); border-bottom: 2px solid var(--rule, #c0392b); transform: rotate(-45deg); transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-story details[open] summary::before { transform: rotate(45deg) translate(-2px, -2px); } .ds-story summary:focus-visible { outline: 2px solid var(--ink, #15171a); outline-offset: 3px; } .ds-evidence { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--hair, #d3d7cf); font-size: 0.875rem; color: var(--ink-2, #464c54); } .ds-evidence p { display: inline; margin: 0; } .ds-evidence::before { content: 'Evidence'; font: 650 0.78rem/1 'Archivo Variable', 'Arial Narrow', sans-serif; font-stretch: 90%; text-transform: uppercase; letter-spacing: 0.08em; color: var(--rule, #c0392b); margin-right: 0.8em; } .ds-evidence a { color: inherit; text-decoration-color: color-mix(in srgb, var(--rule, #c0392b) 70%, transparent); text-underline-offset: 0.2em; }"
+    },
+    {
+      "name": "Contents list",
+      "kind": "nav",
+      "description": "The chapter list as a ruled table of contents: red mono numbers, Archivo titles underlined red on hover.",
+      "html": "<ol class=\"ds-contents\"><li><a href=\"#\"><span class=\"ds-no\">01</span><span class=\"ds-t\">Two engines, one search</span><span class=\"ds-d\">The experiment. One search, two ways of judging a position, so any difference between the engines comes from the judging alone.</span></a></li><li><a href=\"#\"><span class=\"ds-no\">02</span><span class=\"ds-t\">Teaching a program the rules</span><span class=\"ds-d\">Before an engine can play well it has to play legally. The bugs that mattered were found by playing games, not by the tests.</span></a></li></ol>",
+      "css": ".ds-contents { list-style: none; margin: 0; padding: 0; max-width: 26rem; } .ds-contents li { border-top: 1px solid var(--hair, #d3d7cf); } .ds-contents a { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 0.75rem; padding: 0.75rem 0 1rem; text-decoration: none; color: var(--ink, #15171a); } .ds-contents a:focus-visible { outline: 2px solid var(--ink, #15171a); outline-offset: 3px; } .ds-no { font: 600 0.875rem/1.5 'JetBrains Mono Variable', ui-monospace, monospace; color: var(--rule, #c0392b); } .ds-t { font: 760 1.2rem/1.3 'Archivo Variable', 'Arial Narrow', sans-serif; font-stretch: 84%; text-decoration: underline transparent 2px; text-underline-offset: 0.18em; transition: text-decoration-color 160ms ease; } .ds-contents a:hover .ds-t { text-decoration-color: var(--rule, #c0392b); } .ds-d { grid-column: 2; font: 400 0.98rem/1.5 'Source Serif 4 Variable', Georgia, serif; color: var(--ink-2, #464c54); margin-top: 0.25rem; }"
+    },
+    {
+      "name": "Go button",
+      "kind": "button",
+      "refersTo": "button-go",
+      "description": "Ink fill, sheet text, uppercase label: a chapter's close into the next one; the phone's floating jump button shares the form.",
+      "html": "<a class=\"ds-go\" href=\"#\">Read chapter 3</a>",
+      "css": ".ds-go { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.5rem; background: var(--ink, #15171a); color: var(--sheet, #fafaf7); text-decoration: none; border-radius: 0; font: 650 0.78rem/1 'Archivo Variable', 'Arial Narrow', sans-serif; font-stretch: 90%; text-transform: uppercase; letter-spacing: 0.08em; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-go:focus-visible { outline: 2px solid var(--ink, #15171a); outline-offset: 3px; border-radius: 2px; } .ds-go:active { transform: scale(0.96); }"
+    },
+    {
+      "name": "Glossary term",
+      "kind": "chip",
+      "description": "The first use of a term: a button set as the word with a dotted red underline, solid on hover.",
+      "html": "<p class=\"ds-p2\">The net is an <button class=\"ds-term\" type=\"button\">NNUE</button>, updated as pieces move.</p>",
+      "css": ".ds-p2 { font: 400 1.125rem/1.62 'Source Serif 4 Variable', Georgia, serif; color: var(--ink, #15171a); } .ds-term { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: help; text-decoration: underline dotted var(--rule, #c0392b) 1.5px; text-underline-offset: 0.24em; } .ds-term:hover { text-decoration-style: solid; } .ds-term:focus-visible { outline: 2px solid var(--ink, #15171a); outline-offset: 3px; border-radius: 2px; }"
+    },
+    {
+      "name": "Ledger row, arrived",
+      "kind": "custom",
+      "description": "A ledger row a link landed on: red bold number, 1 px ink rules above and below, the gold tint, arriving from 60%. No side stripe.",
+      "html": "<table class=\"ds-ledger\"><thead><tr><th>#</th><th>A vs B</th><th>Elo</th></tr></thead><tbody><tr id=\"ds-row-85\" class=\"ds-arrived\"><td>85</td><td>gen2 vs Classic, equal time 50 ms/move</td><td>+541.1&nbsp;±&nbsp;47.7</td></tr><tr><td>86</td><td>gen2 vs Classic, clock 10&nbsp;s + 0.1&nbsp;s</td><td>+552.1&nbsp;±&nbsp;46.0</td></tr></tbody></table>",
+      "css": ".ds-ledger { border-collapse: collapse; width: 100%; font: 400 0.84rem/1.5 'Source Serif 4 Variable', Georgia, serif; font-variant-numeric: tabular-nums; color: var(--ink, #15171a); } .ds-ledger thead th { border-bottom: 2px solid var(--ink, #15171a); font: 650 0.78rem/1.3 'Archivo Variable', 'Arial Narrow', sans-serif; font-stretch: 90%; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2, #464c54); text-align: left; padding: 0.5em 0.75em 0.5em 0; } .ds-ledger td { border-bottom: 1px solid var(--hair, #d3d7cf); padding: 0.5em 0.75em 0.5em 0; vertical-align: top; } .ds-ledger td:first-child { font: 500 0.8rem/1.6 'JetBrains Mono Variable', ui-monospace, monospace; color: var(--ink-3, #5c636c); } @keyframes ds-arrive-row { from { background-color: color-mix(in srgb, var(--last, #e9c552) 60%, var(--sheet, #fafaf7)); } } .ds-ledger tr.ds-arrived > td { background: color-mix(in srgb, var(--last, #e9c552) 24%, var(--sheet, #fafaf7)); box-shadow: inset 0 1px 0 var(--ink, #15171a), inset 0 -1px 0 var(--ink, #15171a); animation: ds-arrive-row 1.2s cubic-bezier(0.23, 1, 0.32, 1); } .ds-ledger tr.ds-arrived > td:first-child { color: var(--rule, #c0392b); font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Record",
+    "overview": "The site is the project's lab record: a measured experiment, written up, where every claim carries a reference mark that leads to its evidence. Paper and ink: graph paper in the margins, a plain reading sheet with a red margin rule down its left edge, black ink, heavy condensed titles, a serif to read in, and mono only for data and notation. Two engine inks, blue and orange, and nothing else may use them.\n\nIt refuses the dev-tool dark landing page (stat strip, equal cards, terminal costume) that the first version had. The clips keep the video's terminal house style (D47); the site around them doesn't. Dark mode is the night copy: the same sheet under a lamp, from the reader's system setting.\n\nMotion is the record being handled, not decoration: a piece slides along its recorded squares, a score bar eases to its value, the thing a link lands on arrives brighter and settles. One authored moment per visit (the margin rule drawing down the first page).",
+    "keyCharacteristics": [
+      "Graph paper in the margins only; the sheet is plain and never gridded.",
+      "A 2 px red margin rule down the sheet; red is the annotation colour.",
+      "Reference marks `[a]` in red mono, margin notes in the right margin.",
+      "Rules (2 px and 4 px ink, 1 px hair) structure everything; no boxes, no cards.",
+      "Square corners; flat paper; shadow only on what floats over the page.",
+      "Every number comes from the record and links to it."
+    ],
+    "rules": [
+      { "name": "The Engines' Ink Rule", "body": "Blue means HorizonNN and orange means HorizonClassic, beside the name, and nothing else is ever blue or orange.", "section": "colors" },
+      { "name": "The Red Pen Rule", "body": "Red annotates: rules, marks, numbers, labels, underlines. It is never the colour of running text.", "section": "colors" },
+      { "name": "The Arrival Rule", "body": "What a link lands on arrives in the gold tint and settles; the eye finds it by colour and two ink rules, never by a side stripe.", "section": "colors" },
+      { "name": "The Mono Is Data Rule", "body": "JetBrains Mono is for data, notation, reference marks and code; never for headings, running text or decoration.", "section": "typography" },
+      { "name": "The Unbroken Word Rule", "body": "In running text (p, li, td, th, dd, blockquote, figcaption) a word too long for its line (a bare URL, a path) breaks (`overflow-wrap: break-word`) rather than widening the page. Headings never split: a display word is set to fit.", "section": "typography" },
+      { "name": "The Typographer's Quotes Rule", "body": "Markdown-rendered text gets curly quotes and apostrophes, as the chapters get from MDX; code, link targets and raw HTML are left alone, and a ledger cell holding only `\"` is a ditto mark and stays straight. In tables, \"± value\" and \"number unit\" (ms, s, min, h, KB, MB, GB) are joined by no-break spaces and never part.", "section": "typography" },
+      { "name": "The Paper Rule", "body": "Nothing on the sheet is lifted. If it isn't floating over the page, it has no shadow; it has a rule.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do take every number and word from the record (stories.md, games.md, recordings.md, docs/results/). The site adds no claims.",
+      "Do redraw recorded positions only; no chess logic in the site (D5).",
+      "Do keep AA contrast in both themes; `--ink-3` is the faintest text.",
+      "Do keep focus visible: 2 px ink outline, 3 px offset.",
+      "Do make nav and controls at least 44 px (2.75rem); short stacked links at least 24 px.",
+      "Do give every claim a reference mark `[x]` and a margin note that links to its evidence.",
+      "Do keep the graph paper in the margins only. It is deliberate: impeccable's detector flags it as an advisory (`codex-grid-background`), and it stays.",
+      "Do mark an arrival with the gold tint and ink rules."
+    ],
+    "donts": [
+      "Don't put kickers or eyebrow labels above headings; a figure number sits inline in the title, a bank number inline before the h2 text.",
+      "Don't build card grids; lists are ruled.",
+      "Don't put a coloured side stripe on a box, row or callout. The sheet's red margin rule and the source gutter's rule are the record's own lines, not stripes.",
+      "Don't use blue or orange for anything but the engine they name, and never as colour alone.",
+      "Don't use gradient text, glass, or monospace as decoration.",
+      "Don't set running text in red or mono.",
+      "Don't put a grid under text, or a shadow on anything that isn't floating over the page.",
+      "Don't show an empty 16:9 frame for a clip that isn't encoded yet."
+    ]
+  }
+}
