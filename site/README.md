@@ -50,5 +50,5 @@ paths in the copies (`src/lib/repo.ts`), never in the originals.
   list.
 - `scripts/need-node.mjs`, `scripts/copy-evidence.mjs`,
   `scripts/check-links.mjs`: run by `pnpm build`.
-- `scripts/encode-clips.sh` (G22): web-size mp4s and last-frame posters into
+- `scripts/encode-clips.sh` (R6; re-run in G22): web-size mp4s and last-frame posters into
   `public/media/` (gitignored). Until then each clip shows as a titled frame.

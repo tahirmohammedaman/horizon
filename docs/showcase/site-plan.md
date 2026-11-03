@@ -1,6 +1,7 @@
 # The showcase site: plan
 
-Written in G15 (2026-10-30), to be built in G17, extended with Play (G20)
+Written in G15 (2026-10-30), to be built in G17, its clips encoded in R6
+(moved up from G22, 2026-11-03), extended with Play (G20)
 and Download (G21), and published in G22. The user's choices and their
 reasons are D53 and D54. The material is everything else in this folder and
 in `docs/results/`. The site makes it readable; it doesn't add claims of its
