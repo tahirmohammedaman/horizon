@@ -5,11 +5,14 @@ import { story } from "../lib/stories";
 
 interface Props {
   slug: string;
+  /** h2 in a chapter; h3 where the page groups stories under its own h2s. */
+  level?: "h2" | "h3";
 }
 const s = story(Astro.props.slug);
+const H = Astro.props.level ?? "h2";
 ---
 <article class="story" id={s.slug}>
-  <h3><a href={`#${s.slug}`}>{s.title}</a></h3>
+  <H><a href={`#${s.slug}`}>{s.title}</a></H>
   <div class="hook" set:html={s.hook} />
   {s.hood && (
     <details open>

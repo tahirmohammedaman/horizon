@@ -9,16 +9,17 @@ interface Props {
   file?: string;
   n?: number;
   slug?: string;
-  /** Show the section the game sits under (the Games page doesn't need it). */
-  heading?: "h2" | "h3";
+  /** h2 in a chapter; h3 where the page groups games under its own h2s. */
+  level?: "h2" | "h3";
 }
 const { file, n, slug } = Astro.props;
 const g = slug ? gameBySlug(slug) : game(file!, n!);
 const positionNote = g.replays.length ? "final position" : g.fen ? "the starting position" : "";
+const H = Astro.props.level ?? "h2";
 ---
 <article class="game" id={g.slug}>
   <div class="board-col">
-    {g.fen && <Board fen={g.fen} legal={[]} size={360} />}
+    {g.fen && <Board fen={g.fen} legal={[]} size={360} label={`${g.title}: ${positionNote}`} />}
     {positionNote && <span class="caption">{positionNote}</span>}
     {g.replays.length > 0 && (
       <span class="replay">
@@ -27,7 +28,7 @@ const positionNote = g.replays.length ? "final position" : g.fen ? "the starting
     )}
   </div>
   <div class="body">
-    <h3>{g.title}</h3>
+    <H>{g.title}</H>
     <Fragment set:html={g.body} />
   </div>
 </article>

@@ -4,7 +4,7 @@
 // site/scripts/make-replays.sh builds from the same games files.
 
 import { read, slugify } from "./repo";
-import { render } from "./markdown";
+import { render, renderInline } from "./markdown";
 
 export interface GameEntry {
   slug: string;
@@ -18,6 +18,22 @@ export interface GameEntry {
   replays: { number: number; href: string }[];
   /** The position to draw: the last game's final position, or one given here. */
   fen?: string;
+  /** The entry's "For the fan" line, rendered inline, if it has one. */
+  fan?: string;
+}
+
+/** One move of a recorded game, as the engines played it. */
+export interface Ply {
+  /** The move as games.md writes it (SAN, by hand), or the record's long algebraic. */
+  san: string;
+  /** From-square and to-square, from the record (uci). */
+  uci: string;
+  /** The position after the move. */
+  fen: string;
+  /** Who chose it: "book", or the engine's name as the record has it. */
+  mover: string;
+  /** The mover's score in centipawns from White's side (±10000 is mate), or null for book moves. */
+  score: number | null;
 }
 
 export interface GameSection {
@@ -40,6 +56,13 @@ interface Replayed {
   label: string;
   number: number;
   fens: string[];
+  uci: string[];
+  san: string[];
+  evals: (number | null)[];
+  movers: string[];
+  white: string;
+  black: string;
+  result: string;
 }
 
 let replayCache: Replayed[] | null = null;
@@ -53,7 +76,10 @@ function replayed(): Replayed[] {
     // export_games.py escapes "</" as "<\/" inside the script tag.
     const data = JSON.parse(m[1].split("<\/").join("</"));
     replayCache = data.matches.flatMap((match: any) =>
-      match.highlights.map((g: any) => ({ label: match.label, number: g.number, fens: g.fens })),
+      match.highlights.map((g: any) => ({
+        label: match.label, number: g.number, fens: g.fens, uci: g.uci, san: g.san,
+        evals: g.evals, movers: g.movers, white: g.white, black: g.black, result: g.result,
+      })),
     );
   }
   return replayCache!;
@@ -107,7 +133,9 @@ export function gameSections(): GameSection[] {
       replays.push({ number: n, href: `/replays/games.html#${ref.label}/game-${n}` });
       fen = hit.fens[hit.fens.length - 1];
     }
-    current.games.push({ slug, title, section: current.title, body: render(body, { from: FROM }), ...ref, replays, fen });
+    const fanLine = /^- \*\*For the fan:\*\* ([\s\S]*?)(?=\n- |(?![\s\S]))/m.exec(body);
+    const fan = fanLine ? renderInline(fanLine[1].replace(/\s*\n\s*/g, " "), { from: FROM }) : undefined;
+    current.games.push({ slug, title, section: current.title, body: render(body, { from: FROM }), ...ref, replays, fen, fan });
   }
   cache = sections;
   return sections;
@@ -126,4 +154,34 @@ export function gameBySlug(slug: string): GameEntry {
   const g = games().find((x) => x.slug === slug);
   if (!g) throw new Error(`games.md has no entry ${slug} (known: ${games().map((x) => x.slug).join(", ")})`);
   return g;
+}
+
+/** The moves the entry writes out by hand: the book in backticks after "The
+ *  book:", then the paragraph that starts with a move number. Only reading
+ *  text; nothing here knows what a legal move is (D5). */
+function writtenMoves(body: string): string[] {
+  const book = /The book:\s*`([^`]+)`/.exec(body)?.[1] ?? "";
+  const line = /^\d+\.\S[^\n]*(?:\n(?!\n|- )[^\n]*)*/m.exec(body)?.[0] ?? "";
+  return `${book} ${line}`
+    .replace(/[*`]/g, "")
+    .split(/\s+/)
+    .map((t) => t.replace(/^\d+\.(\.\.)?/, ""))
+    .filter((t) => /^[KQRBNa-hO]/.test(t));
+}
+
+/** Every move of one game, for a figure that steps through it. */
+export function plies(label: string, number: number): { plies: Ply[]; start: string; white: string; black: string; result: string } {
+  const g = game(label, number);
+  const r = replayed().find((x) => x.label === label && x.number === number);
+  if (!r) throw new Error(`games.html has no game ${label} ${number}`);
+  const raw = read(FROM).split(/^### /m).find((part) => slugify(part.slice(0, part.indexOf("\n"))) === g.slug) ?? "";
+  const written = writtenMoves(raw);
+  const san = written.length === r.uci.length ? written : r.san;
+  return {
+    start: r.fens[0],
+    white: r.white,
+    black: r.black,
+    result: r.result,
+    plies: r.uci.map((uci, i) => ({ san: san[i], uci, fen: r.fens[i + 1], mover: r.movers[i], score: r.evals[i] })),
+  };
 }

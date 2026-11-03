@@ -8,9 +8,8 @@ export function getStaticPaths() {
 const { rel } = Astro.props;
 const { html, lines, commit } = sourcePage(rel);
 ---
-<Base title={rel} current="Evidence" description={`Source: ${rel}`}>
+<Base title={rel} current="Evidence" trail={[["/evidence/", "Evidence"], [null, "Source"]]} description={`Source: ${rel}`}>
   <div class="wide source">
-    <p class="kicker"><a href="/evidence/">Evidence</a> · source</p>
     <h1 class="mono" style="font-size:1.4rem">{rel}</h1>
     <p class="source-meta">Read-only, as of commit {commit} · {lines} lines · cited by a story, a game or a result on this site.</p>
     <Fragment set:html={html} />

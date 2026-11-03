@@ -90,3 +90,6 @@ toolbox/
 
 # tsc incremental build state
 *.tsbuildinfo
+
+# impeccable live-mode runtime state (site redesign tooling)
+site/.impeccable/live/

@@ -9,7 +9,7 @@ export interface Row {
   value: number;
   /** ± half-width of the 95% interval, if there is one. */
   ci?: number;
-  /** "nn", "classic", "both" (the accent) or "muted"; default "nn". */
+  /** "nn", "classic", "both" (ink: the headline) or "muted"; default "nn". */
   tone?: "nn" | "classic" | "both" | "muted";
   /** Where the number comes from, e.g. "row 85". */
   source: string;
@@ -89,7 +89,7 @@ if (log) {
   for (let t = Math.ceil(min / step) * step; t <= max + 1e-9; t += step) ticks.push(+t.toFixed(6));
 }
 const tickText = (t: number) => (format === "compact" || log ? fmt(t) : fmt(t));
-const colour = (tone: Row["tone"]) => `var(--${tone === "classic" ? "classic" : tone === "both" ? "accent" : tone === "muted" ? "draw" : "nn"})`;
+const colour = (tone: Row["tone"]) => `var(--${tone === "classic" ? "classic" : tone === "both" ? "ink" : tone === "muted" ? "draw" : "nn"})`;
 const zero = !log && min < 0 && max > 0 ? x(0) : null;
 const id = `chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}`;
 ---
@@ -99,19 +99,19 @@ const id = `chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)
     <title id={`${id}-t`}>{title}: {rows.map((r) => `${r.label} ${valueText(r)}`).join("; ")}</title>
     {ticks.map((t) => (
       <g>
-        <line x1={x(t)} x2={x(t)} y1={TOP - 4} y2={H - AXIS + 2} stroke="var(--rule)" stroke-width="1" />
-        <text x={x(t)} y={H - 8} text-anchor="middle" font-size="11" fill="var(--fg-faint)" font-family="var(--mono)">{tickText(t)}</text>
+        <line x1={x(t)} x2={x(t)} y1={TOP - 4} y2={H - AXIS + 2} stroke="var(--hair)" stroke-width="1" />
+        <text x={x(t)} y={H - 8} text-anchor="middle" font-size="11" fill="var(--ink-3)" font-family="var(--mono)">{tickText(t)}</text>
       </g>
     ))}
-    {zero !== null && <line x1={zero} x2={zero} y1={TOP - 4} y2={H - AXIS + 2} stroke="var(--fg-faint)" stroke-width="1.5" />}
+    {zero !== null && <line x1={zero} x2={zero} y1={TOP - 4} y2={H - AXIS + 2} stroke="var(--ink-3)" stroke-width="1.5" />}
     {laid.map((r) => (
       <g class="row">
         {r.groupY !== null && (
-          <text x={0} y={r.groupY! + 17} font-size="12" font-weight="650" fill="var(--fg)" font-family="var(--mono)">{r.group}</text>
+          <text x={0} y={r.groupY! + 17} font-size="12" font-weight="760" fill="var(--ink)" font-family="var(--display)">{r.group}</text>
         )}
         <title>{r.label}: {valueText(r)} ({r.source})</title>
         <rect x={0} y={r.y} width={W} height={ROW} fill="transparent" class="hit" />
-        <text x={LABEL - 10} y={r.y + ROW / 2 + 4} text-anchor="end" font-size="12.5" fill="var(--fg-dim)" font-family="var(--sans)">{r.label}</text>
+        <text x={LABEL - 10} y={r.y + ROW / 2 + 4} text-anchor="end" font-size="12.5" fill="var(--ink-2)" font-family="var(--serif)">{r.label}</text>
         {kind === "bar" ? (
           (() => {
             const base = log ? x(min) : x(Math.max(min, 0));
@@ -120,16 +120,16 @@ const id = `chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)
             return <rect x={left} y={r.y + 7} width={width} height={ROW - 14} rx="3" fill={colour(r.tone)} opacity={r.tone === "muted" ? 0.9 : 1} />;
           })()
         ) : (
-          <circle cx={x(r.value)} cy={r.y + ROW / 2} r="5" fill={colour(r.tone)} stroke="var(--bg-raised)" stroke-width="2" />
+          <circle cx={x(r.value)} cy={r.y + ROW / 2} r="5" fill={colour(r.tone)} stroke="var(--sheet)" stroke-width="2" />
         )}
         {r.ci && (
-          <g stroke="var(--fg)" stroke-width="1.5" opacity="0.75">
+          <g stroke="var(--ink)" stroke-width="1.5" opacity="0.75">
             <line x1={x(r.value - r.ci)} x2={x(r.value + r.ci)} y1={r.y + ROW / 2} y2={r.y + ROW / 2} />
             <line x1={x(r.value - r.ci)} x2={x(r.value - r.ci)} y1={r.y + ROW / 2 - 5} y2={r.y + ROW / 2 + 5} />
             <line x1={x(r.value + r.ci)} x2={x(r.value + r.ci)} y1={r.y + ROW / 2 - 5} y2={r.y + ROW / 2 + 5} />
           </g>
         )}
-        <text x={W - VALUE + 6} y={r.y + ROW / 2 + 4} font-size="12" fill="var(--fg)" font-family="var(--mono)">{valueText(r)}</text>
+        <text x={W - VALUE + 6} y={r.y + ROW / 2 + 4} font-size="12" fill="var(--ink)" font-family="var(--mono)">{valueText(r)}</text>
       </g>
     ))}
   </svg></div>
@@ -150,8 +150,8 @@ const id = `chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)
   /* On a phone the plot keeps a readable size and scrolls inside its frame. */
   .chart .plot { overflow-x: auto; }
   .chart .plot svg { min-width: 34rem; }
-  .chart .row .hit:hover { fill: color-mix(in srgb, var(--fg) 6%, transparent); }
+  .chart .row .hit:hover { fill: color-mix(in srgb, var(--ink) 6%, transparent); }
   .chart .table-view { margin-top: 0.4rem; font-size: 0.85rem; }
-  .chart .table-view summary { cursor: pointer; color: var(--fg-dim); font-family: var(--mono); font-size: 0.78rem; }
+  .chart .table-view summary { cursor: pointer; color: var(--ink-2); font-family: var(--mono); font-size: 0.78rem; }
   .chart .table-view table { margin: 0.6rem 0 0; }
 </style>

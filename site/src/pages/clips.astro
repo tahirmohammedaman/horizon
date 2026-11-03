@@ -9,9 +9,8 @@ const all = clips();
 const intro = read("docs/showcase/recordings.md").split("## The clips")[0].replace(/^# .*\n/, "");
 const introHtml = render(intro, { from: "docs/showcase/recordings.md" });
 ---
-<Base title="Clips" current="Clips" description="Terminal recordings of real runs, filmed headless as they happened.">
+<Base title="Clips" current="Clips" trail={[["/", "Horizon"], [null, "Clips"]]} description="Terminal recordings of real runs, filmed headless as they happened.">
   <div class="wide">
-    <p class="kicker">Filmed as it happened</p>
     <h1>Clips</h1>
     <p class="lede">{all.length} recordings of real runs: training, self-play, matches, bugs on screen. None is a screen capture and none is mocked; each was drawn from a byte-for-byte record of what the program printed, and when.</p>
     {all.map((c) => (
@@ -19,7 +18,7 @@ const introHtml = render(intro, { from: "docs/showcase/recordings.md" });
         {c.video ? (
           <video controls preload="none" playsinline poster={c.poster ?? undefined} src={c.video} />
         ) : (
-          <div class="placeholder" role="img" aria-label={`clip ${c.name}`}><b>{c.name}</b>{c.length} · terminal recording, {c.date}</div>
+          <div class="slip"><span class="tag">Recording</span><span class="name">{c.name}</span><span class="when">{c.length} · filmed {c.date}</span></div>
         )}
         <figcaption>
           <span class="name">{c.name}</span> · {c.date} · {c.length} · <Fragment set:html={c.what} />

@@ -33,6 +33,8 @@ interface Props {
   /** Whose turn it is, so only that side's pieces can be picked up. */
   sideToMove?: "white" | "black";
   size?: number;
+  /** What a screen reader hears; the page says what the position is. */
+  label?: string;
 }
 
 export function Board({
@@ -44,6 +46,7 @@ export function Board({
   check = false,
   sideToMove = "white",
   size = 480,
+  label = "chess board",
 }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [promotion, setPromotion] = useState<{ from: number; to: number; options: LegalMove[] } | null>(
@@ -126,7 +129,7 @@ export function Board({
         height={size}
         className="board"
         role="img"
-        aria-label="chess board"
+        aria-label={label}
       >
         {Array.from({ length: 64 }, (_, index) => {
           const { x, y } = position(index);
@@ -139,6 +142,7 @@ export function Board({
               width={square}
               height={square}
               fill={light ? LIGHT : DARK}
+              className={light ? "sq-l" : "sq-d"}
             />
           );
         })}
@@ -152,6 +156,7 @@ export function Board({
               height={square}
               fill="#f2d16b"
               opacity={0.45}
+              className="last"
             />
           ),
         )}
@@ -206,7 +211,7 @@ export function Board({
           if (!piece) return null;
           const { x, y } = position(index);
           return (
-            <g key={`p-${index}`} transform={`translate(${x},${y})`}>
+            <g key={`p-${index}`} className="pc" data-sq={index} transform={`translate(${x},${y})`}>
               <Piece piece={piece} size={square} />
             </g>
           );
@@ -249,6 +254,7 @@ export function Board({
                 x={square * 0.08}
                 y={n * square + square * 0.26}
                 fill={rankOnLight ? DARK : LIGHT}
+                className={rankOnLight ? "co-d" : "co-l"}
               >
                 {String(rankIndex + 1)}
               </text>
@@ -256,6 +262,7 @@ export function Board({
                 x={n * square + square * 0.8}
                 y={size - square * 0.08}
                 fill={fileOnLight ? DARK : LIGHT}
+                className={fileOnLight ? "co-d" : "co-l"}
               >
                 {"abcdefgh"[fileIndex]}
               </text>

@@ -13,9 +13,8 @@ const html = renderResult(rel);
 const title = /^# (.*)$/m.exec(html.replace(/<[^>]+>/g, ""))?.[1] ?? rel;
 const name = rel.slice("docs/results/".length);
 ---
-<Base title={name} current="Evidence">
+<Base title={name} current="Evidence" trail={[["/evidence/", "Evidence"], [null, `results/${name}`]]}>
   <div class="wide doc">
-    <p class="kicker"><a href="/evidence/">Evidence</a> · results/{name}</p>
     <Fragment set:html={html} />
   </div>
 </Base>

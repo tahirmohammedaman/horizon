@@ -18,9 +18,8 @@ function path(f: string) {
 }
 const href = (f: string) => `/evidence/results/${f.slice("docs/results/".length)}`;
 ---
-<Base title="Evidence" current="Evidence" description="The project's results record: every match, training run and dataset, with the raw logs.">
+<Base title="Evidence" current="Evidence" trail={[["/", "Horizon"], [null, "Evidence"]]} description="The project's results record: every match, training run and dataset, with the raw logs.">
   <div class="wide doc">
-    <p class="kicker">The record behind every number</p>
     <h1>Evidence</h1>
     <p class="lede">The repository is private, so the site carries its own evidence: the results record as it is kept in the project, every raw log and games file it cites, and the source files the stories point at. Local paths are replaced with <code>&lt;repo&gt;</code> and <code>&lt;home&gt;</code> in the copies; nothing else is changed.</p>
     <h2>The record</h2>

@@ -1,25 +1,35 @@
 ---
-// Every page: the top bar, the footer, the house style.
+// Every page: the running head, the sheet with its margins, the footer
+// (D57: the site as the project's lab record).
 import "../styles/site.css";
 import { commit } from "../lib/repo";
+// The two faces the first screen sets in, fetched before the CSS asks.
+import archivo from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import serif from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2?url";
 
 interface Props {
   title: string;
   description?: string;
   /** The nav entry to mark as current. */
   current?: string;
+  /** Where the page sits, read left to right: [href or null, label]. */
+  trail?: [string | null, string][];
 }
 
-const { title, description = "Two chess engines, one search: how a handcrafted evaluation and a neural net compare, told with the evidence.", current } = Astro.props;
-const nav = [
+const { title, description = "Two chess engines, one search: how a handcrafted evaluation and a neural net compare, told with the evidence.", current, trail } = Astro.props;
+const nav: [string, string][] = [
   ["/chapters/", "Chapters"],
+  ["/stories/", "Stories"],
   ["/games/", "Games"],
-  ["/clips/", "Clips"],
   ["/evidence/", "Evidence"],
+];
+const more: [string, string][] = [
+  ["/clips/", "Clips"],
   ["/decisions/", "Decisions"],
   ["/method/", "Method"],
 ];
 const fullTitle = title === "Horizon" ? "Horizon: two chess engines, one search" : `${title} · Horizon`;
+const hasNotes = Astro.slots.has("notes");
 ---
 <!doctype html>
 <html lang="en">
@@ -28,32 +38,66 @@ const fullTitle = title === "Horizon" ? "Horizon: two chess engines, one search"
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121614" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip" href="#main">Skip to the content</a>
-    <header class="topbar">
+    <header class="masthead">
       <nav aria-label="Site">
-        <a class="brand" href="/">horizon<span>_</span></a>
+        <a class="brand" href="/">Horizon <span class="sub">a record of two chess engines</span></a>
         {nav.map(([href, label]) => (
           <a href={href} aria-current={current === label ? "page" : undefined}>{label}</a>
         ))}
       </nav>
     </header>
-    <main id="main">
-      <slot />
-    </main>
+    <div class="frame">
+      <main id="main" class="sheet">
+        {trail && trail.length > 0 && (
+          <nav class="trail" aria-label="Breadcrumb">
+            {trail.map(([href, label], i) => (
+              <>{i > 0 && <span class="sep" aria-hidden="true">/</span>}{href ? <a href={href}>{label}</a> : <span aria-current="page">{label}</span>}</>
+            ))}
+          </nav>
+        )}
+        <slot />
+      </main>
+      {hasNotes && (
+        <aside class="margin-notes" aria-label="Notes">
+          <slot name="notes" />
+        </aside>
+      )}
+    </div>
     <footer class="site">
-      <div class="wide">
-        <span>Horizon · MIT licence · built from commit <span class="mono">{commit()}</span></span>
-        <span>Every number here links to the measurement behind it. <a href="/method/">How this site was kept honest</a></span>
+      <div class="inner">
+        <p>Every number on this site links to the measurement behind it. <a href="/method/">How the record was kept</a></p>
+        <nav aria-label="More">
+          {more.map(([href, label]) => <a href={href} aria-current={current === label ? "page" : undefined}>{label}</a>)}
+        </nav>
+        <p class="colophon">Horizon · MIT licence · built from commit <span class="mono">{commit()}</span></p>
       </div>
     </footer>
     <script is:inline>
-      // "Under the hood" starts open on wide screens and closed on phones
-      // (the author's choice, G17); without JavaScript it stays open.
-      if (matchMedia("(max-width: 40rem)").matches)
-        for (const d of document.querySelectorAll(".story details")) d.open = false;
+      // "Under the hood" starts closed (the author's choice, 2026-11-03) and
+      // stays as the reader leaves it for the session; without JavaScript
+      // every one stays open.
+      (() => {
+        let opened = [];
+        try { opened = JSON.parse(sessionStorage.getItem("hood") || "[]"); } catch {}
+        for (const d of document.querySelectorAll(".story details")) {
+          const id = d.closest(".story")?.id;
+          d.open = opened.includes(id);
+          d.addEventListener("toggle", () => {
+            opened = opened.filter((x) => x !== id);
+            if (d.open) opened.push(id);
+            try { sessionStorage.setItem("hood", JSON.stringify(opened)); } catch {}
+          });
+        }
+      })();
     </script>
   </body>
 </html>

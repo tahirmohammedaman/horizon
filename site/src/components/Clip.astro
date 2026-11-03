@@ -14,9 +14,10 @@ const c = clip(Astro.props.name);
   {c.video ? (
     <video controls preload="none" playsinline poster={c.poster ?? undefined} src={c.video} />
   ) : (
-    <div class="placeholder" role="img" aria-label={`clip ${c.name}`}>
-      <b>{c.name}</b>
-      {c.length} · terminal recording, {c.date}
+    <div class="slip">
+      <span class="tag">Recording</span>
+      <span class="name">{c.name}</span>
+      <span class="when">{c.length} · filmed {c.date} · the video joins the site before it is published</span>
     </div>
   )}
   <figcaption>

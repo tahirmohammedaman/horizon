@@ -15,15 +15,14 @@ const prev = chapters[i - 1];
 const next = chapters[i + 1];
 const { Content } = c;
 ---
-<Base title={c.title} description={c.blurb} current="Chapters">
+<Base title={c.title} description={c.blurb} current="Chapters" trail={[["/", "Horizon"], ["/chapters/", "Chapters"], [null, `Chapter ${c.n}`]]}>
   <article class="prose">
-    <p class="kicker">Chapter {c.n}</p>
     <h1>{c.title}</h1>
     <p class="lede">{c.blurb}</p>
     <Content />
     <nav class="chapter-nav" aria-label="Chapters">
-      {prev && <a href={`/chapters/${prev.slug}/`}>◂ {prev.n}. {prev.title}</a>}
-      {next && <a class="next" href={`/chapters/${next.slug}/`}>{next.n}. {next.title} ▸</a>}
+      {prev && <a href={`/chapters/${prev.slug}/`}><span class="dir">Previous · chapter {prev.n}</span><span class="t">{prev.title}</span></a>}
+      {next && <a class="next" href={`/chapters/${next.slug}/`}><span class="dir">Next · chapter {next.n}</span><span class="t">{next.title}</span></a>}
     </nav>
   </article>
 </Base>

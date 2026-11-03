@@ -7,9 +7,8 @@ import { renderDecision } from "../lib/evidence";
 const intro = render(decisionsIntro(), { from: "docs/showcase/decisions.md" });
 const list = decisions();
 ---
-<Base title="Decisions" current="Decisions" description="Why Horizon is built the way it is: the cited entries of the project's decision log.">
+<Base title="Decisions" current="Decisions" trail={[["/", "Horizon"], [null, "Decisions"]]} description="Why Horizon is built the way it is: the cited entries of the project's decision log.">
   <div class="prose doc">
-    <p class="kicker">The decision log</p>
     <h1>Decisions</h1>
     <Fragment set:html={intro} />
     <nav aria-label="Decisions"><ul class="filelist">{list.map((d) => <li><a href={`#d${d.n}`}>D{d.n}</a> {d.title}</li>)}</ul></nav>

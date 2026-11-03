@@ -1,0 +1,20 @@
+---
+// The chapter list, as a ruled table of contents: number, title, blurb.
+import { chapters } from "../lib/chapters";
+
+interface Props {
+  /** Leave out the blurbs, for a short list. */
+  short?: boolean;
+}
+---
+<ol class="contents">
+  {chapters.map((c) => (
+    <li>
+      <a href={`/chapters/${c.slug}/`}>
+        <span class="no">{String(c.n).padStart(2, "0")}</span>
+        <span class="t">{c.title}</span>
+        {!Astro.props.short && <span class="d">{c.blurb}</span>}
+      </a>
+    </li>
+  ))}
+</ol>

@@ -5,23 +5,22 @@ import { gameSections } from "../lib/games";
 
 const sections = gameSections();
 ---
-<Base title="Games" current="Games" description="Every game the project wrote about, checked by hand against the recorded moves, with its board and a replay.">
+<Base title="Games" current="Games" trail={[["/", "Horizon"], [null, "Games"]]} description="Every game the project wrote about, checked by hand against the recorded moves, with its board and a replay.">
   <div class="prose">
-    <p class="kicker">Checked by hand</p>
     <h1>Games worth showing</h1>
     <Fragment set:html={sections[0].intro} />
     <p>Every game here can be replayed move by move, with both engines' scores, on <a href="/replays/games.html">the replay page</a>.</p>
     {sections[0].games.length > 0 && (
       <section>
         <h2>gen0 against HorizonClassic</h2>
-        {sections[0].games.map((g) => <Game slug={g.slug} />)}
+        {sections[0].games.map((g) => <Game slug={g.slug} level="h3" />)}
       </section>
     )}
     {sections.slice(1).map((s) => (
       <section>
         <h2>{s.title}</h2>
         <Fragment set:html={s.intro} />
-        {s.games.map((g) => <Game slug={g.slug} />)}
+        {s.games.map((g) => <Game slug={g.slug} level="h3" />)}
       </section>
     ))}
   </div>
