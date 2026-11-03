@@ -1,0 +1,33 @@
+# Site redesign R5 (2026-11-03): Lighthouse 12.2.1, Edge headless, against astro preview (localhost:4322), on 05a471c (R5's last site commit).
+# columns: page, form factor, performance, accessibility, best-practices, seo, LCP, CLS, TBT, total bytes, failing a11y audits
+# Single runs; run-to-run spread was not measured. 14 page types; the 404 page (HTTP 404) produced no report and is not recorded.
+# A mid-phase run (after the finish review's fixes, before the critique's fixes) read within 1 point everywhere: ch9 97, stories 92, method 96 then; the rest equal.
+# Bytes are mostly fonts: 254 KB on every page (Archivo, Source Serif 4, JetBrains Mono, latin), plus the Source Serif italic (131 KB) where italics appear and its Greek subset (50 KB) on the ledger and Decisions. Subsetting not done (D57 R5 note).
+home mobile 97 100 100 100 LCP 2.6 s CLS 0 TBT 0 ms bytes 279841
+home desktop 100 100 100 100 LCP 0.5 s CLS 0.021 TBT 0 ms bytes 279841
+chapters mobile 97 100 100 100 LCP 2.6 s CLS 0 TBT 0 ms bytes 272880
+chapters desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 272880
+ch9 mobile 96 100 100 100 LCP 2.7 s CLS 0 TBT 0 ms bytes 286420
+ch9 desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 286420
+ch7 mobile 89 100 100 100 LCP 3.3 s CLS 0 TBT 0 ms bytes 443544
+ch7 desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 443544
+ch2 mobile 92 100 100 100 LCP 3.2 s CLS 0 TBT 0 ms bytes 410666
+ch2 desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 410666
+stories mobile 91 100 100 100 LCP 3.3 s CLS 0 TBT 0 ms bytes 433170
+stories desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 433170
+games mobile 88 100 100 100 LCP 3.5 s CLS 0 TBT 0 ms bytes 447171
+games desktop 100 100 100 100 LCP 0.7 s CLS 0 TBT 0 ms bytes 447171
+clips mobile 98 100 100 100 LCP 2.4 s CLS 0 TBT 0 ms bytes 280702
+clips desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 280702
+evidence mobile 98 100 100 100 LCP 2.4 s CLS 0 TBT 0 ms bytes 280144
+evidence desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 280144
+ledger mobile 88 100 100 100 LCP 3.5 s CLS 0 TBT 0 ms bytes 463659
+ledger desktop 100 100 100 100 LCP 0.7 s CLS 0 TBT 0 ms bytes 463659
+study mobile 92 100 100 100 LCP 3.2 s CLS 0 TBT 0 ms bytes 404859
+study desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 404859
+decisions mobile 86 100 100 100 LCP 3.6 s CLS 0 TBT 0 ms bytes 494083
+decisions desktop 100 100 100 100 LCP 0.7 s CLS 0 TBT 0 ms bytes 494083
+method mobile 95 100 100 100 LCP 2.9 s CLS 0 TBT 0 ms bytes 325572
+method desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 325572
+source mobile 98 100 100 100 LCP 2.4 s CLS 0.006 TBT 0 ms bytes 270760
+source desktop 100 100 100 100 LCP 0.5 s CLS 0.003 TBT 0 ms bytes 270760

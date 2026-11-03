@@ -142,7 +142,85 @@ mate.
     "Cited in" links (now 24 px and spaced), two decision tables whose
     cells had no headers, and code drawn at 10.75 px.
 
+- **R5, motion, polish and the finish review** (2026-11-03). This was
+  mostly the designer's work. The author made one call: the redesign's
+  own story stays here, off the site.
+  - **The board that went back in time.** Fig. 1 slides a piece when you
+    take a single step. The slide scheduled its own redraw for 400 ms
+    later, and nothing cancelled it. Step once, then jump to the last move
+    inside those 400 ms, and the board showed the position after the
+    first move under the caption of the mate. This was reproduced in Edge
+    before the fix. Now a new step finishes the slide in flight first.
+    A held arrow key steps without sliding at all.
+  - **Arrivals.** Anything a link lands on (a ledger row, a margin note, a
+    decision, a cited line of source) arrives bright and settles to its
+    tint over 1.2 s. With reduced motion on, that colour change stays.
+    Only movement goes: the old rule had switched off every transition,
+    the arrivals included.
+  - **The finish review.** A fresh reviewer agent judged the build against
+    the direction contract. Its first verdict was "not ready to judge": one
+    of the screenshots it was given had a sticky header stitched into the
+    middle of a figure. With the screenshots retaken, it said "ship after
+    fixes" and listed eight:
+    - Fig. 1's score legend sat at y 885 of a 900 px window, so stepping
+      changed a score nobody could see. It now follows the board.
+    - "Fig. 1" was a label above the heading. It now opens the title line.
+    - Text selection was the net's blue. It now uses the last-move tint.
+    - On a phone the ledger cut off its Elo column. Each row is now a
+      record.
+    - The arrived row had a red side stripe. It now has ink rules above
+      and below.
+    - Study pages had a three-line display title over a full-width lede.
+      The title is smaller and balanced, and the lede sits at the measure.
+    - Values wrapped mid-number ("+552.1 ± / 46.0"). They now stay whole.
+    - One finding was withdrawn: the floating button covering text as the
+      page scrolls.
+
+    Its check found one regression of the fixes: "Fig. 9.3" at 8 px on a
+    phone. That was fixed too.
+  - **Depth 245.** The legend now shows each move's recorded search
+    depth. In game 352, once the engines see the mate, the depths jump
+    from 12 to 82, 84, 245 and 142 on a 5,000-node budget. That is the
+    record, from before the mate-stop fix (D55), so it stays as recorded.
+  - **The critique again.** Two isolated agents, scoped as in R1 (home
+    and chapter 9), scored the site **26/36, up from 19/36**. The jumps
+    were in consistency, recognition, error recovery and help. They found:
+    - Fig. 9.1 on a phone: its eight bars ran off the edge of a sideways
+      scroll and looked the same length. Charts now draw as rows on a
+      narrow sheet.
+    - At night the score meters swapped meaning. They now use the
+      pieces' colours.
+    - The running head pushed every page 6 px sideways on a 375 px phone,
+      and 60 px at 320. It now fits.
+    - The 20 × 14 px reference marks now tap at 28 × 26 px.
+    - Rail numbers skipped clips. Every numbered figure is now listed.
+    - Open, and the author's call: the home page's first screen speaks
+      to the engineer (ratings before a board on a phone), and the
+      step-through opens on ten book moves.
+  - **Quotes.** Text from the record now gets curly quotes, as the
+    chapters did: 285 opening double quotes and 285 closing on the built
+    site. The rule had to learn two things the hard way. A quote right
+    after a code span closes ("`bestmove`" then a quote). And a ledger
+    cell holding only " is a ditto mark, so it stays straight.
+  - **Fonts.** Fonts are 254 to 434 KB of every page. Subsetting them is
+    the obvious lever, but it needs a new tool. Adobe's own licence for
+    Source Serif also reserves the name "Source" for modified versions.
+    That is left for the author (D57).
+  - **Lighthouse** (one run each, simulated mobile, 14 page types):
+    - Clips, Evidence and source 98; home and Chapters 97; chapter 9 96;
+      Method 95.
+    - Study and chapter 2 92; Stories 91; chapter 7 89; Games and the
+      ledger 88; Decisions 86.
+    - Accessibility, best practices and SEO 100 on every page, CLS at most
+      0.021.
+    - Performance is where R4 left it. The fonts set the slow pages' LCP
+      (3.2 to 3.6 s).
+
 **Evidence.**
+- R5: the commits from `c1f6a8e` (motion) to
+  `fix(site): the nav fits a 320 px phone…`; the critique snapshot
+  `site/.impeccable/critique/2026-11-03T13-54-07Z__src-pages-index-astro.md`;
+  `docs/results/raw/site-r5-lighthouse.txt`.
 - Screenshots in this folder.
 - R4: `docs/results/raw/site-r4-lighthouse.txt`; the commit
   `feat(site): the record's own pages: rows, appendix, decisions, source (R4)`
@@ -168,6 +246,7 @@ mate.
 | `before/r3-*` | the reference pages before R3 (commit `5748cd9`): Stories, Games (top, an entry, phone) and Clips at desktop width, and a broken address (Astro preview's own fallback; the site had no 404 page) |
 | `after/r3-*` | R3's pages: Stories, Games, Clips and the 404 at desktop and phone width in both themes; a story with its "Told in"; Fig. G.1; the Games page in full; a chapter's clips; `r3-clip-film-test-*`, the film frame with one clip encoded for the test (the media was removed again; G22 encodes the real ones) |
 | `before/r4-*` | the record's pages before R4 (commit `024d4cd`, taken from a dev server, whose toolbar shows at the foot): Evidence (top and full), the ledger (top, at row 85, phone), Decisions (desktop, phone), Method, a study, the Clips page's code block in dark |
+| `before/r5-*`, `after/r5-*` | the same views before R5 (commit `93d42eb`, built in a worktree and served statically) and after: home at 1440 px in light, and in dark stepped to 6.axb6; the ledger at row 85 on a phone and on a desktop; the comparison study; chapter 9's Fig. 9.1 chart, its game figure's meters and its jump sheet on a phone; Games at 375 px (the nav); Evidence's sections in dark |
 | `after/r4-*` | R4's pages: Evidence (top in both themes, phone, the studies, the G14 files at desktop and phone width); the ledger at row 58 in both themes and at row 85 on a phone in both themes; Decisions (top, D44 arrived at, phone, D26's table on a phone in dark); Method; a source page at its cited line 87, in dark and on a phone; the Clips code block in dark |
 
 **A correction to the mockups.** Directions A and B show game 820's moves.

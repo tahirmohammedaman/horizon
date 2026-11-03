@@ -93,3 +93,5 @@ toolbox/
 
 # impeccable live-mode runtime state (site redesign tooling)
 site/.impeccable/live/
+# screenshots made for the finish reviewer and critique (working material; the kept ones are in docs/showcase/redesign/)
+site/.impeccable/review/
