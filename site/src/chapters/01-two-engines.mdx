@@ -1,0 +1,61 @@
+---
+n: 1
+slug: two-engines-one-search
+title: Two engines, one search
+blurb: The experiment. One search, two ways of judging a position, so any difference between the engines comes from the judging alone.
+---
+import Clip from "../components/Clip.astro";
+
+A chess engine does two things. It **searches**: it looks ahead through
+moves and replies, millions of positions a second, deciding which lines are
+worth following. And it **evaluates**: at the end of each line it looks at
+the position and puts a number on it. "White is a pawn and a half better."
+The search is only as good as those numbers.
+
+Horizon is two engines built to be compared. They share one search,
+written once in C++, line for line the same. They differ only in the
+evaluation:
+
+- **HorizonClassic** judges a position the way a chess player would
+  explain it: material, where the pieces stand, pawn structure, king
+  safety, mobility. Each term was written by hand, and its weights were
+  then tuned by playing games.
+- **HorizonNN** judges it with a small neural network (an NNUE, the kind
+  every top engine now uses). Nobody told it what a passed pawn is. It
+  learned from positions scored by Stockfish, and then from millions of
+  games against itself.
+
+Because everything else is identical, every point between them is the
+evaluation's doing. That is the experiment, and this site is its record:
+what was built, what went wrong, what was measured, and the games that came
+out of it.
+
+<Clip name="g14-movetime-live" caption="The final comparison, live: HorizonNN (gen2) against HorizonClassic, 50 milliseconds a move, seven games at a time." />
+
+## What the numbers mean
+
+Strength in chess is measured in **Elo**. The scale is defined by results:
+a player 100 points stronger is expected to score about 64%, 200 points
+about 76%, 400 points about 91%. So when this site says HorizonNN is **541
+Elo** stronger than HorizonClassic at equal time, it means a score of
+**95.8%**: in 1,000 games, 940 wins, 35 draws and 25 losses. Every Elo
+figure carries its 95% error bar (± 48 there), because a match is a sample
+and could have come out a little differently.
+
+An Elo gap between two engines says how they fare against each other. To
+say how strong they are in the world, they have to play someone with a
+known rating. Both played Stockfish 19 set to fixed public ratings, which
+places **HorizonNN at about 3198** and **HorizonClassic at about 2800** on
+the CCRL Blitz list (chapter 8). The top humans are rated below 2900 on a
+different scale. These numbers carry a shared ±100 uncertainty from the
+reference itself, and the site says so wherever they appear.
+
+## How to read this site
+
+Each chapter is a run of short stories, in the order things happened. Every
+story starts with what happened, in plain words. Under it, **Under the
+hood** gives the mechanism and the numbers for readers who want them. At
+the foot is the **evidence**: the measurement, log, game or source file
+the story rests on. Nothing here is a reconstruction from memory. The
+stories were written down as they happened, and every number links to the
+record it came from.

@@ -1,0 +1,43 @@
+---
+import Base from "../../layouts/Base.astro";
+import { render } from "../../lib/markdown";
+import { read } from "../../lib/repo";
+import { resultsFiles, resultsPages } from "../../lib/evidence";
+
+const readme = render(read("docs/results/README.md"), { from: "docs/results/README.md" });
+const pages = resultsPages();
+const files = resultsFiles();
+const groups = new Map<string, string[]>();
+for (const f of files) {
+  const dir = path(f);
+  groups.set(dir, [...(groups.get(dir) ?? []), f]);
+}
+function path(f: string) {
+  const rest = f.slice("docs/results/".length);
+  return rest.includes("/") ? rest.slice(0, rest.lastIndexOf("/")) : ".";
+}
+const href = (f: string) => `/evidence/results/${f.slice("docs/results/".length)}`;
+---
+<Base title="Evidence" current="Evidence" description="The project's results record: every match, training run and dataset, with the raw logs.">
+  <div class="wide doc">
+    <p class="kicker">The record behind every number</p>
+    <h1>Evidence</h1>
+    <p class="lede">The repository is private, so the site carries its own evidence: the results record as it is kept in the project, every raw log and games file it cites, and the source files the stories point at. Local paths are replaced with <code>&lt;repo&gt;</code> and <code>&lt;home&gt;</code> in the copies; nothing else is changed.</p>
+    <h2>The record</h2>
+    <ul>
+      {pages.map((rel) => (
+        <li><a href={`/evidence/results/${rel.slice(13, -3)}/`}>{rel.slice(13)}</a></li>
+      ))}
+    </ul>
+    <h2>Raw files</h2>
+    <p class="dim">Logs and scripts open as text; <code>.jsonl.gz</code> files are the games, one JSON line per game; the <code>.html</code> pages are self-contained replays.</p>
+    {[...groups].map(([dir, list]) => (
+      <>
+        <h3 class="mono" id={`files-${dir === "." ? "top" : dir.replace(/\//g, "-")}`}>results/{dir === "." ? "" : dir + "/"} <span class="dim">({list.length})</span></h3>
+        <ul class="filelist">{list.map((f) => <li><a href={href(f)}>{f.slice(f.lastIndexOf("/") + 1)}</a></li>)}</ul>
+      </>
+    ))}
+    <h2>The results README</h2>
+    <Fragment set:html={readme} />
+  </div>
+</Base>

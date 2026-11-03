@@ -1,0 +1,46 @@
+---
+n: 4
+slug: how-do-you-know-its-better
+title: How do you know it's better?
+blurb: Every change to an engine is a bet. The referee that settles it has to be fair, fast, and checked as carefully as the engine.
+---
+import Story from "../components/Story.astro";
+import Clip from "../components/Clip.astro";
+
+You can't tell whether a change makes an engine stronger by looking at a
+few games. A change worth 10 Elo moves the expected score from 50% to
+about 51.4%, far below the noise of a short match. The only way to know is
+to play many games, and to play them fairly.
+
+Horizon plays its test games in **pairs**: the same opening twice, each
+engine taking White once, so a lucky or unlucky opening counts for both
+sides equally. A pair can end five ways for the engine under test: lost
+both, lost one and drew one, won one and lost one (or drew both), drew one
+and won one, won both. The statistics count those five outcomes rather
+than single games. This is the **pentanomial** model, and it keeps the
+error bars on this site honest: two games from the same opening aren't
+independent, and counting them as if they were would make the bars too
+narrow.
+
+The test that decides is the **SPRT** (sequential probability ratio test).
+It keeps a running score of the evidence and stops as soon as the evidence
+is strong enough either way.
+
+<Story slug="stopping-as-soon-as-you-know" />
+
+<Clip name="g11-sprt-live" caption="An SPRT deciding live: gen1 against gen0, 14 games at a time. The test stops when the evidence line crosses its bound." />
+
+<Story slug="exactly-50-the-experiment-that-measured-nothing" />
+
+<Story slug="random-openings-arent-fair" />
+
+<Story slug="testing-the-testers" />
+
+<Story slug="throwing-away-the-evidence-to-report-it" />
+
+The referee is not the only thing that can lose evidence. So can the
+record kept about it.
+
+<Story slug="the-logs-that-were-wiped-overnight" />
+
+<Story slug="the-draws-that-were-really-a-win-and-a-loss" />

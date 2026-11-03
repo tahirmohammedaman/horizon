@@ -1,0 +1,16 @@
+---
+import Base from "../../layouts/Base.astro";
+import { chapters } from "../../lib/chapters";
+---
+<Base title="Chapters" current="Chapters">
+  <div class="wide">
+    <p class="kicker">The story, in order</p>
+    <h1>Chapters</h1>
+    <p class="lede">From teaching a program the rules to a neural net that beat its handcrafted twin by 541 Elo, and the road not taken.</p>
+    <ol class="cards">
+      {chapters.map((c) => (
+        <li><a href={`/chapters/${c.slug}/`}><span class="n">Chapter {c.n}</span><span class="t">{c.title}</span><span class="d">{c.blurb}</span></a></li>
+      ))}
+    </ol>
+  </div>
+</Base>

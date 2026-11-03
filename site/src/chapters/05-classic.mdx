@@ -1,0 +1,51 @@
+---
+n: 5
+slug: what-a-chess-player-knows
+title: What a chess player knows (HorizonClassic)
+blurb: The handcrafted evaluation, built one idea at a time, each one kept only if games said so. Then tuned, which worked less well than expected.
+---
+import Story from "../components/Story.astro";
+import Chart from "../components/Chart.astro";
+
+Until this point the engine knew one thing about a position: the material.
+A queen is worth nine pawns, a rook five, and so on. Everything else a
+chess player knows (good squares, weak pawns, a safe king) had to be
+written down as numbers, one idea at a time, and each idea had to win
+games before it stayed.
+
+<Chart
+  title="Building HorizonClassic, one idea at a time"
+  rows={[
+    { label: "where pieces belong", value: 337.1, ci: 45.5, source: "row 11", group: "M7: each idea against the version before it" },
+    { label: "mobility, bishops, rooks, outposts", value: 147.9, ci: 29.1, source: "row 12" },
+    { label: "pawn structure", value: 44.6, ci: 16.5, source: "row 13" },
+    { label: "king safety, first try", value: -255, ci: 40, tone: "classic", source: "row 14" },
+    { label: "king safety, fixed", value: 50.5, ci: 17.6, source: "row 15" },
+    { label: "tuning, at half strength", value: 38.0, ci: 15.1, decimals: 1, source: "row 30", group: "M9: tuning, then new ideas" },
+    { label: "threats", value: 53.4, ci: 18.0, source: "row 40" },
+    { label: "passed pawns", value: 41.7, ci: 15.8, source: "row 43" },
+    { label: "M9 against its untuned start", value: 112.6, ci: 8.1, tone: "both", source: "row 44", group: "The milestone gate" },
+  ]}
+  unit=" Elo"
+  caption="Elo with its 95% interval, each measured at 20,000 nodes a move against the version just before it, so the bars don't simply add up. King safety's first try lost 255; once its two bugs were fixed it gained 50.5."
+/>
+
+<Story slug="knowing-where-pieces-belong-is-worth-337-elo" />
+
+<Story slug="king-safety-made-it-255-elo-worse" />
+
+Writing the ideas down is half the work; the other half is the numbers
+inside them. How much is a rook on an open file worth? Rather than guess,
+an engine can **tune**: fit its numbers so that its evaluation predicts
+the results of real games as well as possible. That turned out to be the
+hard part.
+
+<Story slug="the-tuner-that-believed-a-hundred-positions" />
+
+<Story slug="the-number-that-looked-like-a-bug-and-won" />
+
+<Story slug="the-bitboard-nobody-read" />
+
+By the end, every idea HorizonClassic holds had been checked by games, and
+the engine was later measured at about **2800** on the CCRL Blitz scale
+(chapter 8). It was the opponent the neural net had to beat.

@@ -1,0 +1,29 @@
+---
+import Base from "../../layouts/Base.astro";
+import { chapters } from "../../lib/chapters";
+
+export function getStaticPaths() {
+  return chapters.map((c, i) => ({
+    params: { slug: c.slug },
+    props: { i },
+  }));
+}
+
+const { i } = Astro.props;
+const c = chapters[i];
+const prev = chapters[i - 1];
+const next = chapters[i + 1];
+const { Content } = c;
+---
+<Base title={c.title} description={c.blurb} current="Chapters">
+  <article class="prose">
+    <p class="kicker">Chapter {c.n}</p>
+    <h1>{c.title}</h1>
+    <p class="lede">{c.blurb}</p>
+    <Content />
+    <nav class="chapter-nav" aria-label="Chapters">
+      {prev && <a href={`/chapters/${prev.slug}/`}>◂ {prev.n}. {prev.title}</a>}
+      {next && <a class="next" href={`/chapters/${next.slug}/`}>{next.n}. {next.title} ▸</a>}
+    </nav>
+  </article>
+</Base>

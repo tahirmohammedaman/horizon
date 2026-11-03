@@ -1,0 +1,24 @@
+---
+// A position, drawn by the local app's own board component (web/src/board),
+// rendered to static SVG at build time. It reads only the placement field of
+// the FEN: no rules are involved in drawing a board (D5).
+import { Board } from "../../../web/src/board/Board";
+
+interface Props {
+  fen: string;
+  caption?: string;
+  flip?: boolean;
+  lastMove?: string;
+  /** Mark the king of the side to move as in check (the caption says why). */
+  check?: boolean;
+}
+const { fen, caption, flip = false, lastMove, check = false } = Astro.props;
+const side = fen.split(" ")[1] === "b" ? "black" : "white";
+---
+<figure class="position">
+  <Board fen={fen} legal={[]} orientation={flip ? "black" : "white"} lastMove={lastMove ?? null} check={check} sideToMove={side} size={360} />
+  {caption && <figcaption set:html={caption} />}
+</figure>
+<style is:global>
+  .position .board-wrap, .game .board-wrap { width: 100% !important; }
+</style>

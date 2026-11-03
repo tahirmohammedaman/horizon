@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import { decisions, decisionsIntro } from "../lib/decisions";
+import { render } from "../lib/markdown";
+import { renderDecision } from "../lib/evidence";
+
+const intro = render(decisionsIntro(), { from: "docs/showcase/decisions.md" });
+const list = decisions();
+---
+<Base title="Decisions" current="Decisions" description="Why Horizon is built the way it is: the cited entries of the project's decision log.">
+  <div class="prose doc">
+    <p class="kicker">The decision log</p>
+    <h1>Decisions</h1>
+    <Fragment set:html={intro} />
+    <nav aria-label="Decisions"><ul class="filelist">{list.map((d) => <li><a href={`#d${d.n}`}>D{d.n}</a> {d.title}</li>)}</ul></nav>
+    {list.map((d) => (
+      <section id={`d${d.n}`}>
+        <h2><span class="dim">D{d.n}</span> {d.title}</h2>
+        <Fragment set:html={renderDecision(d.body)} />
+      </section>
+    ))}
+  </div>
+</Base>

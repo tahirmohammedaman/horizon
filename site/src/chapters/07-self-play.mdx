@@ -1,0 +1,105 @@
+---
+n: 7
+slug: learning-from-itself
+title: Learning from itself (self-play)
+blurb: Each net plays millions of games against itself, and the next net learns from them. The first step gained 100 Elo, the second 24.
+---
+import Story from "../components/Story.astro";
+import Clip from "../components/Clip.astro";
+import Game from "../components/Game.astro";
+import Chart from "../components/Chart.astro";
+
+gen0 had learned from positions scored by Stockfish. To go further, the
+project used the method behind most modern engines: let the net play
+itself, record every position with the game's result and the engine's own
+score, and train the next net on that. Each generation is the teacher of
+the next.
+
+<Story slug="15-million-games-against-itself" />
+
+<Clip name="gen1-htop-datagen" />
+
+<Clip name="gen1-selfplay-viewer" />
+
+Watching those games showed something the numbers hadn't.
+
+<Story slug="a-queen-up-and-it-cant-win" />
+
+<Game file="gen1" n={83843} />
+
+<Clip name="g10-game-83843" />
+
+<Clip name="g10-fix-lone-king" />
+
+<Story slug="it-would-rather-have-a-rook" />
+
+<Clip name="g10-promotion-probe" />
+
+<Game file="gen1" n={69469} />
+
+<Game file="gen1" n={20735} />
+
+## gen1
+
+The second net, **gen1**, was trained from scratch on the same Lichess
+positions plus gen0's self-play games, with the lone-king endings fixed.
+
+<Clip name="gen1-train-live" />
+
+<Clip name="gen1-gpu-live" caption="The graphics card during gen1's training: busy 93.6% of the time on average. Compare gen0's, starved by the processor, in chapter 6." />
+
+<Story slug="the-child-beats-the-parent" />
+
+<Clip name="g11-classic-live" />
+
+<Game file="g1-20k" n={599} />
+
+<Game file="g1-50ms" n={319} />
+
+<Clip name="g11-promotion-probe-held" />
+
+## gen2
+
+<Story slug="the-child-plays-itself" />
+
+<Clip name="gen2-htop-datagen" />
+
+<Game file="gen2" n={442256} />
+
+<Clip name="g12-game-442256" />
+
+<Clip name="gen2-train-timelapse" />
+
+<Story slug="the-grandchild-barely-beats-the-child" />
+
+<Clip name="g13-sprt-live" />
+
+<Clip name="g13-movetime-live" />
+
+<Clip name="g13-parity" />
+
+<Game file="sprt" n={859} />
+
+<Game file="sprt" n={1339} />
+
+<Story slug="learning-to-push-the-king-into-the-corner" />
+
+<Clip name="g13-promotion-probe" caption="The underpromotion probe a third time, on gen2 (top) and gen1 (below): gen2 rates the new queen lower than the rook in only 3 of 22 cases." />
+
+<Chart
+  title="Three nets against the same handcrafted engine (20,000 nodes a move)"
+  rows={[
+    { label: "gen0", value: 347.8, ci: 30.0, source: "row 47" },
+    { label: "gen1", value: 497.4, ci: 43.2, source: "row 54" },
+    { label: "gen2", value: 545.4, ci: 50.2, source: "row 58" },
+  ]}
+  unit=" Elo"
+  caption="Each net against HorizonClassic, 1,000 games under the same conditions. Head to head, gen1 beat gen0 by +106.0 ± 24.5 (row 52) and gen2 beat gen1 by +24.4 ± 11.9 (row 56)."
+/>
+
+The training stopped at gen2. Another generation might have gained a
+little more; the project chose to measure what it had instead (D51).
+
+## Behind the camera
+
+<Story slug="the-film-that-lasted-a-tenth-of-a-second" />

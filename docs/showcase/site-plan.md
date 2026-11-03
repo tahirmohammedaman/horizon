@@ -72,7 +72,7 @@ have no deep link to one game yet, so G17 adds `#game-N`.
 
 **Clips.** `site/scripts/encode-clips.sh` (WSL, the Windows ffmpeg as
 `record_run.sh` uses) reads `$HORIZON_MEDIA_DIR/*/*.mp4` and writes
-`site/media/<name>.mp4` (gitignored): 1920×1080, H.264, CRF about 24,
+`site/public/media/<name>.mp4` (gitignored): 1920×1080, H.264, CRF about 24,
 `+faststart`, no audio. Plus a poster from the **last** frame, because
 several clips end on their result ("hold the last frame"). Cloudflare
 Pages takes at most 25 MiB a file. The masters are 1440p CRF 16 and only
@@ -229,9 +229,20 @@ and number), replay pages, clips (`recordings.md` names) and charts. All
     were measured on the binary before the fix, and why that's safe (0 of 227),
     and that the fix's Elo gain is inside the error bars.
 
-## Open for G17
+## Decided in G17 (2026-11-03)
 
-- Whether "Under the hood" starts open or closed.
-- The look: the video's house style (the dark theme, JetBrains Mono) as
-  the site's base keeps the clips and the pages one piece. Decide with
-  the user from a first page.
+- **The look:** the video's house style, kept (the author's choice): the
+  dark terminal palette, JetBrains Mono for headings and numbers, Inter for
+  the prose, the net blue and Classic orange as on the replay pages. A light
+  theme follows the reader's system setting.
+- **"Under the hood"** starts open on wide screens and closed on phones (the
+  author's choice); without JavaScript it stays open.
+- **Built on Astro 7.3.8 and node 22.23.4**, not node 20: Astro 5, the last
+  line on node 20, carries published advisories fixed only in 6 and 7. `web/`
+  stays on node 20.
+- Clips go to `site/public/media/` (gitignored), not `site/media/`, so the
+  build serves them with no copy step.
+- Games are replayed from one page, `docs/showcase/replays/games.html`
+  (`site/scripts/make-replays.sh`), holding exactly the games in `games.md`;
+  `export_games.py --pick` chooses them, and every replay page opens on
+  `#game-N` or `#label/game-N`.

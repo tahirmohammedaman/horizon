@@ -59,8 +59,8 @@ overloaded but `Square | Bitboard` was not, so `SQ_B2 | bb` quietly turned
 the square into the integer 9 and OR-ed in the *index*. Both were silent:
 nothing crashed, the wrong thing simply happened.
 
-**Evidence.** `.gitignore` (the "Anchored to the repo root" comment); HISTORY
-"Bugs found and fixed" #1–2.
+**Evidence.** `.gitignore` (the "Anchored to the repo root" comment);
+`engine/include/horizon/bitboard.h:87` (the reversed-operand overload).
 
 ### Counting to 3,195,901,860
 
@@ -73,9 +73,9 @@ Other programs worked these numbers out long ago and they all agree. Get
 one rule slightly wrong and some count, at some depth, comes out
 different. Horizon's counts are exact. On one core of a laptop, seven
 plies takes **10.8 seconds**. The counts are so sensitive that they caught
-a mistake of mine during this write-up: I typed a standard test position
-with one black pawn missing and got 213,222,679 where the published
-answer is 193,690,690.
+a mistake made during this write-up: a standard test position typed in
+with one black pawn missing gave 213,222,679 where the published answer is
+193,690,690.
 
 **Under the hood.** *Perft* (performance test) walks the full legal move
 tree to a fixed depth and counts the leaves. Horizon checks the six
@@ -146,8 +146,8 @@ rank, where a castled rook can only check down a file. Found by playing
 1500 games, then pinned down by a reference generator that decides legality
 by making the move and asking whether the king is attacked.
 
-**Evidence.** [`studies/bugs-found-by-playing.md`](../results/studies/bugs-found-by-playing.md),
-HISTORY "Bugs found and fixed" #5.
+**Evidence.** [`studies/bugs-found-by-playing.md`](../results/studies/bugs-found-by-playing.md)
+(the first row); the regression test is `tests/position_test.cpp:237`.
 
 ### The engine that played two moves late
 
@@ -166,7 +166,8 @@ one mutex and `cin.tie(nullptr)`. The harness now checks "one `go`, one
 `bestmove`": the broken build breaks it **703 times in 337 games**, the
 fixed one **0 times in 1400**.
 
-**Evidence.** HISTORY "Bugs found and fixed" #6; D23.
+**Evidence.** [`studies/bugs-found-by-playing.md`](../results/studies/bugs-found-by-playing.md)
+(the second row); D23.
 
 ### Drawn one move too early
 
@@ -180,7 +181,9 @@ early draw doesn't crash anything. It just pulls every result towards 50%.
 The equal-time measurement taken before the fix (+89 ± 17) is still owed a
 re-run.
 
-**Evidence.** Ledger rows 1–2; HISTORY "Numbers worth remembering".
+**Evidence.** [Ledger](../results/ledger.md) rows 1–2;
+[`studies/bugs-found-by-playing.md`](../results/studies/bugs-found-by-playing.md)
+(the third row).
 
 ### Thirty-five pieces on a chessboard
 
@@ -667,7 +670,7 @@ Black 422,382, and 675,197 (43.6%) were drawn. One game in six
 
 ### A queen up, and it can't win
 
-**The hook.** Watching gen0's self-play, the user said the endgames looked
+**The hook.** Watching gen0's self-play, the author said the endgames looked
 "almost random". They were. Give gen0 a won ending against a bare king,
 including king and queen against king (the first mate any chess player
 learns), and at 5,000 nodes it won only 59 of the 223 the study replayed. In its own training data, **one position in seven**
@@ -809,7 +812,7 @@ fifty-move draws 6.2% (12.4%), ply-cap draws 0.7% (3.7%), checkmates
 gen1 scores a won position higher, so the 1200 cp resign rule fires sooner.
 Repeated boards fell from 22.4% to 11.8% of the data. One thing got
 worse: it writes about 10% fewer positions an hour (11.07M against
-12.26M). Why is not measured. The run also survived a pause: the user
+12.26M). Why is not measured. The run also survived a pause: the author
 stopped it overnight at 191.8M and it resumed with only the missing
 positions, because every shard holds whole games.
 
@@ -999,7 +1002,7 @@ three days to the finished comparison and site. The deciding facts were
 that the target (3000–3300) was already met and that a +30 gain can't be
 seen through a ±100 calibration: it would show in an SPRT against gen2
 and nowhere a reader would look. Deferred, not dropped: the estimates are
-in D51 for anyone who wants to measure them. The same day the user also
+in D51 for anyone who wants to measure them. The same day the author also
 turned down a perfect endgame solver for the engines, to keep their play
 their own (D52). It comes back on this site as an experiment that never
 touches them.
@@ -1176,7 +1179,7 @@ inside the error bars, so the gain is not proven; the time the fix might cost
 didn't show (0 forfeits, mean think 252 → 249 ms). The stop rule is visible in
 the new logs: from the clip's position, claims of mate in 5, 4, 3, 2, 1 arrive
 at depths 9, 7, 5, 3, 1, exactly the depth where the mate can first be seen.
-The rating anchor was not re-run (the user's choice): 0 of its 227 claims were
+The rating anchor was not re-run (the author's choice): 0 of its 227 claims were
 drawn, so 3198 and 2800 stand, on the binary before the fix.
 
 **Evidence.** [`raw/g16-mate-claims.log`](../results/raw/g16-mate-claims.log),

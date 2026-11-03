@@ -236,14 +236,20 @@ footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--rule)
   const clock = (s) => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`;
 
   const first = DATA.matches[0];
-  const A = first.a, B = first.b;
+  // A page may hold matches between different engines (the showcase's
+  // games page): hero and rival are then those of the match on screen.
+  let A = first.a, B = first.b;
+  const mixed = DATA.matches.some((m) => m.a !== A || m.b !== B);
+  const setPair = (m) => { A = m.a; B = m.b; };
   $("title").innerHTML = "";
-  $("title").append(el("span", { class: "hero-ink" }, A), " ", el("span", { class: "vs" }, "vs"), " ", el("span", { class: "rival-ink" }, B));
+  if (mixed) $("title").append(el("span", {}, "The games"));
+  else $("title").append(el("span", { class: "hero-ink" }, A), " ", el("span", { class: "vs" }, "vs"), " ", el("span", { class: "rival-ink" }, B));
   if (DATA.title) $("eyebrow").textContent = DATA.title;
   $("note").textContent = DATA.note;
 
   // ---- scoreboard -----------------------------------------------------
-  const legendWDL = () => {
+  const legendWDL = (m) => {
+    setPair(m);
     const lg = el("div", { class: "legend" });
     for (const [c, t] of [["var(--hero)", `${A} wins`], ["var(--draw)", "draws"], ["var(--rival)", `${B} wins`]]) {
       const s = el("span"); const i = el("i"); i.style.background = c; s.append(i, t); lg.append(s);
@@ -251,6 +257,7 @@ footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--rule)
     return lg;
   };
   for (const m of DATA.matches) {
+    setPair(m);
     const card = el("article", { class: "score" });
     card.append(el("div", { class: "eyebrow" }, m.label));
     const big = el("div", { class: "big" });
@@ -264,7 +271,7 @@ footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--rule)
       if (!m.score[k]) continue;
       const s = el("span", { title: `${m.score[k]}` }); s.style.width = (100 * m.score[k] / n) + "%"; s.style.background = c; bar.append(s);
     }
-    card.append(bar, legendWDL());
+    card.append(bar, legendWDL(m));
     const dl = el("dl", { class: "facts" });
     const fact = (k, v) => dl.append(el("dt", {}, k), el("dd", {}, v));
     fact(`${A} record`, `+${m.score.w} =${m.score.d} −${m.score.l}`);
@@ -412,6 +419,7 @@ footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--rule)
 
   function loadGame() {
     stop();
+    setPair(DATA.matches[mi]);
     const g = game();
     ply = g.fens.length - 1;
     $("players").innerHTML = "";
@@ -451,6 +459,7 @@ footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--rule)
 
   // ---- statistics -----------------------------------------------------
   function drawStats() {
+    setPair(DATA.matches[mi]);
     const m = DATA.matches[mi];
     const BIN = 20, top = Math.max(...m.lengths.map(([len]) => len));
     const bins = Array.from({ length: Math.floor(top / BIN) + 1 }, () => ({ w: 0, d: 0, l: 0 }));
@@ -504,7 +513,24 @@ footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--rule)
     }
   }
 
-  loadGame();
-  drawStats();
+  // ---- deep links: #game-N, or #label/game-N --------------------------
+  const slug = (s) => s.toLowerCase().trim().replace(/\s+/g, "-");
+  function openFromHash() {
+    const m = /^#(?:(.+)\/)?game-(\d+)$/.exec(decodeURIComponent(location.hash));
+    if (!m) return false;
+    const n = +m[2];
+    for (const [i, match] of DATA.matches.entries()) {
+      if (m[1] && slug(match.label) !== m[1]) continue;
+      const j = match.highlights.findIndex((g) => g.number === n);
+      if (j < 0) continue;
+      mi = i; gi = j; loadGame(); drawStats(); syncTabs();
+      document.getElementById("replay-h").scrollIntoView();
+      return true;
+    }
+    return false;
+  }
+  window.addEventListener("hashchange", openFromHash);
+
+  if (!openFromHash()) { loadGame(); drawStats(); }
 })();
 </script>

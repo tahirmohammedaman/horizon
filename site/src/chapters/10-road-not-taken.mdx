@@ -1,0 +1,45 @@
+---
+n: 10
+slug: the-road-not-taken
+title: The road not taken
+blurb: A perfect endgame referee, built for the showcase and kept out of the engines. It graded every net, and found a real bug.
+---
+import Story from "../components/Story.astro";
+import Clip from "../components/Clip.astro";
+import Game from "../components/Game.astro";
+
+{/* G17 stub: the stories, games and clips are in place. G22 adds the
+    charts (mean eval by distance to mate, hardest positions mated,
+    claimed-mate draws before and after) and the chapter's ending. */}
+
+Engines often carry tables of solved endgames. Horizon doesn't, by choice:
+both engines play every position on their own judgement. For the showcase,
+the project built the table anyway, as a referee that knows the perfect
+move in every position of king and rook, or king and queen, against a
+lone king, and let it grade the nets.
+
+<Story slug="the-tablebase-we-didnt-build" />
+
+<Clip name="g16-retrograde-solve" />
+
+<Game slug="mate-in-16-not-one-move-wasted-playout-hardest45" />
+
+<Clip name="g16-flawless" />
+
+<Clip name="g16-gen0-shuffle" />
+
+<Clip name="g16-classic-hangs" />
+
+<Story slug="worse-than-a-random-move" />
+
+<Story slug="the-mate-that-wasnt" />
+
+<Game file="cmp-clock" n={114} />
+
+<Clip name="g16-mate-that-wasnt" />
+
+<Game slug="the-same-rook-after-the-fix-the-position-of-cmp-clock-561" />
+
+<Clip name="g16b-mate-that-was" />
+
+<Story slug="the-afternoon-the-laptop-was-unplugged" />

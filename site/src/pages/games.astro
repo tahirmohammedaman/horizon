@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import Game from "../components/Game.astro";
+import { gameSections } from "../lib/games";
+
+const sections = gameSections();
+---
+<Base title="Games" current="Games" description="Every game the project wrote about, checked by hand against the recorded moves, with its board and a replay.">
+  <div class="prose">
+    <p class="kicker">Checked by hand</p>
+    <h1>Games worth showing</h1>
+    <Fragment set:html={sections[0].intro} />
+    <p>Every game here can be replayed move by move, with both engines' scores, on <a href="/replays/games.html">the replay page</a>.</p>
+    {sections.slice(1).map((s) => (
+      <section>
+        <h2>{s.title}</h2>
+        <Fragment set:html={s.intro} />
+        {s.games.map((g) => <Game slug={g.slug} />)}
+      </section>
+    ))}
+  </div>
+</Base>

@@ -357,7 +357,7 @@ walked to f7.
   7) and never got the attack. gen2 as Black, after 6.dxe6+, saw −1.91 and
   walked into it. The opening itself is the other story: `balanced8` was
   screened at M6 by the material-only engine, so a king walk to f7 passes
-  as balanced (PROGRESS "Owed work": regenerate it; games.md, game 599).
+  as balanced (regenerating it is owed work; see game 599 above).
 - [`raw/g13-sprt-games.jsonl.gz`](../results/raw/g13-sprt-games.jsonl.gz), games 1339 and 1340.
 
 ## G14: gen2 against Classic, three ways (2026-10-30)

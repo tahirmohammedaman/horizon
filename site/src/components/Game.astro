@@ -1,0 +1,33 @@
+---
+// One game from games.md: its board (the final position the engine
+// recorded), the entry as written, and links into the replay page.
+import { Board } from "../../../web/src/board/Board";
+import { game, gameBySlug } from "../lib/games";
+
+interface Props {
+  /** The games-file label and game number, as games.md names them. */
+  file?: string;
+  n?: number;
+  slug?: string;
+  /** Show the section the game sits under (the Games page doesn't need it). */
+  heading?: "h2" | "h3";
+}
+const { file, n, slug } = Astro.props;
+const g = slug ? gameBySlug(slug) : game(file!, n!);
+const positionNote = g.replays.length ? "final position" : g.fen ? "the starting position" : "";
+---
+<article class="game" id={g.slug}>
+  <div class="board-col">
+    {g.fen && <Board fen={g.fen} legal={[]} size={360} />}
+    {positionNote && <span class="caption">{positionNote}</span>}
+    {g.replays.length > 0 && (
+      <span class="replay">
+        {g.replays.map((r) => <a href={r.href}>replay game {r.number} ▸</a>)}
+      </span>
+    )}
+  </div>
+  <div class="body">
+    <h3>{g.title}</h3>
+    <Fragment set:html={g.body} />
+  </div>
+</article>

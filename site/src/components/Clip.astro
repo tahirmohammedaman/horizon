@@ -1,0 +1,26 @@
+---
+// One clip from recordings.md. Until the web-size mp4 is encoded (G22), the
+// frame shows what the clip is, and the source cast is linked.
+import { clip } from "../lib/clips";
+
+interface Props {
+  name: string;
+  /** Replaces the recordings.md description as the caption. */
+  caption?: string;
+}
+const c = clip(Astro.props.name);
+---
+<figure class="clip bleed" id={`clip-${c.name}`}>
+  {c.video ? (
+    <video controls preload="none" playsinline poster={c.poster ?? undefined} src={c.video} />
+  ) : (
+    <div class="placeholder" role="img" aria-label={`clip ${c.name}`}>
+      <b>{c.name}</b>
+      {c.length} · terminal recording, {c.date}
+    </div>
+  )}
+  <figcaption>
+    <span class="name">{c.name}</span> · {c.length} ·{" "}
+    {Astro.props.caption ? <Fragment set:html={Astro.props.caption} /> : <Fragment set:html={c.what} />}
+  </figcaption>
+</figure>

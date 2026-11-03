@@ -1,0 +1,59 @@
+---
+n: 6
+slug: a-net-that-learned-from-stockfishs-homework
+title: A net that learned from Stockfish's homework (gen0)
+blurb: The first neural net was expected to lose to the handcrafted engine. It won by 366 Elo.
+---
+import Story from "../components/Story.astro";
+import Clip from "../components/Clip.astro";
+import Game from "../components/Game.astro";
+
+HorizonNN replaces the handcrafted evaluation with a small neural network,
+an **NNUE** ("efficiently updatable neural network"). When a piece moves,
+only a few of the net's inputs change, so the engine updates the first
+layer instead of recomputing it, and the net costs about as much per
+position as the handcrafted evaluation it replaces.
+
+The first net, **gen0**, learned from 242 million positions from games
+played on Lichess, each scored by Stockfish. Before any training, the data
+had to be right.
+
+<Story slug="thirty-five-pieces-on-a-chessboard" />
+
+<Story slug="the-gpu-was-waiting-for-the-cpu" />
+
+<Clip name="gen0-gpu-starved" />
+
+<Clip name="gen0-train-timelapse" />
+
+The trainer computes the net in floating point. The engine plays it with
+small integers, for speed. So the two had to be shown to compute the same
+thing.
+
+<Story slug="is-the-fast-engine-computing-the-same-thing-as-the-trainer" />
+
+<Clip name="g11-parity" caption="The same parity test, run on the next net (gen1): the engine's fast integer code against an independent reference, position by position. The whole test takes about 50 ms." />
+
+Then gen0 played the handcrafted engine.
+
+<Story slug="a-net-that-learned-from-stockfishs-homework" />
+
+<Story slug="it-sees-it-coming-six-moves-earlier" />
+
+## gen0's games
+
+From the two matches against HorizonClassic, at 20,000 nodes a move and at
+50 milliseconds a move. More are on
+[gen0's replay page](/evidence/results/studies/gen0-replays.html).
+
+<Game file="20k" n={599} />
+
+<Game file="20k" n={7} />
+
+<Game file="20k" n={119} />
+
+<Game file="50ms" n={446} />
+
+<Game file="50ms" n={958} />
+
+<Game file="50ms" n={299} />

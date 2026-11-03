@@ -1,0 +1,60 @@
+---
+n: 9
+slug: the-comparison
+title: The comparison
+blurb: Same search, same speed, different judgement. Asked three ways, the answer is between +431 and +552 Elo for the net.
+---
+import Story from "../components/Story.astro";
+import Clip from "../components/Clip.astro";
+import Game from "../components/Game.astro";
+import Chart from "../components/Chart.astro";
+
+This is the question the project was built to answer. With everything but
+the evaluation identical, how much better is a neural net than a
+handcrafted evaluation, both made by the same person?
+
+"Better" needs a definition. The fair one is **equal time**: each engine
+gets the same thinking time per move, and if the net is slower to compute,
+that counts against it. Two other views help explain the answer: **equal
+nodes** (both look at the same number of positions) and **equal depth**
+(both look the same number of moves ahead).
+
+<Story slug="same-speed-one-move-deeper-541-points-stronger" />
+
+<Chart
+  title="HorizonNN against HorizonClassic, three ways"
+  rows={[
+    { label: "50 ms a move", value: 541.1, ci: 47.7, tone: "both", source: "row 85", group: "Equal time (the headline)" },
+    { label: "clock, 10 s + 0.1 s", value: 552.1, ci: 46.0, tone: "both", source: "row 86" },
+    { label: "5,000 nodes", value: 520.9, ci: 48.2, source: "row 76", group: "Equal nodes" },
+    { label: "20,000 nodes", value: 545.4, ci: 50.2, source: "row 58" },
+    { label: "100,000 nodes", value: 545.4, ci: 46.5, source: "row 77" },
+    { label: "depth 6", value: 431.5, ci: 35.6, tone: "muted", source: "row 78", group: "Equal depth (a diagnostic)" },
+    { label: "depth 8", value: 489.1, ci: 40.4, tone: "muted", source: "row 79" },
+    { label: "depth 10", value: 453.4, ci: 38.9, tone: "muted", source: "row 80" },
+  ]}
+  min={0}
+  max={650}
+  unit=" Elo"
+  caption="1,000 games each, Elo with its 95% interval. Speed beside it: on the bench, HorizonClassic searches 3,697 thousand positions a second and HorizonNN 3,563 thousand, 1.04 times fewer (comparison study)."
+/>
+
+<Clip name="g14-movetime-live" />
+
+The games themselves show what +541 looks like: most end in mate, and
+some end very fast.
+
+<Game file="cmp-50ms" n={820} />
+
+<Clip name="g14-game-820" />
+
+<Story slug="the-opening-that-hands-over-the-king" />
+
+<Game file="cmp-5k" n={352} />
+
+On the public scale the gap is smaller: 3198 against 2800, 398 points.
+Siblings that share a search exaggerate their difference when they play
+each other. Both numbers are measured, and they answer different questions.
+More games of the comparison are on
+[its replay page](/evidence/results/studies/comparison-replays.html), and
+the full write-up is [the comparison study](/evidence/results/studies/comparison/).

@@ -1,0 +1,47 @@
+---
+import Base from "../layouts/Base.astro";
+import Clip from "../components/Clip.astro";
+import { chapters } from "../lib/chapters";
+import { stories } from "../lib/stories";
+import { games } from "../lib/games";
+import { clips } from "../lib/clips";
+---
+<Base title="Horizon">
+  <div class="wide">
+    <p class="kicker">A chess engine experiment</p>
+    <h1 style="max-width: 22ch">Two chess engines, one search. Only the judgement differs.</h1>
+    <p class="lede" style="max-width: 46rem">
+      <span class="classic">HorizonClassic</span> judges a position with rules a person wrote and tuned.{" "}
+      <span class="nn">HorizonNN</span> judges it with a neural net that learned from millions of games, many against itself.
+      Everything else is the same code. This is the record of building both, and of what the difference turned out to be worth.
+    </p>
+
+    <div class="stats">
+      <div class="stat nn"><span class="v">≈3198</span><span class="l">HorizonNN on the CCRL Blitz scale, ± 28, plus ± ~100 calibration (<a href="/evidence/results/studies/rating-anchor/">anchor</a>)</span></div>
+      <div class="stat classic"><span class="v">≈2800</span><span class="l">HorizonClassic on the same scale, ± 41, plus ± ~100 calibration</span></div>
+      <div class="stat both"><span class="v">+541</span><span class="l">Elo for the net at equal time, ± 48: it scores 95.8% (<a href="/evidence/results/ledger/">row 85</a>)</span></div>
+      <div class="stat"><span class="v">1.04×</span><span class="l">the net's cost in speed: it searches almost as many positions a second (<a href="/evidence/results/studies/comparison/">comparison</a>)</span></div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <Clip name="g14-movetime-live" caption="The final comparison, live: HorizonNN against HorizonClassic at 50 milliseconds a move, seven games at a time." />
+  </div>
+
+  <div class="wide">
+    <h2>The story, in ten chapters</h2>
+    <ol class="cards">
+      {chapters.map((c) => (
+        <li><a href={`/chapters/${c.slug}/`}><span class="n">Chapter {c.n}</span><span class="t">{c.title}</span><span class="d">{c.blurb}</span></a></li>
+      ))}
+    </ol>
+
+    <h2>Or dip in</h2>
+    <ul class="cards">
+      <li><a href="/stories/"><span class="n">{stories().length} stories</span><span class="t">The story bank</span><span class="d">Every surprise, bug and discovery, in plain words first and then under the hood.</span></a></li>
+      <li><a href="/games/"><span class="n">{games().length} games</span><span class="t">Games worth showing</span><span class="d">Sacrifices, underpromotions, a fool's mate and a mate that wasn't, each checked by hand and replayable.</span></a></li>
+      <li><a href="/clips/"><span class="n">{clips().length} clips</span><span class="t">Filmed as it happened</span><span class="d">Training runs, self-play and matches, recorded live from the terminal.</span></a></li>
+      <li><a href="/evidence/"><span class="n">the record</span><span class="t">Evidence</span><span class="d">Every match, run and dataset, with its raw logs. Every number on this site links here.</span></a></li>
+    </ul>
+  </div>
+</Base>

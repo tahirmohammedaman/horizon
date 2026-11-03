@@ -1,0 +1,157 @@
+---
+// A horizontal chart drawn at build time as inline SVG: bars from zero, or
+// dots with their 95% interval. Every row names the ledger row (or study)
+// its number comes from, and a table view carries the same numbers, so
+// nothing is told by colour or position alone.
+
+export interface Row {
+  label: string;
+  value: number;
+  /** ± half-width of the 95% interval, if there is one. */
+  ci?: number;
+  /** "nn", "classic", "both" (the accent) or "muted"; default "nn". */
+  tone?: "nn" | "classic" | "both" | "muted";
+  /** Where the number comes from, e.g. "row 85". */
+  source: string;
+  /** Shown instead of the formatted value. */
+  text?: string;
+  /** Decimals, when the ledger's own figure has them and the value is whole (38.0). */
+  decimals?: number;
+  /** Starts a new group, with this heading above it. */
+  group?: string;
+}
+
+interface Props {
+  title: string;
+  rows: Row[];
+  kind?: "bar" | "dot";
+  /** Axis range; defaults to the data with a little room. */
+  min?: number;
+  max?: number;
+  log?: boolean;
+  unit?: string;
+  /** Format for values: Elo-style signed, plain, or compact (72.4M). */
+  format?: "signed" | "plain" | "compact";
+  caption?: string;
+  /** Where the source column links (default: the ledger). */
+  sourceHref?: string;
+}
+
+const { title, rows, kind = "bar", log = false, unit = "", format = "signed", caption, sourceHref = "/evidence/results/ledger/" } = Astro.props;
+
+const fmt = (v: number, decimals?: number) => {
+  if (format === "compact") {
+    if (Math.abs(v) >= 1e6) return `${+(v / 1e6).toFixed(1)}M`;
+    if (Math.abs(v) >= 1e3) return `${+(v / 1e3).toFixed(0)}k`;
+    return `${v}`;
+  }
+  const s = decimals !== undefined ? v.toFixed(decimals) : Number.isInteger(v) ? v.toLocaleString("en-US") : v.toFixed(1);
+  return format === "signed" && v > 0 ? `+${s}` : s.replace("-", "−");
+};
+const places = (r: Row) => r.decimals ?? (Number.isInteger(r.value) ? 0 : 1);
+const ciText = (r: Row) => (r.ci ? ` ± ${r.ci.toFixed(places(r))}` : "");
+const valueText = (r: Row) => r.text ?? `${fmt(r.value, r.decimals)}${ciText(r)}${unit}`;
+
+const lo = rows.map((r) => r.value - (r.ci ?? 0));
+const hi = rows.map((r) => r.value + (r.ci ?? 0));
+let min = Astro.props.min ?? (kind === "bar" && !log ? Math.min(0, ...lo) : Math.min(...lo));
+let max = Astro.props.max ?? Math.max(0, ...hi);
+if (Astro.props.max === undefined && !log) max += (max - min) * 0.04;
+
+// Geometry, in viewBox units.
+const W = 700, LABEL = 210, VALUE = 150, PAD = 12;
+const plotL = LABEL, plotR = W - VALUE - PAD;
+const ROW = 30, GROUP = 26, TOP = 8, AXIS = 26;
+const x = (v: number) =>
+  log
+    ? plotL + ((Math.log10(v) - Math.log10(min)) / (Math.log10(max) - Math.log10(min))) * (plotR - plotL)
+    : plotL + ((v - min) / (max - min)) * (plotR - plotL);
+
+let y = TOP;
+const laid = rows.map((r) => {
+  const g = r.group ? y + (y > TOP ? 10 : 0) : null;
+  if (r.group) y += GROUP + (y > TOP ? 10 : 0);
+  const at = y;
+  y += ROW;
+  return { ...r, y: at, groupY: g };
+});
+const H = y + AXIS;
+
+// Ticks: decades on a log axis, 4–6 round steps otherwise.
+let ticks: number[] = [];
+if (log) {
+  for (let p = Math.ceil(Math.log10(min)); p <= Math.floor(Math.log10(max)); p++) ticks.push(10 ** p);
+} else {
+  const span = max - min;
+  const raw = span / 5;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= 6)!;
+  for (let t = Math.ceil(min / step) * step; t <= max + 1e-9; t += step) ticks.push(+t.toFixed(6));
+}
+const tickText = (t: number) => (format === "compact" || log ? fmt(t) : fmt(t));
+const colour = (tone: Row["tone"]) => `var(--${tone === "classic" ? "classic" : tone === "both" ? "accent" : tone === "muted" ? "draw" : "nn"})`;
+const zero = !log && min < 0 && max > 0 ? x(0) : null;
+const id = `chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}`;
+---
+<figure class="chart bleed" id={id}>
+  <div class="title">{title}</div>
+  <div class="plot"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-t`}>
+    <title id={`${id}-t`}>{title}: {rows.map((r) => `${r.label} ${valueText(r)}`).join("; ")}</title>
+    {ticks.map((t) => (
+      <g>
+        <line x1={x(t)} x2={x(t)} y1={TOP - 4} y2={H - AXIS + 2} stroke="var(--rule)" stroke-width="1" />
+        <text x={x(t)} y={H - 8} text-anchor="middle" font-size="11" fill="var(--fg-faint)" font-family="var(--mono)">{tickText(t)}</text>
+      </g>
+    ))}
+    {zero !== null && <line x1={zero} x2={zero} y1={TOP - 4} y2={H - AXIS + 2} stroke="var(--fg-faint)" stroke-width="1.5" />}
+    {laid.map((r) => (
+      <g class="row">
+        {r.groupY !== null && (
+          <text x={0} y={r.groupY! + 17} font-size="12" font-weight="650" fill="var(--fg)" font-family="var(--mono)">{r.group}</text>
+        )}
+        <title>{r.label}: {valueText(r)} ({r.source})</title>
+        <rect x={0} y={r.y} width={W} height={ROW} fill="transparent" class="hit" />
+        <text x={LABEL - 10} y={r.y + ROW / 2 + 4} text-anchor="end" font-size="12.5" fill="var(--fg-dim)" font-family="var(--sans)">{r.label}</text>
+        {kind === "bar" ? (
+          (() => {
+            const base = log ? x(min) : x(Math.max(min, 0));
+            const end = x(r.value);
+            const left = Math.min(base, end), width = Math.max(2, Math.abs(end - base));
+            return <rect x={left} y={r.y + 7} width={width} height={ROW - 14} rx="3" fill={colour(r.tone)} opacity={r.tone === "muted" ? 0.9 : 1} />;
+          })()
+        ) : (
+          <circle cx={x(r.value)} cy={r.y + ROW / 2} r="5" fill={colour(r.tone)} stroke="var(--bg-raised)" stroke-width="2" />
+        )}
+        {r.ci && (
+          <g stroke="var(--fg)" stroke-width="1.5" opacity="0.75">
+            <line x1={x(r.value - r.ci)} x2={x(r.value + r.ci)} y1={r.y + ROW / 2} y2={r.y + ROW / 2} />
+            <line x1={x(r.value - r.ci)} x2={x(r.value - r.ci)} y1={r.y + ROW / 2 - 5} y2={r.y + ROW / 2 + 5} />
+            <line x1={x(r.value + r.ci)} x2={x(r.value + r.ci)} y1={r.y + ROW / 2 - 5} y2={r.y + ROW / 2 + 5} />
+          </g>
+        )}
+        <text x={W - VALUE + 6} y={r.y + ROW / 2 + 4} font-size="12" fill="var(--fg)" font-family="var(--mono)">{valueText(r)}</text>
+      </g>
+    ))}
+  </svg></div>
+  {caption && <figcaption set:html={caption} />}
+  <details class="table-view">
+    <summary>The numbers, and where each comes from</summary>
+    <table>
+      <thead><tr><th>{kind === "dot" ? "measurement" : "what"}</th><th>value</th><th>source</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr><td>{r.group ? <><b>{r.group}</b> · </> : null}{r.label}</td><td class="mono">{valueText(r)}</td><td><a href={sourceHref}>{r.source}</a></td></tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</figure>
+<style is:global>
+  /* On a phone the plot keeps a readable size and scrolls inside its frame. */
+  .chart .plot { overflow-x: auto; }
+  .chart .plot svg { min-width: 34rem; }
+  .chart .row .hit:hover { fill: color-mix(in srgb, var(--fg) 6%, transparent); }
+  .chart .table-view { margin-top: 0.4rem; font-size: 0.85rem; }
+  .chart .table-view summary { cursor: pointer; color: var(--fg-dim); font-family: var(--mono); font-size: 0.78rem; }
+  .chart .table-view table { margin: 0.6rem 0 0; }
+</style>

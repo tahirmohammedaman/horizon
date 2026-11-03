@@ -1,0 +1,21 @@
+---
+// One story from stories.md, in its three layers: the hook for everyone,
+// "Under the hood" for the technical reader, and the evidence (D46).
+import { story } from "../lib/stories";
+
+interface Props {
+  slug: string;
+}
+const s = story(Astro.props.slug);
+---
+<article class="story" id={s.slug}>
+  <h3><a href={`#${s.slug}`}>{s.title}</a></h3>
+  <div class="hook" set:html={s.hook} />
+  {s.hood && (
+    <details open>
+      <summary>Under the hood</summary>
+      <div class="hood" set:html={s.hood} />
+    </details>
+  )}
+  <div class="evidence" set:html={s.evidence} />
+</article>

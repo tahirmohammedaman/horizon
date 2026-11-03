@@ -1,0 +1,21 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { renderResult, resultsPages } from "../../../lib/evidence";
+
+export function getStaticPaths() {
+  return resultsPages().map((rel) => ({
+    params: { page: rel.slice("docs/results/".length, -3) },
+    props: { rel },
+  }));
+}
+const { rel } = Astro.props;
+const html = renderResult(rel);
+const title = /^# (.*)$/m.exec(html.replace(/<[^>]+>/g, ""))?.[1] ?? rel;
+const name = rel.slice("docs/results/".length);
+---
+<Base title={name} current="Evidence">
+  <div class="wide doc">
+    <p class="kicker"><a href="/evidence/">Evidence</a> · results/{name}</p>
+    <Fragment set:html={html} />
+  </div>
+</Base>

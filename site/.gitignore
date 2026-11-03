@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+# written by scripts/copy-evidence.mjs before every build
+public/evidence/
+public/replays/
+public/_headers
+# web-size clips and posters, from scripts/encode-clips.sh (G22); not in git
+public/media/

@@ -1,0 +1,51 @@
+---
+n: 8
+slug: meeting-stockfish
+title: Meeting Stockfish
+blurb: Elo between siblings says nothing about the world. Both engines played Stockfish at fixed public ratings, and HorizonNN came out at about 3198.
+---
+import Story from "../components/Story.astro";
+import Clip from "../components/Clip.astro";
+import Chart from "../components/Chart.astro";
+
+Until now every number was relative: gen0 over Classic, gen1 over gen0.
+None of them says how strong either engine is. To get a number on a
+public scale, both engines played **Stockfish 19** with its strength
+limited to a fixed rating (its `UCI_Elo` setting), which is calibrated to
+the CCRL Blitz rating list. The first attempt went wrong in an instructive
+way.
+
+<Story slug="the-impostor" />
+
+<Clip name="g13-scout-nn-sf3190" caption="Before: the first scout against Stockfish set to 3190. Labelled HorizonNN, it was really HorizonClassic, and scored 7.5%." />
+
+<Clip name="g13-scout-gen2-sf3190" caption="After: the same openings with the net really loaded. HorizonNN scored 46.2%." />
+
+<Story slug="3200-the-first-real-number" />
+
+<Chart
+  title="The rating anchor: each match against Stockfish, and the result (CCRL Blitz)"
+  kind="dot"
+  format="plain"
+  min={2650}
+  max={3300}
+  rows={[
+    { label: "vs Stockfish 3006", value: 3206, ci: 53, source: "row 70", group: "HorizonNN (gen2)" },
+    { label: "vs Stockfish 3190", value: 3195, ci: 33, source: "row 71" },
+    { label: "combined", value: 3198, ci: 28, tone: "both", source: "rating-anchor study" },
+    { label: "vs Stockfish 2625", value: 2822, ci: 61, tone: "classic", source: "row 72", group: "HorizonClassic" },
+    { label: "vs Stockfish 2925", value: 2783, ci: 54, tone: "classic", source: "row 73" },
+    { label: "combined", value: 2800, ci: 41, tone: "both", source: "rating-anchor study" },
+  ]}
+  caption="150 games per match at 60 s + 0.6 s a game. The intervals are statistical only. All six numbers share a further ±100 or so from Stockfish's own calibration, which more games can't shrink."
+/>
+
+<Clip name="g13-anchor-nn-live" />
+
+<Story slug="the-queen-that-wanted-to-die" />
+
+<Story slug="knowing-when-to-stop" />
+
+The games of the anchor matches are on
+[the anchor's replay page](/evidence/results/studies/rating-anchor-replays.html),
+and the full method and fit in [the anchor study](/evidence/results/studies/rating-anchor/).

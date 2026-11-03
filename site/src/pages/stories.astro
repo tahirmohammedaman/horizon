@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import Story from "../components/Story.astro";
+import { stories } from "../lib/stories";
+
+const all = stories();
+const sections = [...new Set(all.map((s) => s.section))];
+---
+<Base title="All stories" current="Chapters" description="Every story in the project's story bank, in the order they happened.">
+  <div class="prose">
+    <p class="kicker">The story bank</p>
+    <h1>All {all.length} stories</h1>
+    <p class="lede">Every story on this site in one place, in the order they happened. The chapters tell them with the games and clips around them.</p>
+    {sections.map((sec) => (
+      <section>
+        <h2>{sec}</h2>
+        {all.filter((s) => s.section === sec).map((s) => <Story slug={s.slug} />)}
+      </section>
+    ))}
+  </div>
+</Base>

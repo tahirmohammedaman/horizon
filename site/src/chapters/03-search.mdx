@@ -1,0 +1,63 @@
+---
+n: 3
+slug: thinking-faster-by-thinking-less
+title: Thinking faster by thinking less
+blurb: A chess engine is strong because of the moves it never looks at. Five ways of skipping made Horizon 350 Elo stronger.
+---
+import Story from "../components/Story.astro";
+import Chart from "../components/Chart.astro";
+import Position from "../components/Position.astro";
+
+The search is the part both engines share. Its idea is old and simple:
+look at every move, every reply, every reply to that, and pick the line
+that ends best for you. The trouble is arithmetic. A typical position has
+a few dozen legal moves, so looking seven half-moves ahead means tens of
+millions of positions, and every extra half-move multiplies that again.
+
+So a strong search is mostly about what it *doesn't* look at: lines that
+can't matter, cut off before they are explored.
+
+<Chart
+  title="Positions searched to reach depth 7, by milestone"
+  kind="bar"
+  log
+  format="compact"
+  min={1e5}
+  max={1e8}
+  rows={[
+    { label: "M3: plain alpha-beta", value: 72.4e6, tone: "muted", source: "m5 study" },
+    { label: "M4: + move ordering, hash table", value: 11.6e6, tone: "muted", source: "m5 study" },
+    { label: "M5: + five pruning tricks", value: 198e3, tone: "both", source: "m5 study" },
+  ]}
+  sourceHref="/evidence/results/studies/m5-search-ablation/"
+  caption="Logarithmic scale: each gridline is ten times the one before. From M3 to M5 the search needs 365 times fewer positions to see as far."
+/>
+
+<Story slug="five-tricks-worth-more-together-than-apart" />
+
+<Chart
+  title="What each trick is worth (M5, 20,000 nodes a move)"
+  rows={[
+    { label: "all five together", value: 350, ci: 33, tone: "both", source: "row 3", group: "Together" },
+    { label: "late-move pruning", value: 87, ci: 28, source: "row 4", group: "Each one switched off alone" },
+    { label: "reverse futility", value: 64, ci: 27, source: "row 5" },
+    { label: "null move", value: 40, ci: 28, source: "row 6" },
+    { label: "futility", value: 13, ci: 27, source: "row 7" },
+    { label: "late-move reductions", value: -12, ci: 27, tone: "classic", source: "row 8" },
+  ]}
+  unit=" Elo"
+  caption="Elo with its 95% interval. The five measured alone sum to +192, against +350 for all five together: with one trick off, the others cover for it."
+/>
+
+<Story slug="a-prediction-that-came-true" />
+
+Pruning has a cost that is easy to miss: what the engine finds can depend
+on the order it happens to look at moves in. Here are two positions that
+are mirror images of each other, the same mate in two.
+
+<div class="positions">
+  <Position fen="k7/8/2K5/8/8/8/8/7R w - - 0 1" caption="White to move: mate in two, found at depth 4." />
+  <Position fen="7r/8/8/8/8/2k5/8/K7 b - - 0 1" caption="Its mirror, Black to move: the same mate, found only at depth 11." />
+</div>
+
+<Story slug="the-mirror-image-that-took-three-times-as-long" />

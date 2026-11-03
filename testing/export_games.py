@@ -10,6 +10,11 @@ disagreed most about the position). The highlights carry every position as a
 FEN, the book moves' included, which ENGINE supplies: the page draws boards
 and never decides a chess question itself.
 
+`--pick "LABEL=599,7"` replays those games of that match instead of the
+highlights (the showcase site's pages). The page opens on a game given in
+its address: `page.html#game-599` (the first match holding it) or
+`page.html#20k/game-599`, the label in lower case with spaces as dashes.
+
 The template is `testing/match_viewer.html`; the data replaces its
 `__MATCH_DATA__` placeholder.
 """
@@ -87,6 +92,19 @@ def highlights(match: Match) -> list[tuple[str, str, Game]]:
     return picks
 
 
+def chosen(match: Match, numbers: list[int]) -> list[tuple[str, str, Game]]:
+    """Games picked by number, in the order asked. A number that repeats in
+    the file (datagen restarts its count at each start) means its first
+    game, the file's order."""
+    picks = []
+    for n in numbers:
+        game = next((g for g in match.games if g.number == n), None)
+        if game is None:
+            raise SystemExit(f"game {n} is not in the file")
+        picks.append((f"Game {n}", f"{game.result}, {game.reason}, {game.full_moves} moves.", game))
+    return picks
+
+
 def full_game(game: Game, tag: str, blurb: str, referee: Engine) -> dict:
     # Positions before every book move, from the engine; then the game's own.
     fens, sans, evals, movers, depths = [], [], [], [], []
@@ -149,8 +167,15 @@ def main() -> int:
     parser.add_argument("--match", action="append", required=True, metavar="LABEL=FILE")
     parser.add_argument("--title", default="")
     parser.add_argument("--note", default="", help="one line about how the matches were run")
+    parser.add_argument("--pick", action="append", default=[], metavar="LABEL=N,N,...",
+                        help="replay these games of LABEL's match instead of the highlights")
     parser.add_argument("--template", type=Path, default=HERE / "match_viewer.html")
     args = parser.parse_args()
+
+    picked = {}
+    for spec in args.pick:
+        label, numbers = spec.split("=", 1)
+        picked[label] = [int(n) for n in numbers.split(",")]
 
     referee = Engine(args.engine, name="referee")
     data = {"title": args.title, "note": args.note, "matches": []}
@@ -159,8 +184,8 @@ def main() -> int:
             label, path = spec.split("=", 1)
             match = load(Path(path))
             entry = summary(label, match)
-            entry["highlights"] = [full_game(g, tag, blurb, referee)
-                                   for tag, blurb, g in highlights(match)]
+            games = chosen(match, picked[label]) if label in picked else highlights(match)
+            entry["highlights"] = [full_game(g, tag, blurb, referee) for tag, blurb, g in games]
             data["matches"].append(entry)
             print(f"{label}: {entry['games']} games, {len(entry['highlights'])} highlights")
     finally:

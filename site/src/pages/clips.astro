@@ -1,0 +1,34 @@
+---
+import Base from "../layouts/Base.astro";
+import { clips } from "../lib/clips";
+import { render } from "../lib/markdown";
+import { read } from "../lib/repo";
+
+const all = clips();
+// The page's own explanation: recordings.md up to its table.
+const intro = read("docs/showcase/recordings.md").split("## The clips")[0].replace(/^# .*\n/, "");
+const introHtml = render(intro, { from: "docs/showcase/recordings.md" });
+---
+<Base title="Clips" current="Clips" description="Terminal recordings of real runs, filmed headless as they happened.">
+  <div class="wide">
+    <p class="kicker">Filmed as it happened</p>
+    <h1>Clips</h1>
+    <p class="lede">{all.length} recordings of real runs: training, self-play, matches, bugs on screen. None is a screen capture and none is mocked; each was drawn from a byte-for-byte record of what the program printed, and when.</p>
+    {all.map((c) => (
+      <figure class="clip" id={`clip-${c.name}`}>
+        {c.video ? (
+          <video controls preload="none" playsinline poster={c.poster ?? undefined} src={c.video} />
+        ) : (
+          <div class="placeholder" role="img" aria-label={`clip ${c.name}`}><b>{c.name}</b>{c.length} · terminal recording, {c.date}</div>
+        )}
+        <figcaption>
+          <span class="name">{c.name}</span> · {c.date} · {c.length} · <Fragment set:html={c.what} />
+          <br /><span class="mono dim" style="font-size:0.78rem">$ {c.command}</span>
+          {c.cast && <> · <a href={c.cast}>source cast</a></>}
+        </figcaption>
+      </figure>
+    ))}
+    <h2>How they were made</h2>
+    <div class="prose" style="margin:0"><Fragment set:html={introHtml} /></div>
+  </div>
+</Base>

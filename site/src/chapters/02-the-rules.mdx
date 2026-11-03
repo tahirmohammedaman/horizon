@@ -1,0 +1,51 @@
+---
+n: 2
+slug: teaching-a-program-the-rules
+title: Teaching a program the rules
+blurb: Before an engine can play well it has to play legally. The bugs that mattered were found by playing games, not by the tests.
+---
+import Story from "../components/Story.astro";
+import Clip from "../components/Clip.astro";
+import Position from "../components/Position.astro";
+
+The first job is unglamorous: a board, the pieces, and every rule of chess,
+castling and en passant and promotion included. Horizon uses no chess
+library for any of it. The engine is the single authority on the rules,
+and every other part of the project (the test harness, the web app, this
+site) asks it rather than knowing chess itself.
+
+Speed matters from the start, because a search visits millions of
+positions a second and each one needs its legal moves.
+
+<Story slug="magic-numbers-found-once" />
+
+<Story slug="two-characters-that-hid-every-header" />
+
+The standard test for move generation is **perft**: from a known position,
+count every legal sequence of moves to a given depth and compare with the
+published count. One wrong move anywhere, at any depth, changes the total.
+
+<Story slug="counting-to-3195901860" />
+
+<Clip name="g15-perft-depths" />
+
+<Story slug="the-referee-who-doesnt-know-the-rules" />
+
+Perft was exact on every published position, and still the engine had a
+bug that crashed it about once in 700 games. This is the position that
+caught it, kept in the tests ever since:
+
+<Position fen="7p/8/8/8/8/8/8/1k3RK1 b - - 1 1" lastMove="e1g1" check caption="White has just castled short. The rook landing on f1 gives check along the back rank, through the square the king left. The engine didn't see it." />
+
+<Story slug="the-castling-move-that-forgot-it-gave-check" />
+
+<Story slug="the-engine-that-played-two-moves-late" />
+
+<Story slug="drawn-one-move-too-early" />
+
+The lesson carried through the whole project. The unit tests were
+thorough, and perft was perfect, but the bugs that mattered were found by
+**playing thousands of games** under a referee that checked everything:
+every move legal, exactly one answer per question, both sides agreeing on
+the position. The full list is in the study
+[the bugs no test found](/evidence/results/studies/bugs-found-by-playing/).
