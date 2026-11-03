@@ -3,7 +3,7 @@
 // so a story is fixed once in stories.md and every page follows.
 
 import { read, slugify } from "./repo";
-import { render } from "./markdown";
+import { curl, render } from "./markdown";
 
 export interface Story {
   slug: string;
@@ -54,7 +54,7 @@ export function stories(): Story[] {
     if (!hook || !evidence) throw new Error(`stories.md: "${title}" lacks a hook or evidence`);
     out.push({
       slug: slugify(title),
-      title,
+      title: curl(title),
       section,
       hook: render(hook, { from: FROM }),
       hood: render(hood, { from: FROM }),

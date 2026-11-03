@@ -4,7 +4,7 @@
 // site/scripts/make-replays.sh builds from the same games files.
 
 import { read, slugify } from "./repo";
-import { render, renderInline } from "./markdown";
+import { curl, render, renderInline } from "./markdown";
 
 export interface GameEntry {
   slug: string;
@@ -120,7 +120,7 @@ export function gameSections(): GameSection[] {
     const head = /^(##+) (.*)$/m.exec(part)!;
     const body = part.slice(part.indexOf("\n") + 1).replace(/\n---\s*$/, "").trim();
     if (head[1] === "##") {
-      current = { title: head[2].trim(), intro: render(body, { from: FROM }), games: [] };
+      current = { title: curl(head[2].trim()), intro: render(body, { from: FROM }), games: [] };
       sections.push(current);
       continue;
     }
@@ -137,7 +137,7 @@ export function gameSections(): GameSection[] {
     }
     const fanLine = /^- \*\*For the fan:\*\* ([\s\S]*?)(?=\n- |(?![\s\S]))/m.exec(body);
     const fan = fanLine ? renderInline(fanLine[1].replace(/\s*\n\s*/g, " "), { from: FROM }) : undefined;
-    current.games.push({ slug, title, section: current.title, body: render(body, { from: FROM }), ...ref, replays, fen, fan });
+    current.games.push({ slug, title: curl(title), section: current.title, body: render(body, { from: FROM }), ...ref, replays, fen, fan });
   }
   cache = sections;
   return sections;

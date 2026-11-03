@@ -2,6 +2,7 @@
 // under "## " headings, one entry per "### Dnn".
 
 import { read, slugify } from "./repo";
+import { curl } from "./markdown";
 
 export interface Decision {
   n: number;
@@ -32,14 +33,14 @@ export function themes(): Theme[] {
       if (!head) continue;
       const body = part.slice(part.indexOf("\n") + 1).replace(/\n---\s*$/, "").trim();
       if (head[1] === "##") {
-        theme = { title: head[2].trim(), id: slugify(head[2].trim()), intro: body, decisions: [] };
+        theme = { title: curl(head[2].trim()), id: slugify(head[2].trim()), intro: body, decisions: [] };
         cache.push(theme);
         continue;
       }
       const m = /^D(\d+) — (.*)$/.exec(head[2]);
       if (head[1] !== "###" || !m) continue;
       if (!theme) throw new Error(`decisions.md: D${m[1]} is not under a "## " theme`);
-      theme.decisions.push({ n: +m[1], title: m[2].trim(), theme: theme.title, body });
+      theme.decisions.push({ n: +m[1], title: curl(m[2].trim()), theme: theme.title, body });
     }
   }
   return cache;
