@@ -145,6 +145,49 @@ packages, pinned; the two first-screen faces are preloaded in Base.
   records) when the reader comes near; with scripts on, their controls
   keep their room before that (`:root.js`), so nothing shifts.
 
+- **The record's own pages (R4).**
+  - *Row links:* "row 85" anywhere links to `#row-85` of the rendered
+    ledger. The row arrives tinted (`--last` at 24%), its number in red
+    with a 3 px red mark at its left edge, below the pinned table head.
+  - *Tables from the record:* each sits in a `.table-wrap`. Wide enough,
+    the head is sticky under the running head (`--head-h`). When the
+    sheet is under 46rem, a table of five or more columns scrolls
+    sideways in its wrapper, with a 46rem minimum, a notes column of at
+    least 19rem, a "9 columns · scroll sideways" line above it and shades
+    at the edges. The ledger's `#` column stays pinned. A head can't
+    stick to the page inside a scroller, so on phones it doesn't. A table
+    with an empty first header cell gets row headers (`th scope=row`).
+  - *Cited in:* a "Cited in" label in uppercase Archivo, then the places
+    that link here, separated by middots: chapters, stories, games,
+    clips, ledger rows and decisions in mono, studies, records. A long
+    list folds after six ("and N more"). Each link is at least 24 px
+    tall. In the compact form, on a file row, the label is for screen
+    readers only until the row stacks.
+  - *Evidence, as the appendix:* a title block, a page contents list,
+    then three ruled lists. The record lists ledger, timeline, datasets
+    and commit map, each with the README's own description and a count.
+    The studies are numbered A.1 onward in the order the work happened.
+    The raw files are grouped by phase under a 2 px ink rule (red mono
+    phase, title, file count and size). Each file row shows the name in
+    mono, the type in small caps, the size, and its citations; below
+    44rem the row stacks. Then the README's rules for keeping the record.
+  - *Decisions:* grouped by theme (the "## " headings in decisions.md),
+    sections like the banks. Each entry sits under a 2 px ink rule like a
+    story: the number in red mono, the title in Archivo, the date and
+    status line with small-caps labels and ordinary-case values, then
+    the body and "Cited in". An entry arrived at by link has its heading
+    tinted.
+  - *Source pages:* the path in mono (folders in `--ink-3`), the file
+    name as the h1 in Archivo, a ruled meta line (language, lines,
+    commit), and "Cited in". Then the code, with numbers in a ruled
+    gutter; a line the site cites has its number in red with a red
+    gutter rule, and a line arrived at by link is tinted.
+  - *Code colours:* Shiki's css-variables theme, coloured by `--code-*`
+    tokens. Plain text and functions are ink, keywords ink at 650,
+    comments `--ink-3` in italic, strings a green (#2f6b3c / #9cc9a3),
+    numbers a plum (#7b3a6c / #d8a6cc), punctuation `--ink-2`. Neither
+    hue is an engine's ink or the red.
+
 ## Motion
 
 One authored moment per page: the red margin rule draws down the sheet on

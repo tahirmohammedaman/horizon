@@ -31,16 +31,20 @@ claims of its own.
 | stories (`<Story slug>`) | `docs/showcase/stories.md`, split at each `### `; slug from the title |
 | games (`<Game file n>`), `/games/` | `docs/showcase/games.md`; boards and replays from `docs/showcase/replays/games.html` |
 | clips (`<Clip name>`), `/clips/` | the table in `docs/showcase/recordings.md`; mp4 and poster from `public/media/` |
-| `/decisions/` | `docs/showcase/decisions.md` (the cited entries of the decision log, tidied) |
+| `/decisions/` | `docs/showcase/decisions.md` (the cited entries of the decision log, tidied), grouped under its `## ` themes; a new entry goes under its theme |
 | `/evidence/` | tracked files under `docs/results/`: markdown rendered, everything else copied |
 | `/source/<path>/` | every tracked source file a page cites in backticks (`path` or `path:line`) |
 | chapters | `src/chapters/NN-*.mdx`: connecting prose and placed components only |
 
 Links written for the repo are rewritten (`src/lib/markdown.ts`):
 `../results/X.md` becomes `/evidence/results/X/`, `Dnn` becomes
-`/decisions/#dnn` when that decision is published, and so on.
+`/decisions/#dnn` when that decision is published, "row N" (or "rows
+74–80, 85") becomes `/evidence/results/ledger/#row-N`, and so on. The
+ledger's rows get those ids when it is rendered; the link check fails on a
+row, decision or fragment that isn't there. "Cited in" lists come from an
+index of every link on the site (`citations()` in `src/lib/evidence.ts`).
 `scripts/copy-evidence.mjs` copies only tracked files and redacts local
-paths in the copies (`src/lib/repo.ts`), never in the originals.
+paths in the copies (`src/lib/repo.ts`), with either slash, never in the originals.
 
 ## Scripts
 

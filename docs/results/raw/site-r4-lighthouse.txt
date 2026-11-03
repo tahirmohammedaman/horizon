@@ -1,18 +1,21 @@
-# Site redesign R4 (2026-11-03): Lighthouse 12.2.1, Edge headless, against astro preview (localhost:4322), on the R4 working tree before its commit.
+# Site redesign R4 (2026-11-03): Lighthouse 12.2.1, Edge headless, against astro preview (localhost:4322), on f12009b plus the accessibility fixes committed after it.
 # columns: page, form factor, performance, accessibility, best-practices, seo, LCP, CLS, TBT, total bytes, failing a11y audits
-# Single runs. Open from this run (owed to R5): evidence target-size (dense file links), decisions td-has-header (a table inside an entry).
+# Single runs; run-to-run spread was not measured.
+# First run on f12009b: evidence a11y 95 (target-size: stacked 18 px 'Cited in' links), decisions a11y 95 (td-has-header: two decision tables with an empty first header), source best-practices 96 (code at 10.75 px). Fixed: 24 px link boxes with spacing, row headers, code 12.8 px.
 # A dev server (not this session's) held port 4321 and served Vite's dev bundle: a first run there read 2.6 MB / mobile 56 and was discarded.
-evidence mobile 98 95 100 100 LCP 2.4 s CLS 0 TBT 0 ms bytes 279187 a11y-fails target-size
-evidence desktop 100 95 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 279187 a11y-fails target-size
-ledger mobile 88 100 100 100 LCP 3.5 s CLS 0.007 TBT 0 ms bytes 462189
-ledger desktop 100 100 100 100 LCP 0.7 s CLS 0.001 TBT 0 ms bytes 462189
-decisions mobile 86 100 100 100 LCP 3.6 s CLS 0 TBT 0 ms bytes 493059 a11y-fails td-has-header
-decisions desktop 100 100 100 100 LCP 0.7 s CLS 0 TBT 0 ms bytes 493059 a11y-fails td-has-header
-method mobile 96 100 100 100 LCP 2.7 s CLS 0 TBT 0 ms bytes 324658
-method desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 324658
-source mobile 98 100 96 100 LCP 2.4 s CLS 0.003 TBT 0 ms bytes 272515
-source desktop 100 100 100 100 LCP 0.5 s CLS 0.001 TBT 0 ms bytes 272515
-study mobile 93 100 100 100 LCP 3.0 s CLS 0 TBT 0 ms bytes 403928
-study desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 403928
-clips mobile 98 100 100 100 LCP 2.4 s CLS 0 TBT 0 ms bytes 279207
-clips desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 279207
+ledger mobile 88 100 100 100 LCP 3.5 s CLS 0.007 TBT 0 ms bytes 462233
+ledger desktop 100 100 100 100 LCP 0.7 s CLS 0.001 TBT 0 ms bytes 462233
+method mobile 96 100 100 100 LCP 2.7 s CLS 0 TBT 0 ms bytes 324705
+method desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 324705
+source mobile 98 100 100 100 LCP 2.4 s CLS 0.005 TBT 0 ms bytes 272562
+source desktop 100 100 100 100 LCP 0.5 s CLS 0.002 TBT 0 ms bytes 272562
+study mobile 93 100 100 100 LCP 3.0 s CLS 0 TBT 0 ms bytes 403976
+study desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 403976
+clips mobile 98 100 100 100 LCP 2.4 s CLS 0 TBT 0 ms bytes 279254
+clips desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 279254
+home mobile 97 100 100 100 LCP 2.6 s CLS 0 TBT 0 ms bytes 278442
+home desktop 100 100 100 100 LCP 0.5 s CLS 0.004 TBT 0 ms bytes 278442
+evidence mobile 98 100 100 100 LCP 2.4 s CLS 0 TBT 0 ms bytes 279255
+evidence desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 279255
+decisions mobile 86 100 100 100 LCP 3.6 s CLS 0 TBT 0 ms bytes 493165
+decisions desktop 100 100 100 100 LCP 0.7 s CLS 0 TBT 0 ms bytes 493165

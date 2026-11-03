@@ -109,8 +109,44 @@ mate.
     Accessibility, best practices and SEO are 100 on every page type, with
     CLS 0.
 
+- **R4, the record's own pages** (2026-11-03). The author chose an
+  Evidence page that reads like a paper's appendix, links that land on
+  the ledger row, and decisions grouped by theme.
+  - **"Row 85" now means a place.** The stories, studies and decisions
+    cite ledger rows in many shapes: "rows 74–80, 58", "rows 63–64 and
+    67–69", "rows 47/48/58". Every number in them is now a link to that
+    row of the ledger. The row arrives tinted, with a red mark, under the
+    table's pinned header: 323 row links on 25 pages. Before the pattern
+    was trusted, all 175 distinct references were read in context; none
+    meant anything but a ledger row. The link check fails the build on a
+    row that doesn't exist (tested with row 99).
+  - **Every file knows who cites it.** A build step indexes every link
+    on the site, so each of the 303 evidence files lists the stories,
+    games, chapters, ledger rows and studies that point at it. 191 are
+    cited somewhere. On the Decisions page, 35 of the 36 entries list
+    theirs.
+  - **The path that got through.** The site promises that local paths
+    are replaced in everything it publishes. The Clips page still showed
+    a Windows home folder (`C:\Users\…\Videos\…`). The redaction and the
+    final leak check both matched only forward slashes, and Windows
+    writes backslashes. Both now match either slash; the widened check
+    failed the old build before the redaction was fixed.
+  - **A check that wasn't checking.** The link check skipped `#fragment`
+    links into every study page. The exemption was meant for the replay
+    pages, which resolve `#game-N` in a script. It now checks every built
+    page, and a test with a bad fragment fails it.
+  - **Lighthouse** (one run each, simulated mobile): Evidence, Clips and
+    source 98, home 97, Method 96, study 93, ledger 88, Decisions 86
+    performance. Accessibility, best practices and SEO are 100 on all of
+    them. The first run found three problems, all fixed: stacked 18 px
+    "Cited in" links (now 24 px and spaced), two decision tables whose
+    cells had no headers, and code drawn at 10.75 px.
+
 **Evidence.**
 - Screenshots in this folder.
+- R4: `docs/results/raw/site-r4-lighthouse.txt`; the commit
+  `feat(site): the record's own pages: rows, appendix, decisions, source (R4)`
+  and the accessibility fixes after it.
 - R2: `docs/results/raw/site-r2-lighthouse.txt`; the commit
   `feat(site): chapters as the reading page (R2)`.
 - R3: `docs/results/raw/site-r3-lighthouse.txt` (page sizes before and
@@ -131,6 +167,8 @@ mate.
 | `after/r2-*` | R2's chapters: 2, 6 and 9 at desktop and phone width in both themes; chapter 9 full page; the phone jump menu and a term's note; a margin note; Fig. 7 figures for a two-game entry and a 395-ply game |
 | `before/r3-*` | the reference pages before R3 (commit `5748cd9`): Stories, Games (top, an entry, phone) and Clips at desktop width, and a broken address (Astro preview's own fallback; the site had no 404 page) |
 | `after/r3-*` | R3's pages: Stories, Games, Clips and the 404 at desktop and phone width in both themes; a story with its "Told in"; Fig. G.1; the Games page in full; a chapter's clips; `r3-clip-film-test-*`, the film frame with one clip encoded for the test (the media was removed again; G22 encodes the real ones) |
+| `before/r4-*` | the record's pages before R4 (commit `024d4cd`, taken from a dev server, whose toolbar shows at the foot): Evidence (top and full), the ledger (top, at row 85, phone), Decisions (desktop, phone), Method, a study, the Clips page's code block in dark |
+| `after/r4-*` | R4's pages: Evidence (top in both themes, phone, the studies, the G14 files at desktop and phone width); the ledger at row 58 in both themes and at row 85 on a phone in both themes; Decisions (top, D44 arrived at, phone, D26's table on a phone in dark); Method; a source page at its cited line 87, in dark and on a phone; the Clips code block in dark |
 
 **A correction to the mockups.** Directions A and B show game 820's moves.
 They were typed by hand for the mockups, and two of them are wrong:
