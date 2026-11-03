@@ -127,6 +127,9 @@ body {
   background-size: 24px 24px;
   color: var(--ink);
   font: 400 var(--t-base) / 1.62 var(--serif);
+  /* A word too long for its line (a bare URL, a path) breaks rather than
+     pushing the page sideways; ordinary words never do. */
+  overflow-wrap: break-word;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
