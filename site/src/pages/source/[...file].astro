@@ -1,17 +1,35 @@
 ---
+// A cited source file, read-only, as of the commit the site was built from.
+// Every line has its number as an anchor (#L761); a cited line is marked.
 import Base from "../../layouts/Base.astro";
-import { citedSources, sourcePage } from "../../lib/evidence";
+import CitedIn from "../../components/CitedIn.astro";
+import { citations, citedSources, citesOf, sourcePage } from "../../lib/evidence";
+import { languageOf } from "../../lib/markdown";
 
 export function getStaticPaths() {
   return citedSources().map((rel) => ({ params: { file: rel }, props: { rel } }));
 }
 const { rel } = Astro.props;
-const { html, lines, commit } = sourcePage(rel);
+const page = sourcePage(rel);
+const { lines, commit } = page;
+// Lines the site links to directly (`file.cpp:761`) get a mark in the gutter.
+const citedLines = new Set([...citations().keys()].filter((k) => k.startsWith(`/source/${rel}/#L`)).map((k) => k.split("#L")[1]));
+const html = page.html.replace(/<span class="line" id="L(\d+)">/g, (tag, n: string) => (citedLines.has(n) ? `<span class="line cited-line" id="L${n}">` : tag));
+const base = rel.slice(rel.lastIndexOf("/") + 1);
+const dir = rel.slice(0, rel.lastIndexOf("/") + 1);
+const href = `/source/${rel}/`;
+const cites = citesOf(href);
+const LANGS: Record<string, string> = { cpp: "C++", c: "C", python: "Python", bash: "shell", powershell: "PowerShell", typescript: "TypeScript", javascript: "JavaScript", cmake: "CMake", markdown: "Markdown", json: "JSON", yaml: "YAML", toml: "TOML", diff: "patch", text: "text" };
+const lang = LANGS[languageOf(rel)] ?? languageOf(rel);
 ---
-<Base title={rel} current="Evidence" trail={[["/evidence/", "Evidence"], [null, "Source"]]} description={`Source: ${rel}`}>
+<Base title={base} current="Evidence" trail={[["/evidence/", "Evidence"], [null, "Source"]]} description={`Source: ${rel}, read-only, as of commit ${commit}.`}>
   <div class="wide source">
-    <h1 class="mono" style="font-size:1.4rem">{rel}</h1>
-    <p class="source-meta">Read-only, as of commit {commit} · {lines} lines · cited by a story, a game or a result on this site.</p>
+    <header class="src-head">
+      <p class="src-path"><span class="dir">{dir}</span>{base}</p>
+      <h1>{base}</h1>
+      <p class="ch-meta"><span>{lang}</span><span>{lines.toLocaleString("en-US")} lines</span><span>commit <code>{commit}</code></span><span>read-only</span></p>
+      <CitedIn cites={cites} show={6} />
+    </header>
     <Fragment set:html={html} />
   </div>
 </Base>

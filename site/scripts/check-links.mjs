@@ -52,8 +52,10 @@ for (const page of pages) {
     p = p.split("?")[0];
     const file = target(p);
     if (!file) { broken.push(`${from}: ${url} (no such page or file)`); continue; }
-    // Fragments are checked on site pages; replay pages resolve #game-N in script.
-    if (frag && file.endsWith(".html") && !p.startsWith("/replays/") && !p.startsWith("/evidence/results/studies/") || (frag && p.startsWith("/source/"))) {
+    // Fragments are checked on every built page (index.html: chapters, the
+    // rendered record, studies, source); the replay pages are single .html
+    // files that resolve #game-N in script, so they are left to it.
+    if (frag && file.endsWith("index.html")) {
       if (!ids(file).has(decodeURIComponent(frag))) broken.push(`${from}: ${url} (no #${frag} there)`);
     }
   }

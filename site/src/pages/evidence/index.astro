@@ -1,42 +1,137 @@
 ---
+// The evidence, as the record's appendix (R4, the author's call): the
+// record's own documents first, each with what the record says it holds;
+// then the studies; then every raw file by the phase that made it, with its
+// kind, its size and the places on the site that cite it.
 import Base from "../../layouts/Base.astro";
-import { render } from "../../lib/markdown";
+import Rail from "../../components/Rail.astro";
+import CitedIn from "../../components/CitedIn.astro";
+import { render, renderInline } from "../../lib/markdown";
 import { read } from "../../lib/repo";
-import { resultsFiles, resultsPages } from "../../lib/evidence";
+import { citesOf, fileHref, formatBytes, rawGroups, readmeDescriptions, resultTitle, studies } from "../../lib/evidence";
+import type { RailItem } from "../../lib/chapter";
 
-const readme = render(read("docs/results/README.md"), { from: "docs/results/README.md" });
-const pages = resultsPages();
-const files = resultsFiles();
-const groups = new Map<string, string[]>();
-for (const f of files) {
-  const dir = path(f);
-  groups.set(dir, [...(groups.get(dir) ?? []), f]);
-}
-function path(f: string) {
-  const rest = f.slice("docs/results/".length);
-  return rest.includes("/") ? rest.slice(0, rest.lastIndexOf("/")) : ".";
-}
-const href = (f: string) => `/evidence/results/${f.slice("docs/results/".length)}`;
+const FROM = "docs/results/README.md";
+const desc = readmeDescriptions();
+// Inside a link already, so the description keeps its words but not its links.
+const describe = (rel: string) => (desc.has(rel) ? renderInline(desc.get(rel)!, { from: FROM }).replace(/<a [^>]*>([\s\S]*?)<\/a>/g, "$1") : "");
+
+const ledger = read("docs/results/ledger.md");
+const rows = new Set([...ledger.matchAll(/^\| (\d+) \|/gm)].map((m) => m[1])).size;
+const sections = (rel: string) => [...read(rel).matchAll(/^###? /gm)].length;
+const record = [
+  { rel: "docs/results/ledger.md", title: "The ledger", count: `${rows} rows` },
+  { rel: "docs/results/timeline.md", title: "The timeline", count: `${sections("docs/results/timeline.md")} sections` },
+  { rel: "docs/results/datasets.md", title: "The datasets", count: `${[...read("docs/results/datasets.md").matchAll(/^## /gm)].length} datasets` },
+  { rel: "docs/results/commit-map.md", title: "The commit map", count: "" },
+];
+
+// The README's line for a study, as a sentence; left out where it only
+// repeats the study's title.
+const sentence = (html: string) => html.replace(/^(?!gen\d)([a-z])/, (c) => c.toUpperCase());
+const words = (s: string) => s.replace(/<[^>]+>/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const studyList = studies().map((rel, i) => ({
+  rel,
+  no: `A.${i + 1}`,
+  title: resultTitle(rel),
+  d: words(describe(rel)) === words(resultTitle(rel)) ? "" : sentence(describe(rel)),
+  href: fileHref(rel),
+  cites: citesOf(fileHref(rel)).length,
+}));
+
+const groups = rawGroups();
+const fileCount = groups.reduce((s, g) => s + g.files.length, 0);
+const totalBytes = groups.reduce((s, g) => s + g.bytes, 0);
+const cited = groups.reduce((s, g) => s + g.files.filter((f) => f.cites.length > 0).length, 0);
+
+// The README up to its method (which is the Method page), and its rules for
+// adding to the record.
+const readme = read(FROM);
+const keptMd = readme.slice(readme.indexOf("## Adding to this record"));
+const kept = render(keptMd.replace(/^## .*\n/, ""), { from: FROM });
+
+const rail: RailItem[] = [
+  { kind: "section", href: "#record", label: "The record" },
+  { kind: "section", href: "#studies", label: "Studies" },
+  { kind: "section", href: "#files", label: "Raw files" },
+  ...groups.map((g) => ({ kind: "story" as const, href: `#${g.id}`, label: `${g.phase} · ${g.title}` })),
+  { kind: "section", href: "#kept", label: "How the record is kept" },
+];
 ---
-<Base title="Evidence" current="Evidence" trail={[["/", "Horizon"], [null, "Evidence"]]} description="The project's results record: every match, training run and dataset, with the raw logs.">
-  <div class="wide doc">
-    <h1>Evidence</h1>
-    <p class="lede">The repository is private, so the site carries its own evidence: the results record as it is kept in the project, every raw log and games file it cites, and the source files the stories point at. Local paths are replaced with <code>&lt;repo&gt;</code> and <code>&lt;home&gt;</code> in the copies; nothing else is changed.</p>
-    <h2>The record</h2>
-    <ul>
-      {pages.map((rel) => (
-        <li><a href={`/evidence/results/${rel.slice(13, -3)}/`}>{rel.slice(13)}</a></li>
+<Base title="Evidence" current="Evidence" trail={[["/", "Horizon"], [null, "Evidence"]]} description="The project's results record as an appendix: the ledger, the timeline, the datasets, the studies, and every raw log and games file, with what cites each one.">
+  <div class="prose">
+    <header class="ch-head">
+      <h1>Evidence</h1>
+      <p class="lede">The appendix to everything on this site. The repository is private, so the site carries its own record: every match, run and dataset as the project kept it, and every raw log and games file behind them. Local paths are replaced with <code>&lt;repo&gt;</code> and <code>&lt;home&gt;</code> in the copies; nothing else is changed.</p>
+      <p class="ch-meta"><span>{record.length} records</span><span>{studyList.length} studies</span><span>{fileCount} files, {formatBytes(totalBytes)}</span><span>{cited} cited on the site</span></p>
+    </header>
+
+    <ol class="contents page-contents" aria-label="Sections">
+      <li><a href="#record"><span class="no">01</span><span class="t">The record</span><span class="d">The ledger, the timeline, the datasets: kept the day each measurement was made.</span></a></li>
+      <li><a href="#studies"><span class="no">02</span><span class="t">Studies</span><span class="d">{studyList.length} investigations, written up, A.1–{studyList.length}.</span></a></li>
+      <li><a href="#files"><span class="no">03</span><span class="t">Raw files</span><span class="d">{fileCount} logs, scripts and games files, by the phase that made them.</span></a></li>
+      <li><a href="#kept"><span class="no">04</span><span class="t">How the record is kept</span><span class="d">The rules for adding to it, from its README.</span></a></li>
+    </ol>
+
+    <section class="bank-section" aria-labelledby="record">
+      <h2 id="record" class="bank-h"><span class="no">01</span>The record</h2>
+      <ol class="appendix">
+        {record.map((r) => (
+          <li>
+            <a href={fileHref(r.rel)}>
+              <span class="t">{r.title}</span>
+              {r.count && <span class="n">{r.count}</span>}
+              <span class="d" set:html={sentence(describe(r.rel))} />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="bank-section" aria-labelledby="studies">
+      <h2 id="studies" class="bank-h"><span class="no">02</span>Studies</h2>
+      <ol class="appendix numbered">
+        {studyList.map((s) => (
+          <li>
+            <a href={s.href}>
+              <span class="no">{s.no}</span>
+              <span class="t">{s.title}</span>
+              {s.cites > 0 && <span class="n">cited {s.cites}×</span>}
+              {s.d && <span class="d" set:html={s.d} />}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="bank-section" aria-labelledby="files">
+      <h2 id="files" class="bank-h"><span class="no">03</span>Raw files</h2>
+      <p class="bank-intro">The tool output behind the numbers, verbatim. Logs and scripts open as text; <code>.jsonl.gz</code> files are games, one JSON line per game; replay pages play the games in the browser. Each file lists the places on this site that cite it.</p>
+      <span id="files-raw"></span><span id="files-studies"></span><span id="files-top"></span>
+      {groups.map((g) => (
+        <section class="phase" aria-labelledby={g.id}>
+          <h3 id={g.id}><span class="ph">{g.phase}</span> {g.title}<span class="meta">{g.files.length} {g.files.length === 1 ? "file" : "files"} · {formatBytes(g.bytes)}</span></h3>
+          <ul class="files">
+            {g.files.map((f) => (
+              <li>
+                <a class="name" href={f.href}>{f.name}</a>
+                <span class="kind">{f.kind}</span>
+                <span class="size">{formatBytes(f.bytes)}</span>
+                <CitedIn cites={f.cites} show={3} compact />
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
-    <h2>Raw files</h2>
-    <p class="dim">Logs and scripts open as text; <code>.jsonl.gz</code> files are the games, one JSON line per game; the <code>.html</code> pages are self-contained replays.</p>
-    {[...groups].map(([dir, list]) => (
-      <>
-        <h3 class="mono" id={`files-${dir === "." ? "top" : dir.replace(/\//g, "-")}`}>results/{dir === "." ? "" : dir + "/"} <span class="dim">({list.length})</span></h3>
-        <ul class="filelist">{list.map((f) => <li><a href={href(f)}>{f.slice(f.lastIndexOf("/") + 1)}</a></li>)}</ul>
-      </>
-    ))}
-    <h2>The results README</h2>
-    <Fragment set:html={readme} />
+    </section>
+
+    <section class="bank-section" aria-labelledby="kept">
+      <h2 id="kept" class="bank-h"><span class="no">04</span>How the record is kept</h2>
+      <div class="bank-intro doc"><Fragment set:html={kept} /></div>
+      <p>How every match was run, and the rest of the method: <a href="/method/">Method</a>.</p>
+    </section>
   </div>
+
+  <Rail part="jump" items={rail} title="Evidence" label="On this page" />
+  <Rail part="rail" slot="notes" items={rail} title="Evidence" label="On this page" />
 </Base>

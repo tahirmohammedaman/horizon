@@ -1,22 +1,64 @@
 ---
+// The published decisions, grouped by theme (R4, the author's call; the
+// themes are "## " headings in decisions.md). Each keeps its number as its
+// anchor (#d44), and ends with the places on the site that cite it.
 import Base from "../layouts/Base.astro";
-import { decisions, decisionsIntro } from "../lib/decisions";
+import Rail from "../components/Rail.astro";
+import CitedIn from "../components/CitedIn.astro";
+import { decisionsIntro, themes } from "../lib/decisions";
 import { render } from "../lib/markdown";
-import { renderDecision } from "../lib/evidence";
+import { citesOf, renderDecision } from "../lib/evidence";
+import type { RailItem } from "../lib/chapter";
 
-const intro = render(decisionsIntro(), { from: "docs/showcase/decisions.md" });
-const list = decisions();
+const FROM = "docs/showcase/decisions.md";
+// The intro's first paragraph is the page's lede; the rest are its notes on reading.
+const intro = render(decisionsIntro(), { from: FROM }).replace(/^<p>/, '<p class="lede">');
+const groups = themes().map((t, i) => ({ ...t, no: String(i + 1).padStart(2, "0"), introHtml: render(t.intro, { from: FROM }) }));
+const count = groups.reduce((s, g) => s + g.decisions.length, 0);
+const range = (g: (typeof groups)[number]) => g.decisions.map((d) => `D${d.n}`).join(", ");
+// Strip the inline code marks a title may carry (`EvalMode`), for the rail.
+const plain = (s: string) => s.replace(/`/g, "");
+const rail: RailItem[] = groups.flatMap((g) => [
+  { kind: "section" as const, href: `#${g.id}`, label: g.title },
+  ...g.decisions.map((d) => ({ kind: "story" as const, href: `#d${d.n}`, label: `D${d.n} ${plain(d.title)}` })),
+]);
+const titleHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/`([^`]+)`/g, "<code>$1</code>");
 ---
-<Base title="Decisions" current="Decisions" trail={[["/", "Horizon"], [null, "Decisions"]]} description="Why Horizon is built the way it is: the cited entries of the project's decision log.">
-  <div class="prose doc">
-    <h1>Decisions</h1>
-    <Fragment set:html={intro} />
-    <nav aria-label="Decisions"><ul class="filelist">{list.map((d) => <li><a href={`#d${d.n}`}>D{d.n}</a> {d.title}</li>)}</ul></nav>
-    {list.map((d) => (
-      <section id={`d${d.n}`}>
-        <h2><span class="dim">D{d.n}</span> {d.title}</h2>
-        <Fragment set:html={renderDecision(d.body)} />
+<Base title="Decisions" current="Decisions" trail={[["/", "Horizon"], [null, "Decisions"]]} description="Why Horizon is built the way it is: the cited entries of the project's decision log, grouped by what they decide.">
+  <div class="prose">
+    <header class="ch-head">
+      <h1>Decisions</h1>
+      <div class="lede-doc"><Fragment set:html={intro} /></div>
+      <p class="ch-meta"><span>{groups.length} themes</span><span>{count} decisions</span><span>D{Math.min(...groups.flatMap((g) => g.decisions.map((d) => d.n)))} to D{Math.max(...groups.flatMap((g) => g.decisions.map((d) => d.n)))}</span></p>
+    </header>
+
+    <ol class="contents page-contents" aria-label="Themes">
+      {groups.map((g) => (
+        <li>
+          <a href={`#${g.id}`}>
+            <span class="no">{g.no}</span>
+            <span class="t">{g.title}</span>
+            <span class="d mono-list">{range(g)}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+
+    {groups.map((g) => (
+      <section class="bank-section" aria-labelledby={g.id}>
+        <h2 id={g.id} class="bank-h"><span class="no">{g.no}</span>{g.title}</h2>
+        <div class="bank-intro" set:html={g.introHtml} />
+        {g.decisions.map((d) => (
+          <article class="decision" id={`d${d.n}`} aria-labelledby={`d${d.n}-h`}>
+            <h3 id={`d${d.n}-h`}><span class="dno">D{d.n}</span><span class="dt" set:html={titleHtml(d.title)} /></h3>
+            <div class="decision-body" set:html={renderDecision(d.body)} />
+            <CitedIn cites={citesOf(`/decisions/#d${d.n}`).filter((c) => c.href !== `/decisions/#d${d.n}`)} />
+          </article>
+        ))}
       </section>
     ))}
   </div>
+
+  <Rail part="jump" items={rail} title="Decisions" label="On this page" />
+  <Rail part="rail" slot="notes" items={rail} title="Decisions" label="On this page" />
 </Base>

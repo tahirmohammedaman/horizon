@@ -3,6 +3,13 @@ import Base from "../layouts/Base.astro";
 import { render } from "../lib/markdown";
 import { read } from "../lib/repo";
 import { glossary } from "../lib/chapter-core.mjs";
+import Rail from "../components/Rail.astro";
+import { slugify } from "../lib/repo";
+import type { RailItem } from "../lib/chapter";
+
+const SECTIONS = ["The honesty rules", "The ratings and the fix", "How every match was run", "How the stories and games were kept", "How the clips were filmed", "How this site was built", "Glossary"];
+const id = (t: string) => (t === "Glossary" ? "glossary" : slugify(t));
+const rail: RailItem[] = SECTIONS.map((t) => ({ kind: "section" as const, href: `#${id(t)}`, label: t }));
 
 // The results README's own Method section, as kept in the record.
 const results = read("docs/results/README.md");
@@ -14,11 +21,14 @@ const showcase = render(
 );
 ---
 <Base title="Method" current="Method" trail={[["/", "Horizon"], [null, "Method"]]} description="How every number on this site was measured, how the record was kept, and how the clips were filmed.">
-  <div class="prose doc">
-    <h1>Method</h1>
-    <p class="lede">The rules this project kept, so that a reader can trust a number or check it.</p>
+  <div class="prose doc method">
+    <header class="ch-head">
+      <h1>Method</h1>
+      <p class="lede">The rules this project kept, so that a reader can trust a number or check it.</p>
+      <p class="ch-meta"><span>{SECTIONS.length} sections</span><span>{glossary().length} terms defined</span></p>
+    </header>
 
-    <h2>The honesty rules</h2>
+    <h2 id={id("The honesty rules")}>The honesty rules</h2>
     <ul>
       <li><strong>Only what was measured.</strong> Every number on this site comes from a run whose output is kept, and links to it. Where something wasn't recorded at the time, the record says "not recorded" rather than estimating it.</li>
       <li><strong>Recorded the day it was made.</strong> Every match went into the <a href="/evidence/results/ledger/">ledger</a> as it finished, with its conditions, game count, Elo and error bar, verdict and wall time. Long jobs (data generation, training, tuning) went into the <a href="/evidence/results/timeline/">timeline</a> with what they cost.</li>
@@ -27,19 +37,19 @@ const showcase = render(
       <li><strong>The site adds no claims.</strong> It is built from the same files the project keeps: the stories, games and clip list are read from them at build time, and a story is fixed in one place.</li>
     </ul>
 
-    <h2>The ratings and the fix</h2>
+    <h2 id={id("The ratings and the fix")}>The ratings and the fix</h2>
     <p>The public ratings, HorizonNN about 3198 and HorizonClassic about 2800 on the CCRL Blitz scale, were measured on the engine binary from before the last bug fix (<a class="dref" href="/decisions/#d55">D55</a>), and were not measured again afterwards. That is safe for a measured reason: the bug drew games in which the engine had announced a forced mate, and none of the 227 rating games with such an announcement was drawn. The fixed engine's head-to-head results (+541 at 50 ms a move, +552 on a clock) are higher than before the fix, but the rise is inside the error bars, so this site doesn't call it a gain. Both ratings also carry a shared ±100 uncertainty from the reference itself, Stockfish's own rating calibration, which no amount of games can shrink (<a href="/evidence/results/studies/rating-anchor/">the anchor study</a>).</p>
 
-    <h2>How every match was run</h2>
+    <h2 id={id("How every match was run")}>How every match was run</h2>
     <Fragment set:html={method} />
 
-    <h2>How the stories and games were kept</h2>
+    <h2 id={id("How the stories and games were kept")}>How the stories and games were kept</h2>
     <Fragment set:html={showcase} />
 
-    <h2>How the clips were filmed</h2>
+    <h2 id={id("How the clips were filmed")}>How the clips were filmed</h2>
     <p>Every clip is a terminal recording of a real run, made headless: the program's output was recorded byte for byte with the time each byte arrived, then drawn frame by frame in one fixed style at 2560×1440 (<a class="dref" href="/decisions/#d47">D47</a>). So the clips run in real time, nothing on the screen could cover them, and nothing in them is mocked. Replays of finished runs, such as time-lapses of a training log, say so on screen and in their description. The source of every clip is on the <a href="/clips/">Clips</a> page.</p>
 
-    <h2>How this site was built</h2>
+    <h2 id={id("How this site was built")}>How this site was built</h2>
     <ul>
       <li>The project's repository is private, so the site carries its evidence: the results record is copied in, every cited source file is shown read-only with the commit it came from, and the cited decisions are published (<a class="dref" href="/decisions/#d53">D53</a>).</li>
       <li>Only files tracked in git are published. In the copies, local paths are replaced with <code>&lt;repo&gt;</code> and <code>&lt;home&gt;</code>; nothing else is changed.</li>
@@ -54,6 +64,9 @@ const showcase = render(
       ))}
     </dl>
   </div>
+
+  <Rail part="jump" items={rail} title="Method" label="On this page" />
+  <Rail part="rail" slot="notes" items={rail} title="Method" label="On this page" />
 </Base>
 
 <style is:global>

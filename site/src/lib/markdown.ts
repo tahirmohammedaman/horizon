@@ -13,13 +13,17 @@
 
 import path from "node:path";
 import { Marked, type Tokens } from "marked";
-import { createHighlighter } from "shiki";
+import { createCssVariablesTheme, createHighlighter } from "shiki";
 
 import { isTracked, redact } from "./repo";
 import { publishedDecisions } from "./decisions";
 
+// Code is coloured from the site's own tokens (--code-*, in site.css), so
+// it follows the palette and the night copy without a second theme.
+const record = createCssVariablesTheme({ name: "record", variablePrefix: "--code-", variableDefaults: {}, fontStyle: true });
+
 export const highlighter = await createHighlighter({
-  themes: ["github-light", "github-dark"],
+  themes: [record],
   langs: ["cpp", "c", "python", "bash", "shell", "powershell", "json", "typescript", "tsx", "javascript", "html", "css", "cmake", "markdown", "diff", "yaml", "toml", "ini", "text"],
 });
 
@@ -38,11 +42,7 @@ export function languageOf(file: string): string {
 
 export function highlight(code: string, lang: string): string {
   const known = highlighter.getLoadedLanguages().includes(lang) ? lang : "text";
-  return highlighter.codeToHtml(code, {
-    lang: known,
-    themes: { light: "github-light", dark: "github-dark" },
-    defaultColor: false,
-  });
+  return highlighter.codeToHtml(code, { lang: known, theme: "record" });
 }
 
 const SHOWCASE_PAGES: Record<string, string> = {
@@ -58,6 +58,9 @@ const SHOWCASE_PAGES: Record<string, string> = {
 export function siteHref(repoRel: string): string | null {
   const [file, frag] = repoRel.split("#", 2);
   const hash = frag ? `#${frag}` : "";
+  // The results README's method is the Method page's "How every match was
+  // run" (R4); its subsections keep their ids there.
+  if (file === "docs/results/README.md" && frag) return frag.startsWith("method") ? "/method/#how-every-match-was-run" : `/method/${hash}`;
   if (SHOWCASE_PAGES[file]) return SHOWCASE_PAGES[file] + hash;
   if (file === "docs/showcase/recordings/" || file === "docs/showcase/recordings") return "/clips/";
   if (file.startsWith("docs/showcase/recordings/") && isTracked(file)) return `/evidence/showcase/${file.slice(14)}`;
@@ -91,9 +94,31 @@ function codePathHref(text: string): string | null {
 
 const DREF = /\bD(\d{1,2})\b/g;
 
-function linkDecisions(html: string): string {
+/** Where ledger row n is: its own row of the rendered ledger. */
+export const rowHref = (n: number | string) => `/evidence/results/ledger/#row-${n}`;
+
+// "row 85", "rows 74–80", "rows 3–8, 10, 26, 34–38, 41", "rows 63–64 and
+// 67–69", "rows 47/48/58". In this project "row N" always means a row of the
+// ledger (decisions.md says so); the link check fails on a row that isn't there.
+const NUMS = String.raw`\d{1,3}(?:\s*[–\-/]\s*\d{1,3})*`;
+const ROWS = new RegExp(String.raw`\b([Rr]ows?\s+)(${NUMS}(?:(?:,\s*(?:and\s+)?|\s+and\s+)${NUMS})*)(?!\d)`, "g");
+
+function linkRowsIn(text: string): string {
+  return text.replace(ROWS, (_all, word: string, list: string) => {
+    let first = true;
+    return list.replace(/\d+/g, (n) => {
+      const a = `<a class="rowref" href="${rowHref(n)}">${first ? word : ""}${n}</a>`;
+      first = false;
+      return a;
+    });
+  });
+}
+
+/** Links the record's references in running text: Dnn to its published
+ *  decision, and "row N" to that row of the ledger. Only in text, and not
+ *  inside a link, code or a heading. */
+export function linkRefs(html: string, opts: { decisions?: boolean; rows?: boolean } = {}): string {
   const known = publishedDecisions();
-  // Only in text, and not inside a link, code or a heading's id.
   let skip = 0;
   return html
     .split(/(<[^>]+>)/)
@@ -105,11 +130,34 @@ function linkDecisions(html: string): string {
         return part;
       }
       if (part.startsWith("<") || skip > 0) return part;
-      return part.replace(DREF, (ref, n: string) =>
-        known.has(+n) ? `<a class="dref" href="/decisions/#d${n}">${ref}</a>` : ref,
-      );
+      let out = part;
+      if (opts.rows !== false) out = linkRowsIn(out);
+      if (opts.decisions !== false) {
+        // Not inside the row links just made.
+        out = out
+          .split(/(<a [^>]*>.*?<\/a>)/)
+          .map((bit) => (bit.startsWith("<a ") ? bit : bit.replace(DREF, (ref, n: string) =>
+            known.has(+n) ? `<a class="dref" href="/decisions/#d${n}">${ref}</a>` : ref)))
+          .join("");
+      }
+      return out;
     })
     .join("");
+}
+
+// The ledger's rows get their number as an id (#row-85), and every table is
+// wrapped so a wide one can scroll sideways on a phone; a table whose first
+// column is the ledger's "#" keeps that column pinned while it scrolls.
+function shapeTables(html: string, from: string): string {
+  if (from === "docs/results/ledger.md") html = html.replace(/<tr>\n<td>(\d+)<\/td>/g, '<tr id="row-$1">\n<td>$1</td>');
+  return html.replace(/<table>([\s\S]*?)<\/table>/g, (_t, inner: string) => {
+    const head = /<thead>([\s\S]*?)<\/thead>/.exec(inner)?.[1] ?? "";
+    const cols = (head.match(/<th[\s>]/g) ?? []).length;
+    const pin = /^\s*<tr>\s*<th[^>]*>#<\/th>/.test(head);
+    const cls = ["table-wrap", cols >= 5 ? "many" : "", pin ? "pin" : ""].filter(Boolean).join(" ");
+    const hint = cols >= 5 ? `<p class="table-hint" aria-hidden="true">${cols} columns · scroll sideways</p>` : "";
+    return `${hint}<div class="${cls}"><table>${inner}</table></div>`;
+  });
 }
 
 /** Heading ids as GitHub makes them, so links written for the repo work. */
@@ -166,7 +214,7 @@ export function render(markdown: string, opts: RenderOptions): string {
     },
   });
   const html = marked.parse(redact(markdown), { async: false }) as string;
-  return opts.decisions === false ? html : linkDecisions(html);
+  return linkRefs(shapeTables(html, opts.from), { decisions: opts.decisions });
 }
 
 /** One line of inline markdown, no paragraph around it. */

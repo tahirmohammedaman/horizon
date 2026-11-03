@@ -4,6 +4,7 @@
 // its number comes from, and a table view carries the same numbers, so
 // nothing is told by colour or position alone.
 import { figureFor } from "../lib/chapter";
+import { linkRefs, rowHref } from "../lib/markdown";
 
 export interface Row {
   label: string;
@@ -41,6 +42,13 @@ interface Props {
 }
 
 const { title, rows, kind = "bar", log = false, unit = "", format = "signed", caption, sourceHref = "/evidence/results/ledger/" } = Astro.props;
+
+// A row of the ledger links to that row; anything else to sourceHref.
+const hrefOf = (r: Row) => {
+  const m = /^rows? (\d+)/.exec(r.source);
+  return m && sourceHref === "/evidence/results/ledger/" ? rowHref(m[1]) : sourceHref;
+};
+const captionHtml = caption ? linkRefs(caption) : undefined;
 
 const fmt = (v: number, decimals?: number) => {
   if (format === "compact") {
@@ -138,14 +146,14 @@ const id = fig?.id ?? `chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").s
       </g>
     ))}
   </svg></div>
-  {caption && <figcaption set:html={caption} />}
+  {captionHtml && <figcaption set:html={captionHtml} />}
   <details class="table-view">
     <summary>The numbers, and where each comes from</summary>
     <table>
       <thead><tr><th>{kind === "dot" ? "measurement" : "what"}</th><th>value</th><th>source</th></tr></thead>
       <tbody>
         {rows.map((r) => (
-          <tr><td>{r.group ? <><b>{r.group}</b> · </> : null}{r.label}</td><td class="mono">{valueText(r)}</td><td><a href={sourceHref}>{r.source}</a></td></tr>
+          <tr><td>{r.group ? <><b>{r.group}</b> · </> : null}{r.label}</td><td class="mono">{valueText(r)}</td><td><a href={hrefOf(r)}>{r.source}</a></td></tr>
         ))}
       </tbody>
     </table>

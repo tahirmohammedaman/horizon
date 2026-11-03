@@ -41,9 +41,10 @@ export function commit(): string {
 
 // Longest first: a repo path is rewritten before the home folder under it.
 const REDACTIONS: [RegExp, string][] = [
-  [/(?:\/mnt\/c|[Cc]:)[\/]+Users[\/]+tahir[\/]+projects[\/]+horizon/g, "<repo>"],
+  // Either slash: Windows paths in the record are written with backslashes.
+  [/(?:\/mnt\/c|[Cc]:)[\\/]+Users[\\/]+tahir[\\/]+projects[\\/]+horizon/g, "<repo>"],
   [/\/var\/home\/cyberhelmet\/projects\/horizon/g, "<repo>"],
-  [/(?:\/mnt\/c|[Cc]:)[\/]+Users[\/]+tahir/g, "<home>"],
+  [/(?:\/mnt\/c|[Cc]:)[\\/]+Users[\\/]+tahir/g, "<home>"],
   [/\/(?:var\/)?home\/cyberhelmet/g, "<home>"],
   [/cyberhelmet/g, "<user>"],
   [/tahirmohammedaman@gmail\.com/g, "<email>"],
@@ -56,7 +57,7 @@ export function redact(text: string): string {
 }
 
 /** For the final check on dist/ (G22 runs it before uploading). */
-export const LEAKS = /(?:\/mnt\/c|[Cc]:)[\/]+Users[\/]+tahir|cyberhelmet|tahirmohammedaman@/;
+export const LEAKS = /(?:\/mnt\/c|[Cc]:)[\\/]+Users[\\/]+tahir|cyberhelmet|tahirmohammedaman@/;
 
 export function slugify(title: string): string {
   return title
