@@ -936,6 +936,7 @@ svg.board { display: block; width: 100%; height: auto; border: 2px solid var(--i
   border-bottom: 0;
   box-shadow: inset 0 -2px 0 var(--ink);
 }
+.table-wrap tbody th[scope="row"] { font: inherit; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ink); }
 .table-wrap.pin td:first-child { font: 500 0.8rem / 1.6 var(--mono); color: var(--ink-3); white-space: nowrap; }
 .table-hint { display: none; }
 
@@ -973,6 +974,8 @@ a.rowref { white-space: nowrap; }
   /* The last column is the notes in the record's wide tables: keep it a
      readable width, so a row doesn't become a tall column of words. */
   .table-wrap.many td:last-child { min-width: 19rem; }
+  /* The ledger's "A vs B" is the row's name: wide enough to read in a few lines. */
+  .table-wrap.pin td:nth-child(2) { min-width: 11rem; }
   .table-wrap.many thead th { position: static; box-shadow: none; border-bottom: 2px solid var(--ink); }
   .table-wrap.pin :is(td, th):first-child {
     position: sticky;
@@ -1004,6 +1007,8 @@ a.rowref { white-space: nowrap; }
 }
 .cited ul { display: contents; list-style: none; }
 .cited li { display: inline; }
+/* Stacked short links need room to be tapped (24 px, WCAG 2.5.8). */
+.cited a { display: inline-block; min-width: 1.5rem; padding-block: 0.2rem; }
 .cited li:not(:last-child)::after { content: " ·"; color: var(--ink-3); }
 .cited li.k-row a, .cited li.k-decision a { font-family: var(--mono); font-size: 0.92em; }
 .cited-more summary {
@@ -1015,7 +1020,7 @@ a.rowref { white-space: nowrap; }
 .cited-more[open] { flex-basis: 100%; }
 .cited-more[open] summary { margin-bottom: var(--s1); }
 .cited-more ul { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin: 0; padding: 0; }
-.cited.compact { margin: 0; font-size: 0.82rem; line-height: 1.45; gap: 0 var(--s2); }
+.cited.compact { margin: 0; font-size: 0.82rem; line-height: 1.45; gap: 0.3rem var(--s3); }
 .cited.compact .cited-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The evidence index as an appendix: the record, the studies, the files. */
@@ -1136,6 +1141,7 @@ a.rowref { white-space: nowrap; }
 .src-path .dir { color: var(--ink-3); }
 .src-head h1 { font-size: clamp(2.2rem, 1.2rem + 3.4vw, 4rem); overflow-wrap: anywhere; margin-bottom: var(--s5); }
 .src-head .ch-meta code { background: none; border: 0; padding: 0; font-size: 1em; letter-spacing: 0; text-transform: none; }
+.source pre code { font-size: 1em; }
 .source pre { font-size: 0.8rem; line-height: 1.6; padding: var(--s3) var(--s4) var(--s3) 0; counter-reset: line; border-left: 0; }
 .source pre .line { counter-increment: line; }
 .source pre .line::before {

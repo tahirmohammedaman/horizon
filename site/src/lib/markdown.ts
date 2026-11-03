@@ -155,6 +155,13 @@ function shapeTables(html: string, from: string): string {
     const cols = (head.match(/<th[\s>]/g) ?? []).length;
     const pin = /^\s*<tr>\s*<th[^>]*>#<\/th>/.test(head);
     const cls = ["table-wrap", cols >= 5 ? "many" : "", pin ? "pin" : ""].filter(Boolean).join(" ");
+    // A table whose first header cell is empty labels its rows in the first
+    // column: those cells become row headers, so every value has a header.
+    if (/^\s*<tr>\s*<th[^>]*><\/th>/.test(head)) {
+      inner = inner
+        .replace(/(<thead>\s*<tr>\s*<th[^>]*>)<\/th>/, '$1<span class="sr">Item</span></th>')
+        .replace(/<tr>\n<td>([\s\S]*?)<\/td>/g, (_r, cell: string) => `<tr>\n<th scope="row">${cell}</th>`);
+    }
     const hint = cols >= 5 ? `<p class="table-hint" aria-hidden="true">${cols} columns · scroll sideways</p>` : "";
     return `${hint}<div class="${cls}"><table>${inner}</table></div>`;
   });
