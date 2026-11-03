@@ -12,7 +12,7 @@ a clear message on an older node.
 
 ```bash
 pnpm install
-pnpm show          # build, check every link, then open http://localhost:4321
+pnpm start         # build, check every link, then open http://localhost:4321
 pnpm build         # copy the evidence, build to dist/, then check every link
 pnpm preview       # serve the last build
 pnpm dev           # live reload while writing a chapter

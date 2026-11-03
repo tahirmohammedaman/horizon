@@ -115,7 +115,7 @@ project's own record (see [`site/README.md`](site/README.md)). Node 22:
 
 ```bash
 cd site && pnpm install
-pnpm show           # build, check every link, open http://localhost:4321
+pnpm start          # build, check every link, open http://localhost:4321
 ```
 
 ### The API
