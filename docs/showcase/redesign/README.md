@@ -205,7 +205,8 @@ mate.
   - **Fonts.** Fonts are 254 to 434 KB of every page. Subsetting them is
     the obvious lever, but it needs a new tool. Adobe's own licence for
     Source Serif also reserves the name "Source" for modified versions.
-    That is left for the author (D57).
+    That was left for the author (D57). They said to go ahead the same
+    day; see the next item.
   - **Lighthouse** (one run each, simulated mobile, 14 page types):
     - Clips, Evidence and source 98; home and Chapters 97; chapter 9 96;
       Method 95.
@@ -215,12 +216,36 @@ mate.
       0.021.
     - Performance is where R4 left it. The fonts set the slow pages' LCP
       (3.2 to 3.6 s).
+- **Fonts, cut down (right after R5).** The fonts were 254 to 441 KB of
+  every page, and they set the slow pages' LCP.
+  - **What was surprising.** Cutting characters saved nothing:
+    fontsource's latin files were already a subset. The weight was in the
+    variable axes. Source Serif carries weights 200 to 900 and optical
+    sizes 8 to 60, and the site uses weights 400 to 650 at 12.5 to 21 px.
+    Trimming the axes to what the CSS asks for (measured on every page)
+    took the serif from 122 to 79 KB and Archivo from 90 to 61 KB.
+  - **What it cost.** Narrowing an axis makes fontTools re-solve its
+    deltas, with rounding: a line of serif text came out 11 units in about
+    17,000 narrower. That's invisible, but it moves the odd line break.
+  - **A fix by accident.** "≈", "→", "≤" and "≥" weren't in the old
+    fonts at all, so a system font drew them in the middle of Archivo and
+    Source Serif. Now they're in the page's own faces. The home page's
+    "≈3198" got narrower. A single θ or λ used to fetch a whole Greek
+    font file (49 KB for the serif); now a few Greek letters sit in each
+    file.
+  - **A guard.** A build step now fails if a page shows a character no
+    face has.
+  - **Lighthouse** (simulated mobile): 94 to 99 on every page type, up
+    from 86 to 98. Decisions went from 86 to 96 (LCP 3.6 to 2.6 s), the
+    ledger from 88 to 95.
 
 **Evidence.**
 - R5: the commits from `c1f6a8e` (motion) to
   `fix(site): the nav fits a 320 px phone…`; the critique snapshot
   `site/.impeccable/critique/2026-11-03T13-54-07Z__src-pages-index-astro.md`;
   `docs/results/raw/site-r5-lighthouse.txt`.
+- Fonts: `docs/results/raw/site-fonts.txt` (usage, sizes, old-vs-new
+  pixels, Lighthouse); `site/scripts/subset-fonts.py`.
 - Screenshots in this folder.
 - R4: `docs/results/raw/site-r4-lighthouse.txt`; the commit
   `feat(site): the record's own pages: rows, appendix, decisions, source (R4)`

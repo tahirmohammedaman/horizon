@@ -19,7 +19,8 @@ pnpm dev           # live reload while writing a chapter
 ```
 
 `pnpm build` fails if any link on any page doesn't resolve (including
-`#fragments` on site pages) or if any page still holds a local path.
+`#fragments` on site pages), if any page still holds a local path, or if a
+page shows a character none of the three fonts has.
 
 ## Where things come from
 
@@ -53,6 +54,10 @@ paths in the copies (`src/lib/repo.ts`), with either slash, never in the origina
   files. Rerun it when `games.md` gains a game; add the game's number to its
   list.
 - `scripts/need-node.mjs`, `scripts/copy-evidence.mjs`,
-  `scripts/check-links.mjs`: run by `pnpm build`.
+  `scripts/check-links.mjs`, `scripts/check-glyphs.mjs`: run by `pnpm build`.
+- `scripts/subset-fonts.py` (Python, fonttools): cuts `src/fonts/*.woff2`
+  from the upstream variable fonts. Not part of the build; its output is
+  committed. When `check-glyphs` names a missing character, add it to
+  `EXTRAS` and run the script (setup in its header).
 - `scripts/encode-clips.sh` (R6; re-run in G22): web-size mp4s and last-frame posters into
   `public/media/` (gitignored). Until then each clip shows as a titled frame.

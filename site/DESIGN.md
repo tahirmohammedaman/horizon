@@ -285,9 +285,15 @@ settles; the eye finds it by colour and two ink rules, never by a side stripe.
 
 **Character:** A heavy, condensed grotesque for titles, figure heads, nav and
 labels (760 to 860, `font-stretch` 68 to 90%) over a book serif set for long
-reading; mono only where the text is data. All three are self-hosted from
-pinned `@fontsource-variable` packages; the two first-screen faces (Archivo
-wdth, Source Serif opsz) are preloaded in Base.
+reading; mono only where the text is data. All three are self-hosted, one
+woff2 per face in `src/fonts/`, cut from the upstream variable fonts by
+`scripts/subset-fonts.py` to Latin-1 plus the characters the site uses and
+to the axis ranges the CSS uses (serif weight 400–700 and optical size
+10–24; Archivo weight 400–900 and width 62–100%; mono weight 400–800). A
+weight or width outside those ranges clamps to the nearest end, so a new
+style that needs more must widen the range in the script first. The build's
+`check-glyphs` step fails on a character no face has. The two first-screen
+faces (Archivo, Source Serif roman) are preloaded in Base.
 
 ### Hierarchy
 - **Display** (860, 68% wide, home title clamp up to 5.4rem, 0.94): the home

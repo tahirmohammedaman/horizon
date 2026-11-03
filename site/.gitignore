@@ -7,3 +7,5 @@ public/replays/
 public/_headers
 # web-size clips and posters, from scripts/encode-clips.sh (G22); not in git
 public/media/
+.font-cache/
+.venv-fonts/

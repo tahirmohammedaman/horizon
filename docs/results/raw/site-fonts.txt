@@ -1,0 +1,99 @@
+# Site font subsetting (2026-11-03, after R5; D57 R5 note). Edge headless (Playwright 1.49.1), astro preview.
+# Old = the three @fontsource-variable packages at 9df1372; new = site/src/fonts/ from site/scripts/subset-fonts.py
+# (fonttools 4.55.3, brotli 1.1.0; sources: google/fonts 2fe1e8c6b137, sha256 in the script).
+
+## 1. What the site uses (all 83 built pages, 1440x900 and 390x844, every figure stepped to its end; computed styles of every text node and pseudo-element)
+Source Serif 4: weights 400 600 650; normal + italic; sizes 12.48-20.8 px; 125 distinct characters
+  beyond ASCII: U+00A0 § ° ± ³ · ½ × Σ α β λ – — ‘ ’ “ ” • … ⁴ → − √ ≈ ≤ ≥ ◐ ☑ ✓
+Archivo: weights 500 600 650 700 760 800 820 860; stretch 68 72 74 76 80 84 88 90 92 100%; sizes 12-92 px; 93 characters
+  beyond ASCII: U+00A0 § · × – — ’ “ ” • … ≈ ≤ ≥
+JetBrains Mono: weights 400 500 600 650 760 800; sizes 9-34.56 px; 128 characters
+  beyond ASCII: ± · × θ λ – — • … ₀ → − ≈ ─ ▀▁▂▃▄▅▆▇█ ░▒▓ ♔♚♛♜♝♞♟
+(Other families seen were in the standalone replay viewer, which sets its own type, and the system fallback for chess symbols.)
+
+## 2. Size by option (woff2 bytes; Latin-1 + EXTRAS unless stated)
+fontsource latin files (old):        serif 122360, serif italic 130188, archivo 90104, mono 40404
+upstream, full axes, Latin-1+extras: serif 133652, serif italic 142316, archivo 90044, mono 40464
+  -> cutting characters alone saves nothing; fontsource's latin files are already a subset.
+axes narrowed, used characters only:  serif 54384, archivo 34764, mono 24860 (rejected: a new accented letter would fall back silently)
+serif optical size range:  8-32 86076 / 91304;  10-24 79036 / 84440;  11-24 78360 / 84040;  12-28 81920 / 87020 (roman / italic)
+shipped (subset-fonts.py output):
+  source-serif-4.woff2             79188 bytes  248 chars  wght 400-700, opsz 10-24
+  source-serif-4-italic.woff2      84644 bytes  248 chars  wght 400-700, opsz 10-24
+  archivo.woff2                    61124 bytes  244 chars  wght 400-900, wdth 62-100
+  jetbrains-mono.woff2             31316 bytes  261 chars  wght 400-800
+  (re-run with prep kept: serif 79292, italic 84564, archivo 61152, mono 31380 bytes; these are the committed files)
+
+## 3. Old vs new, rendered (fonts fetched per page; pixels differing by >24 summed RGB in a full-page screenshot)
+/                                        1440  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 32677 of 3915360 (0.835%)
+/                                         390  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 27628 of 1975740 (1.398%)
+/chapters/                               1440  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 16108 of 1772640 (0.909%)
+/chapters/                                390  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 10388 of 850200 (1.222%)
+/chapters/the-comparison/                1440  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 56519 of 7509600 (0.753%)
+   old: archivo-latin-wdth-normal 90104, source-serif-4-latin-opsz-normal 122360, jetbrains-mono-latin-wght-normal 40404
+/chapters/the-comparison/                 390  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 27137 of 3115710 (0.871%)
+/chapters/the-net/                       1440  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 19379 of 3310560 (0.585%)
+/chapters/the-net/                        390  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 10354 of 1101750 (0.940%)
+/chapters/search/                        1440  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 19249 of 3212640 (0.599%)
+/chapters/search/                         390  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 10345 of 1075230 (0.962%)
+/stories/                                1440  fonts  383056 -> 256272 B (4 -> 4 files)  differing px 292821 of 34224480 (0.856%)
+/stories/                                 390  fonts  383056 -> 256272 B (4 -> 4 files)  height 390x33464 vs 390x33435
+/games/                                  1440  fonts  383056 -> 256272 B (4 -> 4 files)  differing px 36893 of 28075680 (0.131%)
+/games/                                   390  fonts  383056 -> 256272 B (4 -> 4 files)  differing px 17699 of 14600040 (0.121%)
+/clips/                                  1440  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 201030 of 20413440 (0.985%)
+/clips/                                   390  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 101245 of 8466900 (1.196%)
+/evidence/                               1440  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 80521 of 27715680 (0.291%)
+/evidence/                                390  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 47046 of 12138360 (0.388%)
+/evidence/results/ledger/                1440  fonts  432392 -> 256272 B (5 -> 4 files)  differing px 337910 of 18234720 (1.853%)
+/evidence/results/ledger/                 390  fonts  432392 -> 256272 B (5 -> 4 files)  height 390x24358 vs 390x24338
+/evidence/results/studies/comparison/    1440  fonts  383056 -> 256272 B (4 -> 4 files)  differing px 78555 of 6690240 (1.174%)
+/evidence/results/studies/comparison/     390  fonts  383056 -> 256272 B (4 -> 4 files)  differing px 40549 of 3047850 (1.330%)
+/decisions/                              1440  fonts  441396 -> 256272 B (6 -> 4 files)  differing px 650952 of 51423840 (1.266%)
+/decisions/                               390  fonts  441396 -> 256272 B (6 -> 4 files)  height 390x60118 vs 390x60028
+/method/                                 1440  fonts  302204 -> 171628 B (4 -> 3 files)  differing px 131325 of 10591200 (1.240%)
+/method/                                  390  fonts  302204 -> 171628 B (4 -> 3 files)  differing px 62936 of 4544280 (1.385%)
+/source/                                 1440  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 19139 of 2820960 (0.678%)
+/source/                                  390  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 10345 of 974220 (1.062%)
+/404.html                                1440  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 19692 of 2820960 (0.698%)
+/404.html                                 390  fonts  252868 -> 171628 B (3 -> 3 files)  differing px 10345 of 974220 (1.062%)
+Why pixels differ:
+- Characters in none of the old fontsource files (≈ → ≤ ≥) were drawn by a system fallback; the new files have them, so
+  they now draw in the page's own face. (Greek was in fontsource's separate greek files, fetched whole on pages that use
+  it: the extra files on the ledger, Decisions and Method above.) On the home page "≈3198" is narrower in Archivo's own ≈, moving its note left.
+  This is also what shortens the three long phone pages by 20-90 px (line breaks move).
+- Narrowing an axis re-solves the variation deltas with rounding: summed advances of "Thequickbrownfoxjumps0123456789"
+  at serif wght 400 opsz 17: 16857 (full) vs 16846 (cut) units; Archivo wght 860 wdth 74: equal; mono: equal.
+  At 3x zoom the serif text is the same to the eye. Keeping the prep program changed no pixel count.
+
+## 4. Lighthouse 12.2.1 (same method as site-r5-lighthouse.txt; single runs, spread not measured; 404 gave no report)
+# page, form factor, performance, accessibility, best-practices, seo, LCP, CLS, TBT, total bytes
+home mobile 99 100 100 100 LCP 2.1 s CLS 0 TBT 0 ms bytes 195567
+home desktop 100 100 100 100 LCP 0.4 s CLS 0.021 TBT 0 ms bytes 195567
+chapters mobile 99 100 100 100 LCP 2.1 s CLS 0 TBT 0 ms bytes 188607
+chapters desktop 100 100 100 100 LCP 0.4 s CLS 0 TBT 0 ms bytes 188607
+ch9 mobile 98 100 100 100 LCP 2.3 s CLS 0 TBT 0 ms bytes 202148
+ch9 desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 202148
+ch7 mobile 95 100 100 100 LCP 2.6 s CLS 0 TBT 0 ms bytes 313645
+ch7 desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 313645
+ch2 mobile 97 100 100 100 LCP 2.4 s CLS 0 TBT 0 ms bytes 280768
+ch2 desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 280768
+stories mobile 95 100 100 100 LCP 2.7 s CLS 0 TBT 0 ms bytes 303270
+stories desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 303270
+games mobile 94 100 100 100 LCP 2.7 s CLS 0 TBT 0 ms bytes 317269
+games desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 317269
+clips mobile 99 100 100 100 LCP 2.0 s CLS 0 TBT 0 ms bytes 196431
+clips desktop 100 100 100 100 LCP 0.4 s CLS 0 TBT 0 ms bytes 196431
+evidence mobile 99 100 100 100 LCP 2.0 s CLS 0 TBT 0 ms bytes 195879
+evidence desktop 100 100 100 100 LCP 0.4 s CLS 0 TBT 0 ms bytes 195879
+ledger mobile 95 100 100 100 LCP 2.7 s CLS 0 TBT 0 ms bytes 284106
+ledger desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 284106
+study mobile 96 100 100 100 LCP 2.6 s CLS 0 TBT 0 ms bytes 274959
+study desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 274959
+decisions mobile 96 100 100 100 LCP 2.6 s CLS 0 TBT 0 ms bytes 305204
+decisions desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 305204
+method mobile 99 100 100 100 LCP 2.0 s CLS 0 TBT 0 ms bytes 191642
+method desktop 100 100 100 100 LCP 0.4 s CLS 0 TBT 0 ms bytes 191642
+source mobile 99 100 100 100 LCP 2.0 s CLS 0.006 TBT 0 ms bytes 186487
+source desktop 100 100 100 100 LCP 0.4 s CLS 0.003 TBT 0 ms bytes 186487
+Mobile performance R5 -> now: home 97->99, chapters 97->99, ch9 97->98, ch7 89->95, ch2 92->97, stories 92->95,
+games 88->94, clips 98->99, evidence 98->99, ledger 88->95, study 92->96, decisions 86->96, method 96->99, source 98->99.
