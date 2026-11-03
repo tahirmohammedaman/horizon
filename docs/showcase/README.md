@@ -12,6 +12,7 @@ from memory at the end (D46).
 | [`stories.md`](stories.md) | the story bank: surprising results, bugs, failed ideas, discoveries, one entry each, in project order |
 | [`games.md`](games.md) | games worth showing, verified by hand, with their move lists and where the full record lives |
 | [`recordings.md`](recordings.md) | footage for the planned video: terminal recordings of real runs, their sources in [`recordings/`](recordings/) (D47) |
+| [`glossary.md`](glossary.md) | the words a chess fan may not know, defined in a sentence or two; the site defines each where a chapter first uses it (D57, R2) |
 | [`site-plan.md`](site-plan.md) | the plan for the public site (D53): how it's built, the chapters, which story, game and clip goes where |
 | [`video-shotlist.md`](video-shotlist.md) | the video, act by act: the footage that exists, the graphics to make, the re-runs still possible |
 

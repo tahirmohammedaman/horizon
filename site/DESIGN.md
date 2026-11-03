@@ -79,6 +79,35 @@ packages, pinned; the two first-screen faces are preloaded in Base.
   the moves as buttons, and both engines' latest recorded scores as two
   centred bars (White above zero, Black below; ±3 pawns full scale, mate
   fills). Only recorded data; arrow keys step.
+- **The chapter page (R2).** A title block (h1, lede, a ruled line of
+  counts: chapter n of 10, stories, games, figures); the prose; a close
+  that opens the next chapter (its number in red mono, title, blurb). In
+  the notes column a sticky contents rail on a sheet-coloured slip under a
+  2 px ink rule: sections, stories, and games and charts by figure number,
+  the current place marked with a small red square. Below 68rem a fixed
+  "In this chapter" button opens the same list as a bottom sheet.
+- **Reading progress:** ink (4 px) drawn down the red margin rule from the
+  top of the window, by a scroll timeline (a script where unsupported).
+- **Glossary terms:** the first use of a term in a chapter is a button
+  set as the word with a dotted red underline. Its definition
+  (`docs/showcase/glossary.md`) is a margin note when the sheet is at
+  least 55rem wide (the sheet is a size container), floated into the
+  sheet's own right margin beside its paragraph; otherwise a popover slip
+  at the foot of the window. In a game's entry it is always the slip.
+- **Evidence as a margin note:** in a chapter, a story is a two-column grid
+  when the sheet is wide: the text at the measure, and beside it the
+  evidence (reference mark, "Evidence" label, links) and any definitions.
+  The hook ends with the mark. Narrow, the evidence line stays at the foot.
+- **Figure numbers:** Fig. 9.1 in red mono, per chapter, for charts,
+  games, clips and positions, in reading order; a game's clip sits inside
+  its figure as "Footage" and takes no number.
+- **Chapter games** are GameFigures with the full games.md entry: board,
+  controls, judgement and moves on the left, the entry on the right (from
+  52rem); narrow, the title, then the board with its judgement and moves,
+  then the entry. Long move lists scroll in a sunk box.
+- **Chart inks:** bars are `--ink-2` by default, `--ink` for the headline,
+  `--draw` for a diagnostic; blue or orange only for one engine's own
+  measurement.
 - **Clip:** until the mp4 exists, a dashed "Recording" slip with the name,
   length and date, not an empty 16:9 frame.
 - **Contents:** the chapter list as a ruled two-column table of contents,
@@ -92,7 +121,10 @@ One authored moment per page: the red margin rule draws down the sheet on
 arrival (900 ms, strong ease-out, a pseudo-element so content is never
 hidden). In Fig. N a single step slides the moved piece along its recorded
 squares (260 ms ease-out) and the score bars ease to their new value
-(320 ms). Buttons press to 0.96. Hover effects only on hover-capable
+(320 ms). Buttons press to 0.96. On a chapter (R2): a definition slip rises 0.75rem
+and fades in (240 ms), the jump sheet slides up (280 ms), the rail's
+current-place square scales in (200 ms), and a margin note the reader
+points at from its word flashes the highlight once (1.2 s). Hover effects only on hover-capable
 pointers. `prefers-reduced-motion: reduce` removes all of it: instant
 placement, no transitions.
 

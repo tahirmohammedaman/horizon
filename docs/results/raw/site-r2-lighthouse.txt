@@ -1,0 +1,13 @@
+# Site redesign R2 (2026-11-03): Lighthouse 12.2.1, Edge headless, against astro preview (localhost:4321), on the committed build 7cbafe3.
+# columns: page, form factor, performance, accessibility, best-practices, seo, LCP, CLS, TBT, total bytes
+# R1's numbers for comparison (site-r1-lighthouse.txt, 1089a9a): home mobile 98, chapter-09 mobile 98 (LCP 2.4 s). Single runs; run-to-run spread was not measured.
+# Most of each page's bytes are the four self-hosted fonts (~375 KB; Source Serif italic 127 KB, loaded on pages with italics). The chapter HTML is 11-52 KB gzipped.
+home mobile 97 100 100 100 LCP 2.6 s CLS 0 TBT 0 ms bytes 277263
+home desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 277263
+chapter-09 mobile 96 100 100 100 LCP 2.7 s CLS 0 TBT 0 ms bytes 285646
+chapter-09 desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 285646
+chapter-07 mobile 89 100 100 100 LCP 3.5 s CLS 0 TBT 0 ms bytes 452143
+chapter-07 desktop 100 100 100 100 LCP 0.7 s CLS 0 TBT 0 ms bytes 452143
+chapter-02 mobile 93 100 100 100 LCP 3.0 s CLS 0 TBT 0 ms bytes 407105
+chapter-02 desktop 100 100 100 100 LCP 0.6 s CLS 0 TBT 0 ms bytes 407105
+# Earlier run on a working build (before the jump button's aria-label was removed): the only accessibility advisory was label-content-name-mismatch on that button; fixed before the run above.
