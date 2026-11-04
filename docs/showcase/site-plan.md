@@ -78,7 +78,9 @@ have no deep link to one game yet, so G17 adds `#game-N`.
 several clips end on their result ("hold the last frame"). Cloudflare
 Pages takes at most 25 MiB a file. The masters are 1440p CRF 16 and only
 one is over today (`g13-sprt-live`, 30.6 MB); every clip is checked after
-encoding.
+encoding. (R6, 2026-11-04: all 37 encoded at CRF 24, the largest 12.85 MiB; the
+script runs from Git Bash too, and the still is the last frame *with
+anything on it*, since five clips end on a cleared screen.)
 
 **Charts.** Drawn at build time as inline SVG from numbers that each cite
 a ledger row (load the `dataviz` skill first). Candidates: the rating

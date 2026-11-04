@@ -1,7 +1,8 @@
 // The clips: the table in docs/showcase/recordings.md (D47). The web-size
-// mp4 and its last-frame poster are made by scripts/encode-clips.sh into
-// public/media/ (outside git); until then a clip shows as its description,
-// with its source cast, which is tracked and always there.
+// mp4 and its last-frame poster (1920 and 960 wide) are made by
+// scripts/encode-clips.sh into public/media/ (outside git); a clip with no
+// encoded mp4 shows as its description, with its source cast, which is
+// tracked and always there.
 
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -18,7 +19,9 @@ export interface Clip {
   /** /evidence/showcase/recordings/<file>.cast.gz, or null if none is tracked. */
   cast: string | null;
   video: string | null;
+  /** The last frame, 1920 wide, and a 960-wide copy for phones. */
   poster: string | null;
+  posterSmall: string | null;
 }
 
 const FROM = "docs/showcase/recordings.md";
@@ -47,6 +50,7 @@ export function clips(): Clip[] {
         cast: cast ? `/evidence/showcase/recordings/${path.basename(cast)}` : null,
         video: has("mp4") ? `/media/${name}.mp4` : null,
         poster: has("jpg") ? `/media/${name}.jpg` : null,
+        posterSmall: existsSync(path.join(MEDIA, `${name}-960.jpg`)) ? `/media/${name}-960.jpg` : null,
       };
     });
   return cache;

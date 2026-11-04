@@ -42,7 +42,8 @@ let checked = 0;
 for (const page of pages) {
   const html = readFileSync(page, "utf8");
   const from = "/" + path.relative(DIST, page).split(path.sep).join("/");
-  for (const m of html.matchAll(/\s(?:href|src|poster)="([^"]*)"/g)) {
+  // data-poster(-small): a clip's stills, set as its poster on approach.
+  for (const m of html.matchAll(/\s(?:href|src|poster|data-poster|data-poster-small)="([^"]*)"/g)) {
     const url = m[1].replace(/&amp;/g, "&");
     if (/^(https?:|mailto:|data:)/.test(url)) continue;
     checked++;

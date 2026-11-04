@@ -513,8 +513,10 @@ Archivo links to its place there.
   numbers, and where each comes from") is unchanged.
 - **Clip:** a plate. "Recording" (or "Footage") in red, the name in mono,
   length and date right; the film in a 16:9, 2 px ink frame on Film Dark
-  with its last frame as poster, or until G22 encodes it a dashed slip that
-  links the source cast, never an empty 16:9 frame. On the Clips page it
+  with its last frame as poster (set as the clip nears the viewport, so a
+  page of clips fetches only the stills in reach; the player's own chrome
+  over it), or, for a row with no master, a dashed slip that links the
+  source cast, never an empty 16:9 frame. On the Clips page it
   adds the command filmed and "Told in".
 
 ### Glossary terms

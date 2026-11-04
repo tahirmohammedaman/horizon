@@ -1,8 +1,12 @@
 ---
 // One clip from recordings.md, as a plate: a head line (Recording, the
 // clip's name, its length and date), then the film in a 16:9 frame with its
-// last frame as the poster, or, until the web-size mp4 is encoded (G22), a
-// slip that says what the clip is. In a chapter a clip is a numbered
+// last frame as the still, or, when no web-size mp4 is encoded (no master),
+// a slip that says what the clip is. The still becomes the video's poster
+// only as the clip comes within a screen of view (the script below): a
+// poster in the markup is fetched at once, and chapter 7 has 16 clips. An
+// <img> under the video can't stand in, because Chromium's player paints a
+// grey box over it until a frame loads. In a chapter a clip is a numbered
 // figure; the footage of a game sits inside that game's figure instead. On
 // the Clips page (detail) it also shows the command that was filmed, its
 // source cast, and where the chapters show it.
@@ -34,7 +38,17 @@ const tag = footage ? "Footage" : "Recording";
   </p>
   {c.video ? (
     <div class="film">
-      <video controls preload={c.poster ? "none" : "metadata"} playsinline poster={c.poster ?? undefined} src={c.video} width="2560" height="1440" aria-label={`${c.name}, a terminal recording`} />
+      <video
+        controls
+        preload={c.poster ? "none" : "metadata"}
+        playsinline
+        src={c.video}
+        data-poster={c.poster ?? undefined}
+        data-poster-small={c.posterSmall ?? undefined}
+        width="1920"
+        height="1080"
+        aria-label={`${c.name}, a terminal recording`}
+      />
     </div>
   ) : (
     <div class="slip">
@@ -52,3 +66,28 @@ const tag = footage ? "Footage" : "Recording";
     {detail && <ToldIn told={told} />}
   </figcaption>
 </figure>
+
+<script>
+  // Posters on approach: the 960-wide still when the player's real width
+  // needs no more, else the 1920 one.
+  const films = document.querySelectorAll<HTMLVideoElement>("video[data-poster]");
+  const dress = (v: HTMLVideoElement) => {
+    const small = v.dataset.posterSmall;
+    v.poster = small && v.clientWidth * devicePixelRatio <= 960 ? small : v.dataset.poster!;
+  };
+  if ("IntersectionObserver" in window) {
+    const near = new IntersectionObserver(
+      (seen) => {
+        for (const e of seen) {
+          if (!e.isIntersecting) continue;
+          dress(e.target as HTMLVideoElement);
+          near.unobserve(e.target);
+        }
+      },
+      { rootMargin: "100% 0px" },
+    );
+    films.forEach((v) => near.observe(v));
+  } else {
+    films.forEach(dress);
+  }
+</script>

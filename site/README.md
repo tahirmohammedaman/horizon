@@ -31,7 +31,7 @@ claims of its own.
 |---|---|
 | stories (`<Story slug>`) | `docs/showcase/stories.md`, split at each `### `; slug from the title |
 | games (`<Game file n>`), `/games/` | `docs/showcase/games.md`; boards and replays from `docs/showcase/replays/games.html` |
-| clips (`<Clip name>`), `/clips/` | the table in `docs/showcase/recordings.md`; mp4 and poster from `public/media/` |
+| clips (`<Clip name>`), `/clips/` | the table in `docs/showcase/recordings.md`; mp4 and still from `public/media/` (`scripts/encode-clips.sh`) |
 | `/decisions/` | `docs/showcase/decisions.md` (the cited entries of the decision log, tidied), grouped under its `## ` themes; a new entry goes under its theme |
 | `/evidence/` | tracked files under `docs/results/`: markdown rendered, everything else copied |
 | `/source/<path>/` | every tracked source file a page cites in backticks (`path` or `path:line`) |
@@ -59,5 +59,15 @@ paths in the copies (`src/lib/repo.ts`), with either slash, never in the origina
   from the upstream variable fonts. Not part of the build; its output is
   committed. When `check-glyphs` names a missing character, add it to
   `EXTRAS` and run the script (setup in its header).
-- `scripts/encode-clips.sh` (R6; re-run in G22): web-size mp4s and last-frame posters into
-  `public/media/` (gitignored). Until then each clip shows as a titled frame.
+- `scripts/encode-clips.sh` (Git Bash or WSL; the Windows ffmpeg from
+  winget `Gyan.FFmpeg`): every row of `recordings.md`, from its 1440p
+  master in `%USERPROFILE%\Videos\horizon\` (or `HORIZON_MEDIA_DIR`), to
+  `public/media/<name>.mp4` (1080p H.264, CRF 24, `+faststart`, no audio)
+  and the last frame as `<name>.jpg` and `<name>-960.jpg`. Gitignored, so
+  **run it before `pnpm build` on any machine that deploys.** It skips
+  clips already encoded (a new clip is one re-run; `--force` redoes all),
+  re-encodes at CRF +2 any file over Cloudflare Pages' 25 MiB, and lists
+  rows with no master; those show on the site as a titled slip with the
+  source cast. `Clip.astro` sets the still as the video's `poster` only
+  as it comes within a screen of view; a `poster` in the markup is fetched
+  at once (chapter 7 has 16 clips).
