@@ -1,0 +1,37 @@
+clip                          crf   mp4 MiB   jpg KiB    len s  enc s
+gen1-selfplay-viewer           24      3.49       136    183.6     24
+gen1-htop-datagen              24      5.57       440    124.7     21
+gen0-train-timelapse           24      3.14       140    161.8     21
+gen0-gpu-starved               24      0.56        85     81.6     11
+gen1-train-live                24      1.33        82    150.2     23
+gen1-gpu-live                  24      0.51        68     92.8     16
+g10-fix-lone-king              24      2.55       195    110.7     16
+g10-promotion-probe            24      1.04       290      5.1      2
+g10-game-83843                 24      1.26        86     94.4     12
+g11-sprt-live                  24      6.62       150    242.2     31
+g11-classic-live               24      3.62       155    119.6     16
+g11-promotion-probe            24      0.58       289      2.0      1
+gen1-train-timelapse           24      2.70       136    150.0     19
+gen2-htop-datagen              24      5.68       431    120.5     19
+g11-promotion-probe-held       24      1.73       294     34.6      6
+gen2-train-live                24      1.29        85    145.2     18
+gen2-gpu-live                  24      0.46        65     88.9     12
+g12-game-442256                24      0.95        95     74.2     11
+gen2-train-timelapse           24      2.59       121    149.9     20
+g13-parity                     24      0.09       223      0.1      1
+g13-sprt-live                  24     12.85       145    240.2     33
+g13-classic-live               24      3.54       155    119.6     17
+g13-movetime-live              24      3.38       132    119.8     16
+g13-promotion-probe            24      0.35       291      8.4      2
+g13-scout-nn-sf3190            24      2.21       150    120.0     18
+g13-scout-gen2-sf3190          24      2.36       140    119.8     17
+g13-anchor-nn-live             24      0.76        36    180.6     22
+g14-movetime-live              24      3.19       143    119.9     16
+g14-game-820                   24      0.33        97     24.8      4
+g15-perft-depths               24      0.08        64     11.4      2
+g16-retrograde-solve           24      0.67        12     36.0      6
+g16-flawless                   24      0.13        12     21.1      3
+g16-gen0-shuffle               24      0.26        12     12.8      3
+g16-classic-hangs              24      0.38        12     21.0      3
+g16-mate-that-wasnt            24      0.26        12     25.4      4
+encoded 35, skipped 2 (already up to date), 81.95 MiB in public/media, 471 s

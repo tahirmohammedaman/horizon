@@ -780,3 +780,18 @@ speed every 30 s through both matches ([log](raw/g16b-machine.log)): load about
 | fixed engine, 50 ms (row 85) | 1000 games | 596 s, 7 workers | mains; [script](raw/g16b-rerun.sh) |
 | fixed engine, 10 s + 0.1 s (row 86) | 1000 games | 4171 s (1 h 9 min), 7 workers | mains, 0 forfeits, through two Modern Standby periods with no loss of depth |
 | clip `g16b-mate-that-was` | 0:18 | under 1 min | moves played by [script](raw/g16b-clip-after.py), recorded by [script](raw/g16b-clip.sh) |
+
+### The clips encoded for the site (R6), 2026-11-04
+
+On the G14, from Git Bash, with the Windows ffmpeg 9.0.2 (winget
+`Gyan.FFmpeg`), by `site/scripts/encode-clips.sh`: every row of
+`recordings.md` from its 2560×1440 master to 1920×1080 H.264 (libx264
+`-preset slow -crf 24 -tune stillimage`, `+faststart`, no audio) plus the
+last frame with anything on it as a still, 1920 and 960 px wide. Power
+state not recorded.
+
+| job | size | wall | notes |
+|---|---|---|---|
+| first pass | 35 clips (2 done in a test) | 471 s | stills taken from the very last frame: five g16 clips end on a cleared screen, so their stills were blank; [log](raw/site-r6-encode-first.log) |
+| second pass, `--force` | stopped after 4 | not recorded | seeking straight to the last frame with content landed past the end of `gen1-train-live`; fixed by decoding the second up to it |
+| final pass, `--force` | **37 clips, 55 min 31 s of footage, 84.41 MiB** (mp4s and stills) | **619 s** | every clip at CRF 24, none re-encoded for size; largest `g13-sprt-live` 12.85 MiB (the master was 30.6 MB), Cloudflare Pages' limit is 25 MiB; screenshots taken alongside; [log](raw/site-r6-encode.log) |

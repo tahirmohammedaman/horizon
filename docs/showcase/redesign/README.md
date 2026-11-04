@@ -273,6 +273,7 @@ mate.
 | `before/r4-*` | the record's pages before R4 (commit `024d4cd`, taken from a dev server, whose toolbar shows at the foot): Evidence (top and full), the ledger (top, at row 85, phone), Decisions (desktop, phone), Method, a study, the Clips page's code block in dark |
 | `before/r5-*`, `after/r5-*` | the same views before R5 (commit `93d42eb`, built in a worktree and served statically) and after: home at 1440 px in light, and in dark stepped to 6.axb6; the ledger at row 85 on a phone and on a desktop; the comparison study; chapter 9's Fig. 9.1 chart, its game figure's meters and its jump sheet on a phone; Games at 375 px (the nav); Evidence's sections in dark |
 | `after/r4-*` | R4's pages: Evidence (top in both themes, phone, the studies, the G14 files at desktop and phone width); the ledger at row 58 in both themes and at row 85 on a phone in both themes; Decisions (top, D44 arrived at, phone, D26's table on a phone in dark); Method; a source page at its cited line 87, in dark and on a phone; the Clips code block in dark |
+| `before/r6-*`, `after/r6-*` | the clips before R6 (commit `24307f8`, each a slip with its source cast) and after, encoded and playable with the last frame as the poster: the Clips page (top, the `g16b-mate-that-was` plate, a phone at `g13-sprt-live`), chapter 7's first clips at desktop and phone width, chapter 10's first clip in dark |
 
 **A correction to the mockups.** Directions A and B show game 820's moves.
 They were typed by hand for the mockups, and two of them are wrong:

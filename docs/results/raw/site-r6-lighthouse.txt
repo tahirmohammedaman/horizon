@@ -1,0 +1,23 @@
+# Site R6 (2026-11-04): Lighthouse 12.2.1, Edge headless, against astro preview (localhost:4321), on 24307f8 plus R6's uncommitted clip changes (committed with this file).
+# columns: page, form factor, performance, accessibility, best-practices, seo, LCP, CLS, TBT, total bytes
+# Single runs; run-to-run spread not measured. The clips are encoded (site/public/media, 37 mp4 + stills); posters are set only as a clip nears the viewport, and no mp4 loads before play.
+# For comparison, the same pages after the font subsetting, before the clips (raw/site-fonts.txt): clips mobile 99, 196431 B; ch7 mobile 95, 313645 B. ch10 was not measured then.
+# The added bytes are presumably the stills of the clips near the first view; not broken down by request. Mobile and desktop totals came out identical, so which still size Lighthouse loaded was not checked.
+clips mobile 99 100 100 100 LCP 2.0 s CLS 0 TBT 0 ms bytes 252767
+clips desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 252767
+ch7 mobile 95 100 100 100 LCP 2.6 s CLS 0 TBT 0 ms bytes 473673
+ch7 desktop 100 100 100 100 LCP 0.5 s CLS 0 TBT 0 ms bytes 473673
+ch10 mobile 98 100 100 100 LCP 2.3 s CLS 0 TBT 0 ms bytes 239935
+ch10 desktop 100 100 100 100 LCP 0.5 s CLS 0.002 TBT 0 ms bytes 239935
+
+# Playback check (Playwright 1.49.1 driving Edge, scratch script): every clip on /clips/ and in the 8 chapters with clips was started muted and its currentTime watched.
+/clips/: 37 clips, 0 slips, 37 played (0 failed), stills 37 (0 broken), mp4 requests before play 0, stills fetched at load 2, sizes 1920x1080
+/chapters/two-engines-one-search/: 1 clips, 0 slips, 1 played (0 failed), stills 1 (0 broken), mp4 requests before play 0, stills fetched at load 1, sizes 1920x1080
+/chapters/teaching-a-program-the-rules/: 1 clips, 0 slips, 1 played (0 failed), stills 1 (0 broken), mp4 requests before play 0, stills fetched at load 0, sizes 1920x1080
+/chapters/how-do-you-know-its-better/: 1 clips, 0 slips, 1 played (0 failed), stills 1 (0 broken), mp4 requests before play 0, stills fetched at load 1, sizes 1920x1080
+/chapters/a-net-that-learned-from-stockfishs-homework/: 3 clips, 0 slips, 3 played (0 failed), stills 3 (0 broken), mp4 requests before play 0, stills fetched at load 0, sizes 1920x1080
+/chapters/learning-from-itself/: 16 clips, 0 slips, 16 played (0 failed), stills 16 (0 broken), mp4 requests before play 0, stills fetched at load 2, sizes 1920x1080
+/chapters/meeting-stockfish/: 3 clips, 0 slips, 3 played (0 failed), stills 3 (0 broken), mp4 requests before play 0, stills fetched at load 1, sizes 1920x1080
+/chapters/the-comparison/: 2 clips, 0 slips, 2 played (0 failed), stills 2 (0 broken), mp4 requests before play 0, stills fetched at load 0, sizes 1920x1080
+/chapters/the-road-not-taken/: 6 clips, 0 slips, 6 played (0 failed), stills 6 (0 broken), mp4 requests before play 0, stills fetched at load 1, sizes 1920x1080
+all clips play, every still loads, no mp4 before play
