@@ -1,101 +1,71 @@
 # Horizon
 
-Two chess engines sharing one search core, built from scratch — no chess
-libraries for board representation, move generation, or rules logic.
+Two chess engines sharing one search, built from scratch in C++20 with no chess
+libraries. They differ only in how they judge a position:
 
-- **HorizonClassic** — handcrafted, tuned evaluation.
-- **HorizonNN** — NNUE network trained on distilled Stockfish evaluations and
-  successive generations of self-play.
+- **HorizonClassic** adds up handcrafted, tuned terms.
+- **HorizonNN** asks a neural network (NNUE) trained on Lichess evaluations and two
+  generations of its own self-play.
 
-Same search, same move generator, same time management. The only difference is
-the evaluation function, which makes the comparison between them a controlled
-experiment rather than a vibe.
+Same search, same move generator, same time management. That makes the match between
+them a controlled experiment on one question: **how much is a neural network evaluation
+worth, measured honestly?**
 
-> **Status:** early development. See the roadmap section below.
+> **Status: in progress.** Both engines are built, trained and measured. The public
+> write-up (`site/`) works locally; playing in the browser and downloadable builds are
+> still to come. A robot arm that plays Horizon's moves on a real board is being designed in
+> [horizon-arm](https://github.com/tahirmohammedaman/horizon-arm).
 
----
+## The answer so far
 
-## Why this exists
+| HorizonNN (gen2) against HorizonClassic | Elo | games |
+|---|---|---|
+| **Equal time, 50 ms a move (headline)** | **+541 ± 48** | 1000 |
+| Equal time, 10 s + 0.1 s clock | +552 ± 46 | 1000 |
+| Equal nodes, 20k a move | +545 ± 50 | 1000 |
+| Equal depth, 8 plies (diagnostic only) | +489 ± 40 | 1000 |
 
-Most "I built a chess engine" projects stop at alpha-beta with piece-square
-tables. This one is trying to answer a narrower and more interesting question:
+- **Speed:** the network costs 1.04× in nodes per second and needs 44% fewer nodes to
+  reach depth 13.
+- **Public scale:** about 3198 (NN) and 2800 (Classic) CCRL Blitz, anchored to
+  Stockfish 19's limited-strength levels, with ±28 / ±41 statistical error and roughly
+  ±100 of calibration error on both.
+- **Generations:** gen0 +348 ± 30 over Classic, gen1 +106 ± 25 over gen0, gen2 +24 ± 12
+  over gen1 (20k nodes). The last step was not significant at equal time.
 
-**How much is a neural network evaluation actually worth, measured honestly?**
+Every number comes with its conditions, raw output and wall time in
+[`docs/results/`](docs/results/README.md). Start with the
+[comparison](docs/results/studies/comparison.md), the
+[rating anchor](docs/results/studies/rating-anchor.md) and the
+[bugs found by playing](docs/results/studies/bugs-found-by-playing.md). The story version,
+with games and recordings, is in [`docs/showcase/`](docs/showcase/README.md).
 
-Answering that properly requires the engine to be strong enough that the
-difference isn't noise, the search to be identical on both sides, and the
-benchmarking methodology to not quietly favour one of them. Most of the
-engineering here is in service of that.
+## How it works
 
----
-
-## Architecture
-
-| Component | Stack |
+| Part | What it is |
 |---|---|
-| Engine core | C++20, bitboards with magic/PEXT runtime dispatch |
-| Search | PVS, transposition table, quiescence, modern pruning, Lazy SMP |
-| HorizonClassic | Tapered handcrafted eval, Texel + SPSA tuned |
-| HorizonNN | Perspective NNUE, king-bucketed inputs, int16 quantized, AVX-512/AVX2 dispatch |
-| Training | PyTorch, custom sparse trainer |
-| Backend | Python, FastAPI, Postgres |
-| Frontend | TypeScript, React, hand-rolled SVG board |
-| Testing | Self-hosted SPRT harness with pentanomial statistics |
+| Engine | C++20, bitboards with magic / PEXT dispatch, speaks UCI |
+| Search | PVS, transposition table, quiescence, modern pruning and reductions (single-threaded) |
+| HorizonClassic | tapered handcrafted evaluation, Texel and SPSA tuned |
+| HorizonNN | perspective NNUE, 768 → 512×2 → 1, SCReLU, int16; scalar, AVX2 and AVX-512 chosen at runtime |
+| Training | PyTorch, 242.0M Lichess positions plus 192.5M of self-play for gen2 |
+| Testing | self-hosted match and SPRT harness, pentanomial statistics, referee on every move |
+| Site | Astro, built from the record in `docs/` |
+| API | FastAPI, drives engine processes over UCI (SQLite by default) |
 
-The engine speaks **UCI**, so it works with any standard chess GUI and any
-standard testing tool — and any other UCI engine can be plugged into the arena
-as a config entry.
+**One rules implementation.** Only the engine knows the rules of chess. The API, the test
+harness and the training pipeline all ask it for legal moves, game status and filtering.
 
-### One rules implementation
+**Exact inference.** The engine must match an independent integer reference exactly on every
+SIMD path, and the parity tests were verified by breaking the engine on purpose.
 
-The engine is the only component that knows the rules of chess. The backend,
-the frontend, and the test harness all ask it for legal moves and game status.
-Two independent rules implementations inevitably drift apart, and the resulting
-bugs are miserable to chase.
+**Three ways to compare.** Equal time is the headline because it charges the network for its
+cost per node. Equal nodes is reproducible and used for regression tests. Equal depth is a
+diagnostic and never the headline.
 
----
+## Build
 
-## Benchmarking methodology
-
-Comparing two engines whose evaluations run at different speeds is the
-interesting methodological problem here, so results are reported three ways:
-
-- **Equal wall-clock** — the headline. The only metric that answers "which
-  engine is stronger," and it correctly charges the network for its cost per
-  node.
-- **Equal nodes** — reproducible, used for regression testing.
-- **Equal depth** — an eval-quality diagnostic only. It systematically flatters
-  the network, so it is never reported as the headline result.
-
-Elo figures are always published with 95% confidence intervals and the NPS
-ratio between the engines.
-
-Every measurement made so far — each SPRT and match, every tuning run and
-dataset, and what each cost in wall-clock time — is recorded as it happens
-in [`docs/results/`](docs/results/README.md).
-
----
-
-## Roadmap
-
-- [x] Architecture and specification
-- [x] Bitboards, move generation, perft verification
-- [x] Search core
-- [x] SPRT testing harness
-- [x] HorizonClassic evaluation
-- [x] Evaluation tuning — Texel for the tables, SPSA for the scalars (+112.6 ± 8.1 Elo, [study](docs/results/studies/m9-tuning.md))
-- [x] Backend and web frontend
-- [ ] NNUE training pipeline and self-play data generation
-- [ ] HorizonNN
-- [ ] Results writeup
-
----
-
-## Building
-
-### The engine
-
-Requires a C++20 compiler, CMake ≥ 3.20, and Ninja.
+A C++20 compiler, CMake ≥ 3.20 and Ninja:
 
 ```bash
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -104,33 +74,53 @@ ctest --test-dir build
 ./build/horizon bench
 ```
 
-`horizon` speaks UCI, so any chess GUI can drive it. It also answers
-`perft`, `bench`, `eval`, `status` and `moves` directly from a shell.
+Any UCI chess GUI can drive `horizon`. From a shell it also answers `perft`, `bench`, `eval`,
+`status` and `moves`. Trained nets aren't in git, so a fresh clone builds HorizonClassic.
 
-### The showcase site
+<details>
+<summary>The site and the API</summary>
 
-`site/` is the project's public write-up: the story of both engines, the
-games, the clips and every measurement behind them, built from the
-project's own record (see [`site/README.md`](site/README.md)). Node 22:
+The write-up (Node 22, see [`site/README.md`](site/README.md)):
 
 ```bash
 cd site && pnpm install
 pnpm start          # build, check every link, open http://localhost:4321
 ```
 
-### The API
-
-`server/` is a FastAPI backend that drives engine processes over UCI and
-implements no chess rules itself. It is a local tool; the browser front end
-it once served was retired in favour of the site (D56).
+The API, a local tool that implements no chess rules itself:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e "server[dev]"
-scripts/serve.sh                                                       # :8000
+scripts/serve.sh    # :8000
 ```
 
----
+</details>
+
+## Layout
+
+```
+engine/    the engine: board, search, both evaluations, datagen and tuning tools
+train/     PyTorch trainer, data extraction, net export
+testing/   match runner, SPRT, SPSA, opening books, viewers
+tests/     unit, perft and parity tests
+server/    FastAPI backend
+site/      the write-up
+docs/      results (the measured record) and showcase (stories, games, recordings)
+```
+
+## Roadmap
+
+- [x] Move generation, search, perft verification
+- [x] SPRT testing harness
+- [x] HorizonClassic, tuned (+112.6 ± 8.1 Elo from tuning and new terms, [study](docs/results/studies/m9-tuning.md))
+- [x] NNUE training pipeline and self-play data generation
+- [x] HorizonNN: three generations, measured against Classic and Stockfish
+- [x] Showcase site, built locally
+- [ ] Multithreaded search (Lazy SMP)
+- [ ] Play in the browser (WebAssembly)
+- [ ] Downloadable UCI builds of both engines
+- [ ] Publish the site
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE)
