@@ -9,7 +9,7 @@ exist yet), and **re-runs** that could still be filmed for real (each one a
 choice for the user, never a mock-up).
 
 Footage legend: clip names are `recordings.md` rows; masters in
-`C:\Users\tahir\Videos\horizon\<date>-<name>\`, sources in `recordings/`.
+`<videos>/horizon/<date>-<name>/`, sources in `recordings/`.
 
 ## Act 1: the experiment (site ch. 1)
 

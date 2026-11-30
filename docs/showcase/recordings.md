@@ -12,7 +12,7 @@ clip in the video matches.
   is small and tracked, so a clip can be drawn again at any time:
   `testing/record_run.sh --render recordings/X.cast.gz OUT.mp4`.
 - The **video** (`.mp4`) lives outside git, in `HORIZON_MEDIA_DIR`: on the
-  G14, `C:\Users\tahir\Videos\horizon\<date>-<name>\`.
+  G14, `<videos>/horizon/<date>-<name>/`.
 
 ## What to record
 
