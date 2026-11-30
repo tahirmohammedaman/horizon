@@ -40,6 +40,17 @@ Every number comes with its conditions, raw output and wall time in
 [bugs found by playing](docs/results/studies/bugs-found-by-playing.md). The story version,
 with games and recordings, is in [`docs/showcase/`](docs/showcase/README.md).
 
+## What it took
+
+| | |
+|---|---|
+| Training | 24 h 22 min on the GPU: gen0 8 h 06 min, gen1 8 h 23 min, gen2 7 h 53 min, 200 epochs and 20.0B samples each |
+| Self-play | 34 h 23 min on 14 threads: gen0 and gen1 played themselves 3.49M times, for 400M positions |
+| Machine | one ASUS ROG Zephyrus G14: Ryzen 9 7940HS (8C/16T, AVX-512), RTX 4060 Laptop 8 GB, 15 GB RAM |
+
+HorizonClassic was built and tuned before that on a Lenovo Yoga (i7-1360P). Every run is in
+[`docs/results/timeline.md`](docs/results/timeline.md).
+
 ## How it works
 
 | Part | What it is |
