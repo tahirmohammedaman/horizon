@@ -1,0 +1,193 @@
+# py -3.12 docs/results/raw/g23-epd-compare.py eret 1000 5000; then eret 5000
+== eret at 1000 ms: 111 positions
+  Classic 18, NN 56; both 9, neither 46; mean depth Classic 19.1, NN 20.3
+  only Classic: 9
+    ERET 007 - Laeuferpaar     bm Nde5             Classic Nde5     (cp 0, d18)  NN Bxd4+    (cp 130, d18)
+    ERET 034 - Laeuferpaar     bm Rc8              Classic Rc8      (cp 48, d17)  NN Qc8      (cp 86, d18)
+    ERET 044 - Linienoeffnen   bm h4               Classic h4       (cp 135, d18)  NN e5       (cp 115, d17)
+    ERET 045 - Initiative      bm Rb4              Classic Rb4      (cp 148, d17)  NN Kh1      (cp 89, d17)
+    ERET 065 - Zwischenzug     bm Qb6              Classic Qb6      (cp -106, d16)  NN Bxb5     (cp -110, d16)
+    ERET 072 - Zentralisierung bm Qd5              Classic Qd5      (cp 79, d17)  NN Re6      (cp 52, d20)
+    ERET 082 - Endspiel        bm g4               Classic g4       (cp 216, d22)  NN Kf2      (cp 0, d31)
+    ERET 099 - Endspiel        bm Re8              Classic Re8      (cp 318, d24)  NN cxd5     (cp 0, d22)
+    ERET 105 - Starke Felder   bm e5               Classic e5       (cp 38, d16)  NN d5       (cp 140, d18)
+  only NN: 47
+    ERET 001 - Entlastung      bm Rxf4             Classic Qh7      (cp -92, d18)  NN Rxf4     (cp 0, d19)
+    ERET 002 - Zugzwang        bm Ng6              Classic Nxe6     (cp -528, d19)  NN Ng6+     (cp -708, d20)
+    ERET 003 - Linienoeffnen   bm f5               Classic Nde2     (cp 43, d16)  NN f5       (cp 212, d16)
+    ERET 008 - Zentrum         bm Qxd5             Classic Qxb7     (cp 26, d16)  NN Qxd5     (cp 55, d16)
+    ERET 010 - Freibauer       bm d4               Classic Qh4      (cp 157, d18)  NN d4       (cp 359, d20)
+    ERET 011 - Rochadeangriff  bm dxe5 Nf3         Classic h3       (cp -133, d17)  NN Nf3      (cp 68, d19)
+    ERET 013 - Zentrum         bm Qd2 Bc2          Classic cxd5     (cp 48, d17)  NN Qd2      (cp 45, d18)
+    ERET 014 - Endspiel        bm Nf3              Classic Nxa4     (cp 105, d18)  NN Nf3      (cp 131, d18)
+    ERET 016 - Pos. Opfer      bm Nc6              Classic a4       (cp -46, d16)  NN Nc6      (cp -110, d18)
+    ERET 020 - Laeuferopfer h7 bm Bxh7             Classic h5       (cp 40, d15)  NN Bxh7+    (cp 318, d19)
+    ERET 022 - Freibauer       bm h4               Classic b3       (cp 88, d15)  NN h4       (cp 68, d17)
+    ERET 023 - Rochadeangriff  bm Ng6              Classic Qf3      (cp 52, d17)  NN Ng6+     (cp 214, d21)
+    ERET 028 - Vergifteter Bauer am Rxb7             Classic Rxb7     (cp 210, d18)  NN Ra4      (cp 85, d19)
+    ERET 030 - Initiative      bm Nh4              Classic Qd1      (cp 50, d17)  NN Nh4      (cp 95, d20)
+    ERET 031 - Endspiel        bm b4               Classic Kb2      (cp 144, d33)  NN b4       (cp 429, d38)
+    ERET 033 - Initiative      bm Nxe5             Classic Ng3      (cp 42, d18)  NN Nxe5     (cp 40, d19)
+    ERET 039 - Entwicklung     bm a3               Classic e4       (cp 5, d17)  NN a3       (cp 67, d17)
+    ERET 040 - Koenigssicherheit bm Bc5              Classic Nc5      (cp 0, d17)  NN Bc5      (cp -41, d17)
+    ERET 042 - Endspiel        bm Kb7              Classic Kd7      (cp -236, d31)  NN Kb7      (cp -231, d39)
+    ERET 043 - Springeropfer   bm Nxf5             Classic gxf5     (cp 69, d17)  NN Nxf5     (cp 70, d17)
+    ERET 048 - Starke Felder   bm cxd5             Classic d4       (cp 68, d17)  NN cxd5     (cp 43, d19)
+    ERET 049 - Entwicklung     bm f4               Classic Nc3      (cp 121, d17)  NN f4       (cp 98, d18)
+    ERET 053 - Pos. Opfer      bm c4               Classic a6       (cp -150, d16)  NN c4       (cp -28, d20)
+    ERET 055 - Laeuferopfer h6 bm Bxh6             Classic Qe2      (cp 89, d15)  NN Bxh6     (cp 117, d18)
+    ERET 056 - Zwischenzug     bm Be2              Classic Ne4      (cp -65, d19)  NN Be2      (cp 45, d18)
+    ERET 059 - Endspiel        bm Qd3              Classic hxg5     (cp 89, d21)  NN Qd3      (cp 141, d19)
+    ERET 060 - Koenigsangriff  bm Qxd8             Classic Bxe5     (cp 98, d19)  NN Qxd8     (cp 207, d21)
+    ERET 061 - Koenigsangriff  bm Rf6              Classic d3       (cp 13, d18)  NN Rf6      (cp 119, d18)
+    ERET 062 - Starke Felder   bm g6               Classic h6       (cp 201, d15)  NN g6       (cp 491, d19)
+    ERET 069 - Koenigsangriff  bm h5               Classic Rc1      (cp -1, d15)  NN h5       (cp 247, d16)
+    ERET 071 - Ablenkung       bm f5               Classic Ne4      (cp 52, d17)  NN f5       (cp 239, d19)
+    ERET 074 - Endspiel        bm Kc4              Classic a4       (cp 60, d19)  NN Kc4      (cp 293, d20)
+    ERET 076 - Entwicklung     bm Bxf6             Classic Be2      (cp 46, d16)  NN Bxf6     (cp 133, d19)
+    ERET 077 - Rochadeangriff  bm gxf6             Classic Bxc3     (cp -69, d22)  NN gxf6     (cp 210, d20)
+    ERET 078 - Freibauer       bm Rxf6             Classic Rfe1     (cp 39, d18)  NN Rxf6     (cp 328, d25)
+    ERET 079 - Damenopfer      bm Qxe8             Classic Bxf6     (cp 91, d22)  NN Qxe8+    (cp 229, d20)
+    ERET 081 - Koenigsangriff  bm Bg7              Classic Nxe7+    (cp 109, d16)  NN Bg7      (cp 147, d18)
+    ERET 083 - Abtausch        bm Nb5              Classic Rbd1     (cp 69, d16)  NN Nb5      (cp 136, d19)
+    ERET 085 - Abtausch        bm Ng4              Classic Nxf7     (cp 0, d17)  NN Ng4      (cp 84, d18)
+    ERET 089 - Unterverwandlung bm e8N              Classic Rd1      (cp 1964, d15)  NN e8=N     (cp 1920, d21)
+    ERET 092 - Vergifteter Bauer am Qxg2             Classic Qxg2     (cp -30, d19)  NN Bd7      (cp -106, d16)
+    ERET 095 - Damenopfer      bm Nxg5             Classic Bxg5     (cp 66, d15)  NN Nxg5     (cp 277, d21)
+    ERET 100 - Initiative      bm Nf5              Classic Rc1      (cp 41, d15)  NN Nf5      (cp 54, d17)
+    ERET 101 - Entwicklung     bm Ne5              Classic Ne4+     (cp 0, d20)  NN Ne5      (cp 83, d20)
+    ERET 102 - Koenigsangriff  bm Nxb4             Classic Rxa8     (cp 26, d17)  NN Nxb4     (cp 73, d18)
+    ERET 104 - Entwicklung     bm Ne7              Classic Kf7      (cp 94, d16)  NN Ne7      (cp -16, d18)
+    ERET 106 - Koenigssicherheit bm Bxf6             Classic Kh8      (cp -106, d18)  NN Bxf6     (cp -107, d21)
+  by theme: positions, Classic, NN
+    Endspiel                  26    4    7
+    Koenigsangriff             8    0    5
+    Entwicklung                7    1    6
+    Zugzwang                   5    0    1
+    Starke Felder              5    2    3
+    Entlastung                 4    1    2
+    Springeropfer              4    0    1
+    Freibauer                  4    0    3
+    Initiative                 4    1    3
+    Rochadeangriff             3    0    3
+    Qualitaetsopfer            3    1    1
+    Verteidigung               3    1    1
+    Abtausch                   3    0    2
+    Raeumung                   3    1    1
+    Damenopfer                 3    0    2
+    Linienoeffnen              2    1    1
+    Laeuferpaar                2    2    0
+    Zentrum                    2    0    2
+    Pos. Opfer                 2    0    2
+    Vergifteter Bauer          2    0    2
+    Koenigssicherheit          2    0    2
+    Zwischenzug                2    1    1
+    Festung                    2    0    0
+    Laeuferopfer f7            1    0    0
+    Laeuferopfer h7            1    0    1
+    Prophylaxe                 1    0    0
+    (none)                     1    1    1
+    Laeuferopfer h6            1    0    1
+    Offene Linie               1    0    0
+    Ablenkung                  1    0    1
+    Zentralisierung            1    1    0
+    Mobilitaet                 1    0    0
+    Unterverwandlung           1    0    1
+  classic 1000 -> 5000 ms: 18 -> 26, gained 11, lost 3 (ERET 024 - Entwicklung, ERET 064 - Endspiel, ERET 098 - Endspiel)
+  nn 1000 -> 5000 ms: 56 -> 65, gained 11, lost 2 (ERET 001 - Entlastung, ERET 071 - Ablenkung)
+
+== eret at 5000 ms: 111 positions
+  Classic 26, NN 65; both 17, neither 37; mean depth Classic 23.1, NN 24.4
+  only Classic: 9
+    ERET 007 - Laeuferpaar     bm Nde5             Classic Nde5     (cp 33, d22)  NN Bxd4+    (cp 149, d21)
+    ERET 034 - Laeuferpaar     bm Rc8              Classic Rc8      (cp 0, d21)  NN Qc8      (cp 112, d23)
+    ERET 035 - Qualitaetsopfer bm Nxb5             Classic Nxb5     (cp 60, d22)  NN Bxb5+    (cp 75, d21)
+    ERET 045 - Initiative      bm Rb4              Classic Rb4      (cp 156, d22)  NN Kh1      (cp 98, d20)
+    ERET 065 - Zwischenzug     bm Qb6              Classic Qb6      (cp -118, d19)  NN Bxb5     (cp -80, d21)
+    ERET 071 - Ablenkung       bm f5               Classic f5       (cp 137, d22)  NN Ne4      (cp 144, d22)
+    ERET 072 - Zentralisierung bm Qd5              Classic Qd5      (cp 124, d19)  NN Re6      (cp 0, d22)
+    ERET 082 - Endspiel        bm g4               Classic g4       (cp 231, d29)  NN Kf2      (cp 0, d36)
+    ERET 108 - Endspiel        bm Ba4              Classic Ba4      (cp 178, d23)  NN Kf1      (cp 0, d24)
+  only NN: 48
+    ERET 002 - Zugzwang        bm Ng6              Classic Nxe6     (cp -616, d22)  NN Ng6+     (cp 0, d36)
+    ERET 003 - Linienoeffnen   bm f5               Classic Nde2     (cp 20, d18)  NN f5       (cp 141, d18)
+    ERET 008 - Zentrum         bm Qxd5             Classic Qxb7     (cp 18, d17)  NN Qxd5     (cp 55, d20)
+    ERET 009 - Springeropfer   bm Ng6              Classic h3       (cp 30, d19)  NN Ng6      (cp 138, d21)
+    ERET 011 - Rochadeangriff  bm dxe5 Nf3         Classic h3       (cp -111, d21)  NN Nf3      (cp 146, d24)
+    ERET 013 - Zentrum         bm Qd2 Bc2          Classic cxd5     (cp 32, d20)  NN Qd2      (cp 104, d23)
+    ERET 014 - Endspiel        bm Nf3              Classic Nxa4     (cp 86, d22)  NN Nf3      (cp 119, d22)
+    ERET 016 - Pos. Opfer      bm Nc6              Classic Rc2      (cp -45, d18)  NN Nc6      (cp -21, d22)
+    ERET 020 - Laeuferopfer h7 bm Bxh7             Classic h5       (cp 28, d18)  NN Bxh7+    (cp 306, d22)
+    ERET 021 - Prophylaxe      bm Rc8              Classic d5       (cp 5, d19)  NN Rc8      (cp -97, d19)
+    ERET 022 - Freibauer       bm h4               Classic b3       (cp 66, d19)  NN h4       (cp 50, d21)
+    ERET 023 - Rochadeangriff  bm Ng6              Classic Qf3      (cp 23, d20)  NN Ng6+     (cp 200, d23)
+    ERET 024 - Entwicklung     am b3               Classic b3       (cp 90, d20)  NN Be2      (cp 36, d21)
+    ERET 028 - Vergifteter Bauer am Rxb7             Classic Rxb7     (cp 166, d23)  NN Ra4      (cp 85, d23)
+    ERET 030 - Initiative      bm Nh4              Classic Qd1      (cp 71, d20)  NN Nh4      (cp 113, d23)
+    ERET 033 - Initiative      bm Nxe5             Classic Ng3      (cp 38, d22)  NN Nxe5     (cp 35, d22)
+    ERET 039 - Entwicklung     bm a3               Classic e4       (cp 0, d21)  NN a3       (cp 45, d20)
+    ERET 040 - Koenigssicherheit bm Bc5              Classic Nc5      (cp 0, d21)  NN Bc5      (cp 0, d21)
+    ERET 043 - Springeropfer   bm Nxf5             Classic gxf5     (cp 67, d21)  NN Nxf5     (cp 200, d21)
+    ERET 047 - Entlastung      bm Nxb7             Classic Rxa1     (cp -106, d27)  NN Nxb7     (cp -32, d27)
+    ERET 048 - Starke Felder   bm cxd5             Classic d4       (cp 54, d20)  NN cxd5     (cp 54, d22)
+    ERET 049 - Entwicklung     bm f4               Classic Nc3      (cp 102, d21)  NN f4       (cp 114, d22)
+    ERET 053 - Pos. Opfer      bm c4               Classic a6       (cp -151, d20)  NN c4       (cp -49, d22)
+    ERET 054 - Endspiel        bm c3               Classic Rd8      (cp 138, d24)  NN c3       (cp 322, d26)
+    ERET 055 - Laeuferopfer h6 bm Bxh6             Classic a3       (cp 50, d18)  NN Bxh6     (cp 112, d22)
+    ERET 056 - Zwischenzug     bm Be2              Classic Ne4      (cp -40, d23)  NN Be2      (cp 65, d22)
+    ERET 060 - Koenigsangriff  bm Qxd8             Classic Bxe5     (cp 64, d21)  NN Qxd8     (cp 274, d25)
+    ERET 061 - Koenigsangriff  bm Rf6              Classic Qf6      (cp 0, d21)  NN Rf6      (cp 186, d23)
+    ERET 062 - Starke Felder   bm g6               Classic h6       (cp 197, d19)  NN g6       (cp 510, d24)
+    ERET 064 - Endspiel        am Rxf2             Classic Rxf2+    (cp -6, d23)  NN Rh1      (cp -91, d22)
+    ERET 067 - Raeumung        bm f3               Classic Rfa8     (cp -9, d20)  NN f3       (cp 243, d24)
+    ERET 069 - Koenigsangriff  bm h5               Classic Rc1      (cp -17, d20)  NN h5       (cp 298, d20)
+    ERET 076 - Entwicklung     bm Bxf6             Classic Be2      (cp 11, d19)  NN Bxf6     (cp 196, d22)
+    ERET 077 - Rochadeangriff  bm gxf6             Classic Bxc3     (cp -71, d25)  NN gxf6     (cp 180, d25)
+    ERET 078 - Freibauer       bm Rxf6             Classic Rfe1     (cp 58, d22)  NN Rxf6     (cp 361, d30)
+    ERET 079 - Damenopfer      bm Qxe8             Classic Bxf6     (cp 79, d26)  NN Qxe8+    (cp 288, d24)
+    ERET 081 - Koenigsangriff  bm Bg7              Classic Nxe7+    (cp 0, d20)  NN Bg7      (cp 232, d23)
+    ERET 083 - Abtausch        bm Nb5              Classic Bf3      (cp 65, d21)  NN Nb5      (cp 119, d23)
+    ERET 085 - Abtausch        bm Ng4              Classic Nxf7     (cp 65, d21)  NN Ng4      (cp 128, d22)
+    ERET 089 - Unterverwandlung bm e8N              Classic Rd1      (cp 2286, d19)  NN e8=N     (cp 1988, d23)
+    ERET 091 - Endspiel        bm g6 Kc6           Classic a3       (cp 0, d34)  NN g6       (cp -219, d31)
+    ERET 092 - Vergifteter Bauer am Qxg2             Classic Qxg2     (cp -28, d22)  NN Rf7      (cp -114, d19)
+    ERET 095 - Damenopfer      bm Nxg5             Classic Be3      (cp 73, d19)  NN Nxg5     (cp 274, d24)
+    ERET 098 - Endspiel        am Ke2              Classic Ke2      (cp -19, d23)  NN Re8      (cp -32, d23)
+    ERET 101 - Entwicklung     bm Ne5              Classic Ne4+     (cp 0, d24)  NN Ne5      (cp 253, d22)
+    ERET 104 - Entwicklung     bm Ne7              Classic Be6      (cp 67, d21)  NN Ne7      (cp 39, d22)
+    ERET 106 - Koenigssicherheit bm Bxf6             Classic Kh8      (cp -120, d21)  NN Bxf6     (cp -167, d25)
+    ERET 111 - Festung         bm a3               Classic f3+      (cp -409, d29)  NN a3       (cp -418, d27)
+  by theme: positions, Classic, NN
+    Endspiel                  26    7   10
+    Koenigsangriff             8    1    5
+    Entwicklung                7    1    7
+    Zugzwang                   5    0    1
+    Starke Felder              5    2    4
+    Entlastung                 4    1    2
+    Springeropfer              4    0    2
+    Freibauer                  4    1    3
+    Initiative                 4    2    3
+    Rochadeangriff             3    0    3
+    Qualitaetsopfer            3    2    1
+    Verteidigung               3    1    1
+    Abtausch                   3    0    2
+    Raeumung                   3    1    2
+    Damenopfer                 3    0    2
+    Linienoeffnen              2    1    2
+    Laeuferpaar                2    2    0
+    Zentrum                    2    0    2
+    Pos. Opfer                 2    0    2
+    Vergifteter Bauer          2    0    2
+    Koenigssicherheit          2    0    2
+    Zwischenzug                2    1    1
+    Festung                    2    0    1
+    Laeuferopfer f7            1    0    0
+    Laeuferopfer h7            1    0    1
+    Prophylaxe                 1    0    1
+    (none)                     1    1    1
+    Laeuferopfer h6            1    0    1
+    Offene Linie               1    0    0
+    Ablenkung                  1    1    0
+    Zentralisierung            1    1    0
+    Mobilitaet                 1    0    0
+    Unterverwandlung           1    0    1

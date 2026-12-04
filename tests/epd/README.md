@@ -10,7 +10,7 @@ converted CRLF → LF, nothing else changed.
 
 | file | positions | what | source | sha256 as downloaded (CRLF) | sha256 here (LF) |
 |---|---|---|---|---|---|
-| `wac.epd` | 300 | *Win at Chess* (Fred Reinfeld, 1958), the revised EPD ("wacnew"): 22 positions accept extra solutions found by later engine analysis, and WAC.274 becomes `am Rd6` | [fsmosca/chess-artist `EPD/wacnew.epd`](https://github.com/fsmosca/chess-artist/blob/5367fe24ae79e9b1b8b4f936d6af74120d573246/EPD/wacnew.epd), commit `5367fe2` | `1ebfd06e1ae785a16323dff01ea4811c216b15f92d4cf6bc02a14d4e1e53d3eb` | `9bfb7b42cf5bbc7f3d60ff767ca3be460e0ae4d9110ef9a71ddf0bd7071d4d46` |
+| `wac.epd` | 300 | *Win at Chess* (Fred Reinfeld, 1958), the revised EPD ("wacnew"): 22 positions accept extra solutions found by later engine analysis, and WAC.274 gains `am Rd6` beside its `bm Rb6 Rg5+` (`horizon epd` scores by `bm` when a line has both) | [fsmosca/chess-artist `EPD/wacnew.epd`](https://github.com/fsmosca/chess-artist/blob/5367fe24ae79e9b1b8b4f936d6af74120d573246/EPD/wacnew.epd), commit `5367fe2` | `1ebfd06e1ae785a16323dff01ea4811c216b15f92d4cf6bc02a14d4e1e53d3eb` | `9bfb7b42cf5bbc7f3d60ff767ca3be460e0ae4d9110ef9a71ddf0bd7071d4d46` |
 | `eret.epd` | 111 | *Eigenmann Rapid Engine Test* (Walter Eigenmann, 2017): harder, positional as well as tactical; 5 positions are `am` | [tryingsomestuff/Minic-Book_and_Test `TestSuite/eret.epd`](https://github.com/tryingsomestuff/Minic-Book_and_Test/blob/ee68106184e4db4198baf52b313ab3cec81ed13b/TestSuite/eret.epd), commit `ee68106` | `1a4f61cfc87be3f46e5ae81e89fbf5084c89f468c5398869348137547fe5be1e` | `63ba6febc4df93629b3d581ab6eb66c0df47bce161f6f0daa1313d1b5c761b22` |
 
 Cross-checks made before using them:

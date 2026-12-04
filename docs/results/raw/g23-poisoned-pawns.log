@@ -1,0 +1,15 @@
+Stockfish: data/stockfish/stockfish/stockfish-linux-x86-64-universal, 10 s a search, 1 thread, 256 MB hash; scores from the side to move
+== ERET 028 (am Rxb7): 4rrk1/Rpp3pp/6q1/2PPn3/4p3/2N5/1P2QPPP/5RK1 w - - 0 1
+  only a7b7 : depth 28 score cp -242 pv a7b7 e5f3
+  only a7a4 : depth 32 score cp 56 pv a7a4 e5d3
+  free      : depth 34 score cp 49 pv a7a4 e5d3
+== ERET 092 (am Qxg2): r1b2rk1/ppp3p1/4p2p/4Qpq1/3P4/2PB4/PPK2PPP/R6R b - - 0 1
+  only g5g2 : depth 21 score cp -637 pv g5g2 a1g1 g2f2 c2c1 f8f7 g1g6 f5f4 c1b1
+  only c8d7 : depth 28 score cp -194 pv c8d7 e5c7
+  only f8f7 : depth 32 score cp -142 pv f8f7 g2g3 c8d7 f2f4 g5f6 h1e1 f6e5 e1e5
+  free      : depth 29 score cp -130 pv f8f7 g2g3
+# the PVs above in SAN, by horizon's `san` command (build/Release/horizon < data/scratch/g23-pp.uci):
+san 2 Rxb7 Nf3+
+san 2 Ra4 Nd3
+san 8 Qxg2 Rag1 Qxf2+ Kc1 Rf7 Rg6 f4 Kb1
+san 8 Rf7 g3 Bd7 f4 Qf6 Rhe1 Qxe5 Rxe5

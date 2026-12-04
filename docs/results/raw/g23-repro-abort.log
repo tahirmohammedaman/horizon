@@ -1,0 +1,8 @@
+== data/bin/g16b_548f538: classic game 89 position, wtime 40000 (hard 9995 ms)
+   1380 ms  depth 20      cp 49  nodes    4057671  time   1378  pv f1g2 f8e7 d2d4 d7d5
+   1705 ms  depth 21      cp 48  nodes    5096381  time   1702  pv f1g2 f8e7 d2d4 d7d5
+   9997 ms  bestmove f1g2
+== build/Release/horizon: classic game 89 position, wtime 40000 (hard 9995 ms)
+   1618 ms  depth 21      cp 48  nodes    5096381  time   1617  pv f1g2 f8e7 d2d4 d7d5
+   9996 ms  depth 22      cp 28  nodes   30873600  time   9995  pv d2d4 g7g6 d4d5 c6e7
+   9996 ms  bestmove d2d4

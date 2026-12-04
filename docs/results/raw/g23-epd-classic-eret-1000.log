@@ -1,0 +1,113 @@
+epd tests/epd/eret.epd, movetime 1000 ms, hash 64 MB, eval Classic
+ERET 001 - Entlastung      MISS Qh7      bm Rxf4  depth 18 score cp -92 found -
+ERET 002 - Zugzwang        MISS Nxe6     bm Ng6  depth 19 score cp -528 found -
+ERET 003 - Linienoeffnen   MISS Nde2     bm f5  depth 16 score cp 43 found -
+ERET 004 - Endspiel        MISS Bxg5     bm Nxg5  depth 25 score cp 59 found -
+ERET 005 - Laeuferopfer f7 MISS Nd5      bm Bxf7  depth 15 score cp 94 found -
+ERET 006 - Springeropfer   MISS Qf5      bm Nc5  depth 17 score cp -54 found -
+ERET 007 - Laeuferpaar     ok   Nde5     bm Nde5  depth 18 score cp 0 found 370 ms
+ERET 008 - Zentrum         MISS Qxb7     bm Qxd5  depth 16 score cp 26 found -
+ERET 009 - Springeropfer   MISS h3       bm Ng6  depth 15 score cp 7 found -
+ERET 010 - Freibauer       MISS Qh4      bm d4  depth 18 score cp 157 found -
+ERET 011 - Rochadeangriff  MISS h3       bm dxe5 Nf3  depth 17 score cp -133 found -
+ERET 012 - Entlastung      MISS dxc5     bm Nxd5  depth 18 score cp -27 found -
+ERET 013 - Zentrum         MISS cxd5     bm Qd2 Bc2  depth 17 score cp 48 found -
+ERET 014 - Endspiel        MISS Nxa4     bm Nf3  depth 18 score cp 105 found -
+ERET 015 - Endspiel        MISS Qf1+     bm Qd3  depth 21 score cp 422 found -
+ERET 016 - Pos. Opfer      MISS a4       bm Nc6  depth 16 score cp -46 found -
+ERET 017 - Koenigsangriff  MISS Qf5      bm Rxb2  depth 16 score cp 69 found -
+ERET 018 - Entwicklung     MISS h3       bm Qg5  depth 17 score cp 92 found -
+ERET 019 - Endspiel        MISS Nxd4     bm Nf5  depth 22 score cp 378 found -
+ERET 020 - Laeuferopfer h7 MISS h5       bm Bxh7  depth 15 score cp 40 found -
+ERET 021 - Prophylaxe      MISS d5       bm Rc8  depth 16 score cp 25 found -
+ERET 022 - Freibauer       MISS b3       bm h4  depth 15 score cp 88 found -
+ERET 023 - Rochadeangriff  MISS Qf3      bm Ng6  depth 17 score cp 52 found -
+ERET 024 - Entwicklung     ok   Be2      am b3  depth 17 score cp 110 found 0 ms
+ERET 025 - Endspiel        MISS Bf4      bm Bxd8  depth 28 score cp 101 found -
+ERET 026 - Springeropfer   MISS fxe5     bm Nxg6  depth 16 score cp 68 found -
+ERET 027 - Zugzwang        MISS Kg5      bm g4  depth 31 score cp 569 found -
+ERET 028 - Vergifteter Bauer MISS Rxb7     am Rxb7  depth 18 score cp 210 found -
+ERET 029 - Qualitaetsopfer ok   Rxc5     bm Rxc5  depth 19 score cp 72 found 112 ms
+ERET 030 - Initiative      MISS Qd1      bm Nh4  depth 17 score cp 50 found -
+ERET 031 - Endspiel        MISS Kb2      bm b4  depth 33 score cp 144 found -
+ERET 032 - Zugzwang        MISS a3       bm Ng3  depth 27 score cp 64 found -
+ERET 033 - Initiative      MISS Ng3      bm Nxe5  depth 18 score cp 42 found -
+ERET 034 - Laeuferpaar     ok   Rc8      bm Rc8  depth 17 score cp 48 found 0 ms
+ERET 035 - Qualitaetsopfer MISS Bxb5+    bm Nxb5  depth 18 score cp 57 found -
+ERET 036 - Endspiel        MISS Rf8      bm b7  depth 17 score cp 364 found -
+ERET 037 - Zugzwang        MISS Rf2      bm Na8  depth 22 score cp 106 found -
+ERET 038 - Endspiel        MISS Ne8+     bm exd5  depth 24 score cp 232 found -
+ERET 039 - Entwicklung     MISS e4       bm a3  depth 17 score cp 5 found -
+ERET 040 - Koenigssicherheit MISS Nc5      bm Bc5  depth 17 score cp 0 found -
+line 41                    ok   Nxg5     bm Nxg5  depth 18 score cp 92 found 1 ms
+ERET 042 - Endspiel        MISS Kd7      bm Kb7  depth 31 score cp -236 found -
+ERET 043 - Springeropfer   MISS gxf5     bm Nxf5  depth 17 score cp 69 found -
+ERET 044 - Linienoeffnen   ok   h4       bm h4  depth 18 score cp 135 found 777 ms
+ERET 045 - Initiative      ok   Rb4      bm Rb4  depth 17 score cp 148 found 647 ms
+ERET 046 - Endspiel        MISS Nxh5     bm Nd3  depth 23 score cp 0 found -
+ERET 047 - Entlastung      MISS Rxa1     bm Nxb7  depth 23 score cp -181 found -
+ERET 048 - Starke Felder   MISS d4       bm cxd5  depth 17 score cp 68 found -
+ERET 049 - Entwicklung     MISS Nc3      bm f4  depth 17 score cp 121 found -
+ERET 050 - Koenigsangriff  MISS g5       bm Nf3  depth 15 score cp 85 found -
+ERET 051 - Verteidigung    ok   Bh6      bm Bh6  depth 19 score cp -11 found 206 ms
+ERET 052 - Starke Felder   MISS Rfe1     bm b4  depth 16 score cp 134 found -
+ERET 053 - Pos. Opfer      MISS a6       bm c4  depth 16 score cp -150 found -
+ERET 054 - Endspiel        MISS Rd8      bm c3  depth 20 score cp 156 found -
+ERET 055 - Laeuferopfer h6 MISS Qe2      bm Bxh6  depth 15 score cp 89 found -
+ERET 056 - Zwischenzug     MISS Ne4      bm Be2  depth 19 score cp -65 found -
+ERET 057 - Abtausch        MISS Nc3      bm d6  depth 17 score cp 140 found -
+ERET 058 - Endspiel        MISS Ra3      bm h4  depth 25 score cp -432 found -
+ERET 059 - Endspiel        MISS hxg5     bm Qd3  depth 21 score cp 89 found -
+ERET 060 - Koenigsangriff  MISS Bxe5     bm Qxd8  depth 19 score cp 98 found -
+ERET 061 - Koenigsangriff  MISS d3       bm Rf6  depth 18 score cp 13 found -
+ERET 062 - Starke Felder   MISS h6       bm g6  depth 15 score cp 201 found -
+ERET 063 - Verteidigung    MISS Qf6      bm Kf8  depth 19 score cp -3 found -
+ERET 064 - Endspiel        ok   Re1      am Rxf2  depth 19 score cp -2 found 3 ms
+ERET 065 - Zwischenzug     ok   Qb6      bm Qb6  depth 16 score cp -106 found 575 ms
+ERET 066 - Endspiel        MISS Rxd4     bm Ke1  depth 26 score cp 78 found -
+ERET 067 - Raeumung        MISS Rfa8     bm f3  depth 17 score cp -31 found -
+ERET 068 - Offene Linie    MISS Ne4      bm a3  depth 19 score cp 100 found -
+ERET 069 - Koenigsangriff  MISS Rc1      bm h5  depth 15 score cp -1 found -
+ERET 070 - Starke Felder   ok   a3       bm a3  depth 15 score cp -2 found 1 ms
+ERET 071 - Ablenkung       MISS Ne4      bm f5  depth 17 score cp 52 found -
+ERET 072 - Zentralisierung ok   Qd5      bm Qd5  depth 17 score cp 79 found 53 ms
+ERET 073 - Mobilitaet      MISS Rxe2     bm Qxe2  depth 15 score cp 73 found -
+ERET 074 - Endspiel        MISS a4       bm Kc4  depth 19 score cp 60 found -
+ERET 075 - Festung         MISS gxh3     bm Qf5  depth 23 score cp -44 found -
+ERET 076 - Entwicklung     MISS Be2      bm Bxf6  depth 16 score cp 46 found -
+ERET 077 - Rochadeangriff  MISS Bxc3     bm gxf6  depth 22 score cp -69 found -
+ERET 078 - Freibauer       MISS Rfe1     bm Rxf6  depth 18 score cp 39 found -
+ERET 079 - Damenopfer      MISS Bxf6     bm Qxe8  depth 22 score cp 91 found -
+ERET 080 - Raeumung        ok   Bc1      bm Bc1  depth 17 score cp 55 found 990 ms
+ERET 081 - Koenigsangriff  MISS Nxe7+    bm Bg7  depth 16 score cp 109 found -
+ERET 082 - Endspiel        ok   g4       bm g4  depth 22 score cp 216 found 833 ms
+ERET 083 - Abtausch        MISS Rbd1     bm Nb5  depth 16 score cp 69 found -
+ERET 084 - Koenigsangriff  MISS Bc1      bm Bg7  depth 18 score cp 23 found -
+ERET 085 - Abtausch        MISS Nxf7     bm Ng4  depth 17 score cp 0 found -
+ERET 086 - Qualitaetsopfer MISS fxe3     bm c5  depth 17 score cp 86 found -
+ERET 087 - Raeumung        MISS Bf2      bm e5  depth 15 score cp 166 found -
+ERET 088 - Endspiel        MISS Nxe5     bm g4  depth 33 score cp 232 found -
+ERET 089 - Unterverwandlung MISS Rd1      bm e8N  depth 15 score cp 1964 found -
+ERET 090 - Endspiel        MISS Kd7      bm f4  depth 24 score cp 290 found -
+ERET 091 - Endspiel        MISS a3       bm g6 Kc6  depth 29 score cp 0 found -
+ERET 092 - Vergifteter Bauer MISS Qxg2     am Qxg2  depth 19 score cp -30 found -
+ERET 093 - Endspiel        MISS Rf3+     bm Nd6  depth 18 score cp -293 found -
+ERET 094 - Damenopfer      MISS Be3      bm Rf6  depth 21 score cp 144 found -
+ERET 095 - Damenopfer      MISS Bxg5     bm Nxg5  depth 15 score cp 66 found -
+ERET 096 - Endspiel        MISS Qf8+     bm Kf6  depth 28 score cp 0 found -
+ERET 097 - Endspiel        MISS Be3      bm c5  depth 36 score cp 244 found -
+ERET 098 - Endspiel        ok   g3       am Ke2  depth 18 score cp -52 found 1 ms
+ERET 099 - Endspiel        ok   Re8      bm Re8  depth 24 score cp 318 found 5 ms
+ERET 100 - Initiative      MISS Rc1      bm Nf5  depth 15 score cp 41 found -
+ERET 101 - Entwicklung     MISS Ne4+     bm Ne5  depth 20 score cp 0 found -
+ERET 102 - Koenigsangriff  MISS Rxa8     bm Nxb4  depth 17 score cp 26 found -
+ERET 103 - Zugzwang        MISS a6       bm Kc8  depth 19 score cp -147 found -
+ERET 104 - Entwicklung     MISS Kf7      bm Ne7  depth 16 score cp 94 found -
+ERET 105 - Starke Felder   ok   e5       bm e5  depth 16 score cp 38 found 3 ms
+ERET 106 - Koenigssicherheit MISS Kh8      bm Bxf6  depth 18 score cp -106 found -
+ERET 107 - Verteidigung    MISS Nc2      bm Rb5  depth 20 score cp -222 found -
+ERET 108 - Endspiel        MISS Kf1      bm Ba4  depth 18 score cp 0 found -
+ERET 109 - Entlastung      ok   Qxd4+    bm Qxd4  depth 19 score cp -33 found 446 ms
+ERET 110 - Freibauer       MISS a5       bm c5  depth 16 score cp 31 found -
+ERET 111 - Festung         MISS f3+      bm a3  depth 21 score cp -408 found -
+solved 18 / 111, mean time to a stable solution 279 ms

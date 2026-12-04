@@ -1225,3 +1225,79 @@ barely cared, but the page no longer claims something untrue.
 [`raw/g16b-depth-by-time.log`](../results/raw/g16b-depth-by-time.log),
 [`raw/g16b-probe.log`](../results/raw/g16b-probe.log); ledger 81–85;
 `studies/road-not-taken.md`, "The bug it found".
+
+## The clock (G23)
+
+### Twelve seconds, then the old answer
+
+**The hook.** In the rated games against Stockfish, Horizon now and then sat
+on one early move for twelve or fifteen seconds: a sixth of its whole
+game's time on a single decision. You might guess it had found something
+deep. It had. Halfway through that think it saw that its planned move was
+worse than it looked, and found a better one. Then the clock ran out, and
+it played the planned move anyway. It hadn't finished checking every
+alternative, so it threw out everything it had learned and went with its
+earlier opinion. Late in a game the same thing happened on most moves.
+Changing one rule, "if you've already proved a move better, play it",
+gained about 34 Elo, with not a millisecond more thinking.
+
+**Under the hood.** Iterative deepening searches depth 1, 2, 3, …. A *soft*
+budget (clock/30 + ¾ increment) decides between iterations whether to
+start another. A *hard* one (clock/4) stops the search mid-iteration. An
+iteration that changes its mind can cost 6–7× the last. In the replayed
+position (Classic, game 89 of the anchor), depth 21 finished at 1.7 s, so
+depth 22 started, refuted f1g2 and switched to d2d4. Then the hard limit
+fired. The old rule discarded any unfinished iteration, so Horizon played
+f1g2 after 8.3 s spent proving it wrong. The previous best move is always
+searched first, so any later move that raises alpha has beaten it at the
+new depth. The fix plays that move (D59, `c0d126a`). Bench doesn't move,
+because a depth-limited search never aborts. The surprise is how much
+this mattered late in games. With a 60 s + 0.6 s clock the engine's
+reserve settles near 2.45 s, where the hard limit is only 1.17× the soft
+one, and 62–74% of moves after the engine's 60th ended on it. So most late
+moves were played from one depth shallower than the search had reached.
+In 300 games, both builds used the same time to the second (28,919 s vs
+28,918 s), and the fixed one scored +33.7 ± 21.9 (+88 =153 −59). That is
+self-play, so against other engines expect less.
+
+**Evidence.** [`raw/g23-repro-abort.log`](../results/raw/g23-repro-abort.log),
+[`raw/g23-time-profile-anchor.log`](../results/raw/g23-time-profile-anchor.log),
+[`raw/g23-time-profile-match.log`](../results/raw/g23-time-profile-match.log),
+[`raw/g23-timed-games.jsonl.gz`](../results/raw/g23-timed-games.jsonl.gz);
+ledger row 87; `studies/time-management.md`; clip `g23-timed-replay`.
+
+## The test suites (G23)
+
+### The pawn the net wouldn't take
+
+**The hook.** Chess has old exam papers for engines: positions where one
+move is right, written up by people who studied them for weeks. On the
+famous tactical one, *Win at Chess*, our two engines are level. Each
+solves 294–295 of 300 in five seconds. On a harder, more positional
+paper, the neural net solves 65 of 111 and the handcrafted engine 26. Two
+of its positions are titled "poisoned pawn": a free pawn you must not
+take. The handcrafted engine takes it both times, sure it is ahead. The
+net leaves it both times. Stockfish, asked as referee, says taking costs
+about three pawns in one and five in the other, and its own choice is the
+net's move.
+
+**Under the hood.** `horizon epd` runs a suite at a fixed movetime, with a
+fresh hash table for each position. It reads the suite's SAN the way the
+project reads all SAN (D5): by spelling every legal move and comparing. On
+WAC the two engines differ on 9–11 positions and neither leads. On ERET
+the net solves 48 positions Classic doesn't, and Classic 9 that the net
+doesn't, at 5 s. The gap is widest on development (7/7 against 1/7) and king
+attacks (5/8 against 1/8), problems where the answer is a judgement about
+the position. Search depth doesn't explain it. Classic at 5 s reaches
+depth 23.1 and solves 26. The net at 1 s reaches depth 20.3 and solves 56. In ERET 028 Classic
+plays Rxb7 at +1.66, and Stockfish answers Nf3+ and scores it −2.42. In ERET 092
+it plays Qxg2 at −0.28, and Stockfish scores it −6.37 after Rag1 Qxf2+ Kc1, with
+White's rooks on the g-file. Each time Classic counts a pawn it has won and
+misses what it costs. A handcrafted evaluation counts material and named
+features. The net learned from positions that went on to win or lose.
+
+**Evidence.** Ledger rows 88–91; `studies/tactics-suites.md`;
+[`raw/g23-poisoned-pawns.log`](../results/raw/g23-poisoned-pawns.log),
+[`raw/g23-epd-compare-eret.log`](../results/raw/g23-epd-compare-eret.log),
+[`raw/g23-epd-classic-eret-5000.log`](../results/raw/g23-epd-classic-eret-5000.log),
+[`raw/g23-epd-nn-eret-5000.log`](../results/raw/g23-epd-nn-eret-5000.log).

@@ -1,0 +1,32 @@
+# py -3.12 docs/results/raw/g23-epd-compare.py wac 1000 5000; then wac 5000
+== wac at 1000 ms: 300 positions
+  Classic 286, NN 289; both 282, neither 7; mean depth Classic 19.0, NN 19.1
+  only Classic: 4
+    WAC.176                    bm Rxh2+            Classic Rxh2+    (cp 299, d22)  NN c6       (cp 338, d17)
+    WAC.229                    bm Rxh4 b4          Classic b4       (cp 768, d24)  NN Rh8      (cp 635, d26)
+    WAC.287                    bm Qg4 Qh5          Classic Qh5      (cp 938, d21)  NN Bc4      (cp 991, d18)
+    WAC.291                    bm h3               Classic h3       (cp 472, d24)  NN Rc3      (cp 377, d20)
+  only NN: 7
+    WAC.055                    bm Qxg7+            Classic Rff1     (cp -120, d16)  NN Qxg7+    (mate 4, d12)
+    WAC.074                    bm Qf1+             Classic Rd8      (cp 703, d20)  NN Qf1+     (cp 1356, d25)
+    WAC.081                    bm Bd6              Classic Be4      (cp 50, d20)  NN Bd6      (cp 133, d22)
+    WAC.185                    bm Qxh7+            Classic Ng6      (cp 423, d19)  NN Qxh7+    (cp 770, d24)
+    WAC.217                    bm Qd7+             Classic Rd3      (cp 168, d17)  NN Qd7+     (mate 5, d20)
+    WAC.237                    bm Rc1+             Classic Rc5+     (cp 0, d23)  NN Rc1+     (cp 1772, d28)
+    WAC.293                    bm Nfg5             Classic Qf4      (cp -17, d16)  NN Nfg5     (mate 4, d16)
+  classic 1000 -> 5000 ms: 286 -> 295, gained 9, lost 0
+  nn 1000 -> 5000 ms: 289 -> 294, gained 5, lost 0
+
+== wac at 5000 ms: 300 positions
+  Classic 295, NN 294; both 290, neither 1; mean depth Classic 21.7, NN 21.9
+  only Classic: 5
+    WAC.176                    bm Rxh2+            Classic Rxh2+    (cp 288, d25)  NN c6       (cp 405, d21)
+    WAC.223                    bm Nxe4             Classic Nxe4     (cp -32, d22)  NN Rd1      (cp -166, d20)
+    WAC.230                    bm Rb4              Classic Rb4      (cp 452, d29)  NN Kb5      (cp 498, d31)
+    WAC.287                    bm Qg4 Qh5          Classic Qh5      (cp 987, d25)  NN Bc4      (cp 1072, d22)
+    WAC.291                    bm h3               Classic h3       (cp 513, d27)  NN Rc3      (cp 452, d24)
+  only NN: 4
+    WAC.074                    bm Qf1+             Classic Rd8      (cp 817, d26)  NN Qf1+     (cp 1435, d28)
+    WAC.081                    bm Bd6              Classic Be4      (cp 68, d24)  NN Bd6      (cp 140, d26)
+    WAC.163                    bm Qg2+             Classic cxd5     (cp 71, d21)  NN Qg2+     (mate 11, d20)
+    WAC.245                    bm Qxg6+            Classic Nd5      (cp 381, d25)  NN Qxg6+    (cp 1211, d26)

@@ -479,3 +479,27 @@ wastes one; the referee marks every move after that perfect.
   [`raw/g16b-clip-after.log`](../results/raw/g16b-clip-after.log); clip
   `g16b-mate-that-was`. In the real re-run, pair 56 game 1 was won in the
   middlegame ([`raw/g16b-clock-games.jsonl.gz`](../results/raw/g16b-clock-games.jsonl.gz)).
+
+## G23: the clock fix match (2026-12-04)
+
+### Queen and be mated, so take a knight (g23 match, game 33)
+
+gen2 against gen2 (`g23_3869e8e` White, `g16b_548f538` Black), 60 s + 0.6 s,
+ledger row 87. By move 77 White has king and rook, and Black king and two
+pawns: one on a7, and one on f4 running for f1, its king beside it.
+
+- **For the fan:** after 79...f2 80.Rb2+ Ke1 81.Ke3, Black is one move from
+  a new queen, and 81...f1=Q would be mate in one: 82.Rb1#. The black king
+  on e1 has no square, and its own queen on f1 can't get between. So Black
+  promotes to a **knight** instead, 81...f1=N+, which gives check. The knight
+  then hops f1–g3–f1 under the white king's nose, and the game is drawn 81
+  moves later as rook against knight.
+- **Under the hood:** Black (the build without the clock fix) found 81...f1=N+
+  at depth 33 in 616 ms, scoring −1.82 from its side: worse, but alive.
+  Rook against knight is usually a draw, and the scores never got far enough
+  for the adjudicator to award a win. The game was adjudicated a draw at
+  move 162. The SAN and the mate after 81...f1=Q were checked with the engine's
+  new `san` command (`san 2 f1=Q Rb1#`). The position before the promotion is
+  `8/p7/8/8/8/4K3/1R3p2/4k3 b - - 3 81`.
+- [`raw/g23-timed-games.jsonl.gz`](../results/raw/g23-timed-games.jsonl.gz),
+  pair 16 game 0 (`testing/find_stories.py` lists it as game 33).

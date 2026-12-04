@@ -795,3 +795,16 @@ state not recorded.
 | first pass | 35 clips (2 done in a test) | 471 s | stills taken from the very last frame: five g16 clips end on a cleared screen, so their stills were blank; [log](raw/site-r6-encode-first.log) |
 | second pass, `--force` | stopped after 4 | not recorded | seeking straight to the last frame with content landed past the end of `gen1-train-live`; fixed by decoding the second up to it |
 | final pass, `--force` | **37 clips, 55 min 31 s of footage, 84.41 MiB** (mp4s and stills) | **619 s** | every clip at CRF 24, none re-encoded for size; largest `g13-sprt-live` 12.85 MiB (the master was 30.6 MB), Cloudflare Pages' limit is 25 MiB; screenshots taken alongside; [log](raw/site-r6-encode.log) |
+
+### The engine tidy (G23, D59), 2026-12-04
+
+On the G14 (WSL `FedoraLinux-43`), on mains throughout ([power history](raw/g23-power-history.log)), binary
+`data/bin/g23_3869e8e` (bench 3977846).
+
+| job | size | wall | notes |
+|---|---|---|---|
+| timed match, fix vs `g16b_548f538` (row 87) | 300 games, 60 s + 0.6 s | 8398 s (2 h 20 min), 7 workers | 11:52 to 14:12, load 0.6 at the start; 0 forfeits; [script](raw/g23-timed.sh), [log](raw/g23-timed.log) |
+| per-move time profiles | the 600 anchor games, the 300 above | seconds | [script](raw/g23-time-profile.py); [before](raw/g23-time-profile-anchor.log), [match](raw/g23-time-profile-match.log) |
+| WAC and ERET, Classic and NN (rows 88–91) | 411 positions × 2 engines × 2 movetimes | 233 s (1 s set) + 1118 s (5 s set), 4 runs side by side | [script](raw/g23-epd.sh), [log](raw/g23-epd.log) |
+| poisoned-pawn referee, Stockfish 19 | 2 positions, 7 searches of 10 s | about 70 s | [script](raw/g23-poisoned.sh), [log](raw/g23-poisoned-pawns.log) |
+| clips: `g23-timed-live` rendered, `g23-timed-replay` recorded and rendered | 3:00 and 1:30 | render time not recorded | the live clip is only the waiting screen (`recordings.md`) |

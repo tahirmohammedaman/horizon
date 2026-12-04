@@ -1,0 +1,6 @@
+# G23: powercfg /batteryreport /xml, RecentUsage entries from 2026-12-04T08:00Z (UTC; local = UTC+3).
+# The match ran 11:52-14:12 local (08:52-11:12Z), the suites 14:12-14:35 local (11:12-11:35Z).
+# No entry between: the power state did not change, Ac=1 (mains) throughout.
+Timestamp            Ac EntryType        ChargeCapacity
+2026-12-04T08:42:10Z 1  ConnectedStandby 42229
+2026-12-04T11:42:06Z 1  ReportGenerated  42229

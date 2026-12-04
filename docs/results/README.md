@@ -17,6 +17,8 @@ that a later write-up (M15) can be built from facts rather than memory.
 | [`studies/gen1-datagen-games.md`](studies/gen1-datagen-games.md) | why the gen1 self-play games look weak: 5k nodes, random openings, and gen0 failing won endgames (16.9% of gen1 is lone-king endings, mostly labelled draws) |
 | [`studies/road-not-taken.md`](studies/road-not-taken.md) | the endgame tablebase kept out of the engines, built as a referee: how far gen0, gen1, gen2 and Classic are from perfect play, and the clock-only bug it found (G16) |
 | [`studies/bugs-found-by-playing.md`](studies/bugs-found-by-playing.md) | the bugs no unit test found, and what found them |
+| [`studies/time-management.md`](studies/time-management.md) | the 12–15 s thinks at 60 s + 0.6 s: an aborted iteration's proven move was thrown away; the fix, +33.7 Elo at the same clock use (G23) |
+| [`studies/tactics-suites.md`](studies/tactics-suites.md) | WAC and ERET for both engines at 1 s and 5 s: level on tactics, the net 2.5× ahead on ERET, and the poisoned pawns (G23) |
 | [`commit-map.md`](commit-map.md) | old commit hashes (as printed in `raw/` and in `data/bin/` names) to the published history (D41) |
 | [`raw/`](raw/) | the original tool output behind the numbers, verbatim except that absolute paths were made repo-relative |
 

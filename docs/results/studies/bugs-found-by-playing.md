@@ -17,6 +17,7 @@ one `bestmove` per `go`, and engine and referee agreeing on the position.
 | **Off-by-one in the shelter table** — the commonest pawn arrangement scored 0 | part of the −255 | | a test asserting on the table |
 | **`1ULL << 64`** in shelter code when the black king is on rank 8 (the starting position) | undefined behaviour | | the mirror-symmetry test, first run |
 | **Search stopped deepening at the first mate found**, so it could not find a shorter one | a mate in 3 found at depth 5 not improved to mate in 2 until depth 11 | — | a mate test that began failing once the evaluation changed |
+| **An iteration cut off by the clock was thrown away whole** (D59, G23), even when it had already proved a better move than the last depth's: 8.3 s of search ending in the move it had just refuted | 62–74% of late moves at 60 s + 0.6 s; **+33.7 ± 21.9 Elo** once fixed (row 87) | Bench and the depth-limited tests never abort an iteration, and every match before had the same rule on both sides; the symptom was "long thinks", which looked like the budget's own design | per-move think times rebuilt from the anchor games' files (`raw/g23-time-profile.py`), then one position replayed with its info lines |
 | **A stale PV spliced in after a fail-high** at a PV node | printed PVs containing unplayable moves — indistinguishable from a TT bug | visible only in printed output | — |
 
 ## Harness and tooling

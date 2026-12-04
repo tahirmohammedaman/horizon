@@ -1068,6 +1068,36 @@ not established.
 
 ---
 
+### D59 — An iteration cut off by the clock keeps the move it has already proved better
+**Date:** 2026-12-04 (G23) · **Status:** decided: fixed (`c0d126a`)
+
+**The finding.** At 60 s + 0.6 s the anchor games showed thinks of 12–15 s
+on single early moves. They were the hard limit, a quarter of the clock,
+being hit. In the longest, depth 21 ended inside the soft budget, so depth 22
+began. There the best move changed (f1g2 → d2d4), and the iteration cost 6.7×
+the nodes of the one before. It ran into the hard limit, and by the old rule
+**the whole iteration was thrown away**: the depth-21 move was played after
+the search had refuted it. The rule did more harm late in games. The
+clock settles near 2.45 s, where the hard limit is only about 1.17× the
+soft one, and 62–74% of moves from the engine's 61st on ended this way.
+
+**The rule now.** The previous best move is always searched first in an
+iteration. Any later root move that raises alpha has therefore beaten it at
+the new depth. When the clock stops an iteration, the last such move is
+played, with an info line at that depth. If no move did, the previous
+answer stands. Stockfish gets the same effect another way: it sorts the
+partial iteration's root moves and plays the top one.
+
+**Not changed, on purpose:** how long it thinks. A tighter hard limit
+would change how the clock is spent across the game, and only an SPRT can
+judge that. The constants moved to `params.h` unchanged, so it can be tuned
+later. Bench stays 3977846, because a depth-limited search never aborts.
+
+**Measured:** **+33.7 ± 21.9 Elo** in 300 games, gen2 with the fix against
+gen2 without, 60 s + 0.6 s, with the same clock use on both sides (mean
+think 1,433 vs 1,432 ms). Ledger row 87, `studies/time-management.md`.
+Numbers measured before the fix (rows 70–86) used the old rule on both sides.
+
 ## The record and the site
 
 How the work was kept and shown: the stories, the footage, this site, and

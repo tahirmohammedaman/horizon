@@ -1,0 +1,23 @@
+== 2026-12-04T11:52:09+03:00 start; net 5491c68f; A 8995f860 bench Nodes searched  : 3977846
+Nodes/second    : 3596605; B 3fd33e04 bench Nodes searched  : 3977846
+Nodes/second    : 4075661; load 0.64 1.02 0.54
+A = data/bin/g23_3869e8e  {'Threads': '1', 'Hash': '64', 'EvalFile': 'nets/gen2/final.hnn', 'EvalMode': 'NNUE'}
+B = data/bin/g16b_548f538  {'Threads': '1', 'Hash': '64', 'EvalFile': 'nets/gen2/final.hnn', 'EvalMode': 'NNUE'}
+150 pairs, 'clock 60000+600' per move, 7 workers, adjudicated
+book: testing/books/balanced8.book
+
+      40 games    53.8%   +26.1 +/- 70.6 Elo (40 games)    1275s
+      80 games    52.5%   +17.4 +/- 41.7 Elo (80 games)    2333s
+     120 games    52.5%   +17.4 +/- 32.0 Elo (120 games)    3465s
+     160 games    54.4%   +30.5 +/- 27.7 Elo (160 games)    4647s
+     200 games    54.8%   +33.1 +/- 27.0 Elo (200 games)    5738s
+     240 games    55.2%   +36.3 +/- 25.0 Elo (240 games)    6851s
+     280 games    55.0%   +34.9 +/- 22.9 Elo (280 games)    7895s
+
+300 games (150 pairs) in 8398s
+A +88 =153 -59   54.8%
+pentanomial: LL 1  LD 25  LW/DD 74  WD 44  WW 6
+endings: {'draw-repetition': 58, 'adjudicated resign': 147, 'adjudicated draw': 76, 'draw-fifty': 13, 'draw-material': 5, 'move limit': 1}
+illegal moves: 0   crashes: 0
+Elo(A - B) = +33.7 +/- 21.9 Elo (300 games)
+== 2026-12-04T14:12:09+03:00 end; load 2.10 4.75 6.11

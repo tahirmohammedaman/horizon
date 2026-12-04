@@ -1,0 +1,302 @@
+epd tests/epd/wac.epd, movetime 5000 ms, hash 64 MB, eval Classic
+WAC.001                    ok   Qg6      bm Qg6  depth 9 score mate 2 found 7 ms
+WAC.002                    ok   Rxb2     bm Rxb2  depth 29 score cp 603 found 37 ms
+WAC.003                    ok   Rg3      bm Rg3  depth 27 score cp 362 found 0 ms
+WAC.004                    ok   Qxh7+    bm Qxh7+  depth 3 score mate 2 found 0 ms
+WAC.005                    ok   Qc4+     bm Qc4+  depth 3 score mate 2 found 0 ms
+WAC.006                    ok   Rb7      bm Rb7  depth 28 score mate 12 found 0 ms
+WAC.007                    ok   Ne3      bm Ne3  depth 24 score cp 637 found 4 ms
+WAC.008                    ok   Rf7      bm Rf7  depth 19 score mate 7 found 0 ms
+WAC.009                    ok   Bh2+     bm Bh2+  depth 21 score mate 5 found 0 ms
+WAC.010                    ok   Rxh7     bm Rxh7  depth 29 score cp 596 found 0 ms
+WAC.011                    ok   Bxc6     bm Bxc6  depth 24 score cp 623 found 0 ms
+WAC.012                    ok   Qxf3+    bm Qxf3+  depth 3 score mate 2 found 0 ms
+WAC.013                    ok   Qxf8+    bm Qxf8+  depth 26 score cp 0 found 0 ms
+WAC.014                    ok   Qxh7+    bm Qxh7+  depth 9 score mate 4 found 26 ms
+WAC.015                    ok   Rxb7     bm Rxb7  depth 30 score cp 1392 found 0 ms
+WAC.016                    ok   Nc3      bm Nc3  depth 23 score cp 335 found 0 ms
+WAC.017                    ok   Ne5      bm Ne5  depth 24 score cp 164 found 1 ms
+WAC.018                    ok   Rh8      bm Rh8  depth 31 score cp 709 found 0 ms
+WAC.019                    ok   c6       bm c6  depth 24 score cp 41 found 0 ms
+WAC.020                    ok   Bb5      bm Bb5  depth 27 score cp 1204 found 0 ms
+WAC.021                    ok   Qh6      bm Qh6  depth 26 score cp 1024 found 60 ms
+WAC.022                    ok   Nxf7     bm Ba2 Nxf7  depth 23 score cp 86 found 0 ms
+WAC.023                    ok   g4       bm g4  depth 26 score cp 541 found 6 ms
+WAC.024                    ok   Bd4      bm Bd4  depth 24 score cp 1046 found 0 ms
+WAC.025                    ok   Qh4+     bm Qh4+  depth 30 score cp 2361 found 0 ms
+WAC.026                    ok   Bf5      bm Bf5  depth 26 score cp 234 found 0 ms
+WAC.027                    ok   Qf8+     bm Qf8+  depth 3 score mate 2 found 0 ms
+WAC.028                    ok   Qe1+     bm Qe1+  depth 31 score cp 445 found 0 ms
+WAC.029                    ok   c6       bm c6  depth 24 score cp 208 found 0 ms
+WAC.030                    ok   Nxd6     bm Nxd6  depth 24 score cp 89 found 1 ms
+WAC.031                    ok   g3       bm Qxa8 d6 dxe6 g3  depth 24 score cp 457 found 0 ms
+WAC.032                    ok   Qd8+     bm Qd8+  depth 27 score cp 129 found 4 ms
+WAC.033                    ok   Qe5+     bm Qe5+ Qf4  depth 25 score cp 736 found 0 ms
+WAC.034                    ok   Bg1      bm Bg1  depth 29 score cp 440 found 0 ms
+WAC.035                    ok   Rxh7+    bm Rxh7+  depth 9 score mate 4 found 6 ms
+WAC.036                    ok   Re1+     bm Re1+  depth 23 score cp 533 found 0 ms
+WAC.037                    ok   Nxd4+    bm Nxd4+  depth 26 score cp 213 found 0 ms
+WAC.038                    ok   Rd8+     bm Qd3 Rd8+  depth 25 score cp 249 found 0 ms
+WAC.039                    ok   Na4      bm Na4  depth 23 score cp 361 found 0 ms
+WAC.040                    ok   Rc8      bm Rc8  depth 23 score cp 502 found 0 ms
+WAC.041                    ok   Ka5      bm Ka5 Kc5 b7  depth 23 score mate 20 found 3 ms
+WAC.042                    ok   Ba5      bm Ba5  depth 25 score cp 414 found 0 ms
+WAC.043                    ok   Be7      bm Be7 Qxa8  depth 23 score cp 1568 found 0 ms
+WAC.044                    ok   dxc4     bm dxc4  depth 26 score cp 312 found 0 ms
+WAC.045                    ok   Qxa1     bm Qxa1  depth 25 score cp 795 found 0 ms
+WAC.046                    ok   Nb5      bm Nb5  depth 24 score cp 174 found 1 ms
+WAC.047                    ok   Nxd4     bm Nxd4  depth 22 score cp 87 found 0 ms
+WAC.048                    ok   Rb4      bm Rb4  depth 22 score cp 313 found 1 ms
+WAC.049                    ok   Qxh7+    bm Qxh7+  depth 21 score mate 6 found 3404 ms
+WAC.050                    ok   Rxb6+    bm Rxb6+  depth 5 score mate 3 found 0 ms
+WAC.051                    ok   Rg4+     bm Rg4+  depth 16 score mate 8 found 3 ms
+WAC.052                    ok   Re7      bm Re7 c4  depth 28 score cp 630 found 0 ms
+WAC.053                    ok   Re1      bm Re1  depth 23 score cp 518 found 0 ms
+WAC.054                    ok   Qh1+     bm Qh1+  depth 3 score mate 2 found 0 ms
+WAC.055                    ok   Qxg7+    bm Qxg7+  depth 17 score mate 4 found 1433 ms
+WAC.056                    ok   Bxf2+    bm Bxf2+  depth 22 score cp 763 found 0 ms
+WAC.057                    ok   Rf8+     bm Rf8+  depth 5 score mate 3 found 0 ms
+WAC.058                    ok   Qd1+     bm Qd1+  depth 25 score cp 942 found 19 ms
+WAC.059                    ok   Nd5      bm Nd5  depth 25 score cp 741 found 0 ms
+WAC.060                    ok   Qh8+     bm Qh8+  depth 3 score mate 2 found 0 ms
+WAC.061                    ok   Qf7+     bm Qf7+  depth 3 score mate 2 found 0 ms
+WAC.062                    ok   Rxg3+    bm Rxg3+  depth 23 score cp -204 found 0 ms
+WAC.063                    ok   Nxf7     bm Nxf7  depth 21 score cp 412 found 22 ms
+WAC.064                    ok   g4+      bm g4+  depth 9 score mate 3 found 7 ms
+WAC.065                    ok   Ne7+     bm Ne7+  depth 24 score cp 1635 found 0 ms
+WAC.066                    ok   Qxe5     bm Qxe5  depth 27 score cp 575 found 1 ms
+WAC.067                    ok   Rxd5     bm Rxd5  depth 33 score cp 485 found 11 ms
+WAC.068                    ok   Qxe3     bm Qxe3  depth 23 score cp 827 found 0 ms
+WAC.069                    ok   h3       bm f3 h3  depth 29 score cp 683 found 0 ms
+WAC.070                    ok   Na2+     bm Na2+  depth 25 score cp 791 found 0 ms
+WAC.071                    ok   Nxa7+    bm Nxa7+  depth 28 score cp 521 found 52 ms
+WAC.072                    ok   e6       bm e6  depth 26 score cp 255 found 0 ms
+WAC.073                    ok   Qd2      bm Qd2  depth 22 score cp 567 found 1 ms
+WAC.074                    MISS Rd8      bm Qf1+  depth 26 score cp 817 found -
+WAC.075                    ok   Qd6      bm Qd6  depth 29 score cp 718 found 1 ms
+WAC.076                    ok   Bxf6     bm Bxf6  depth 22 score cp 415 found 0 ms
+WAC.077                    ok   Ng3      bm Ng3  depth 25 score cp 1238 found 0 ms
+WAC.078                    ok   Ng5+     bm Ng5+  depth 27 score cp 696 found 0 ms
+WAC.079                    ok   Qxh2+    bm Qxh2+  depth 5 score mate 3 found 0 ms
+WAC.080                    ok   Ra1      bm Ra1  depth 27 score cp 518 found 73 ms
+WAC.081                    MISS Be4      bm Bd6  depth 24 score cp 68 found -
+WAC.082                    ok   Bh7+     bm Bh7+  depth 25 score cp 1150 found 82 ms
+WAC.083                    ok   Qxd7     bm Qxd7  depth 26 score cp 557 found 0 ms
+WAC.084                    ok   Qg8+     bm Qg8+  depth 3 score mate 2 found 0 ms
+WAC.085                    ok   Na6      bm Na6  depth 26 score cp 1441 found 0 ms
+WAC.086                    ok   Ng4+     bm Ng4+  depth 27 score cp 166 found 13 ms
+WAC.087                    ok   Rxe5     bm Rxe5  depth 27 score cp 931 found 46 ms
+WAC.088                    ok   Rxg2+    bm Rxg2+  depth 14 score mate 5 found 15 ms
+WAC.089                    ok   g5       bm g5  depth 25 score cp 1191 found 0 ms
+WAC.090                    ok   Nxg7     bm Nxg7  depth 24 score cp 472 found 2 ms
+WAC.091                    ok   Be6      bm Be6  depth 24 score cp 263 found 12 ms
+WAC.092                    ok   Bxg4     bm Bxg4  depth 19 score cp 99 found 480 ms
+WAC.093                    ok   Bh6      bm Bh6  depth 25 score cp 178 found 0 ms
+WAC.094                    ok   e4+      bm e4+  depth 28 score cp 1679 found 0 ms
+WAC.095                    ok   Ng4+     bm Ng4+  depth 25 score cp 1543 found 0 ms
+WAC.096                    ok   Qd8+     bm Qd8+ b3  depth 23 score cp 2205 found 0 ms
+WAC.097                    ok   Qa8+     bm Qa8+  depth 5 score mate 3 found 1 ms
+WAC.098                    ok   Nxe4     bm Nxe4  depth 26 score cp 835 found 0 ms
+WAC.099                    ok   Rh5      bm Rh5  depth 3 score mate 2 found 0 ms
+WAC.100                    ok   b6+      bm Be3 b6+  depth 39 score cp 1066 found 0 ms
+WAC.101                    ok   Bc3      bm Bc3  depth 24 score cp 93 found 0 ms
+WAC.102                    ok   Qxf8+    bm Qxf8+  depth 5 score mate 3 found 0 ms
+WAC.103                    ok   Qxg6+    bm Qxg6+  depth 12 score mate 4 found 8 ms
+WAC.104                    ok   Qxh5     bm Qxh5  depth 5 score mate 3 found 1 ms
+WAC.105                    ok   Qxh4     bm Bxg3 Qxh4  depth 18 score mate 6 found 1 ms
+WAC.106                    ok   Nf2+     bm Nf2+  depth 22 score cp 1463 found 0 ms
+WAC.107                    ok   Nb5      bm Nb5  depth 31 score cp 425 found 0 ms
+WAC.108                    ok   Qe5      bm Qe5  depth 22 score cp 414 found 36 ms
+WAC.109                    ok   c3       bm c3  depth 24 score cp 34 found 0 ms
+WAC.110                    ok   Be3      bm Be3  depth 27 score cp 1379 found 0 ms
+WAC.111                    ok   Qf1+     bm Qf1+  depth 31 score cp 1553 found 238 ms
+WAC.112                    ok   Rxe6     bm Rxe6  depth 25 score cp 370 found 0 ms
+WAC.113                    ok   Qxf6     bm Qxf6  depth 26 score cp 146 found 0 ms
+WAC.114                    ok   Bxh7+    bm Bxh7+  depth 28 score cp 397 found 1 ms
+WAC.115                    ok   Nd6      bm Nd6  depth 24 score cp 327 found 0 ms
+WAC.116                    ok   Rd2      bm Rd2  depth 25 score cp 255 found 92 ms
+WAC.117                    ok   Ne4      bm Ne4  depth 24 score cp 1131 found 0 ms
+WAC.118                    ok   Rh4      bm Rh4  depth 27 score cp 653 found 67 ms
+WAC.119                    ok   Qxd3     bm Qxd3  depth 25 score cp 552 found 21 ms
+WAC.120                    ok   Rhg1     bm Rhg1 g6  depth 24 score cp 489 found 15 ms
+WAC.121                    ok   Bxf3+    bm Bxf3+  depth 28 score cp 2325 found 2 ms
+WAC.122                    ok   Rxf1+    bm Rxf1+  depth 27 score cp 1641 found 0 ms
+WAC.123                    ok   Bxd5     bm Bxd5 Rc7 Re6  depth 28 score cp 450 found 0 ms
+WAC.124                    ok   g3       bm g3  depth 29 score cp 634 found 1 ms
+WAC.125                    ok   Bxd4+    bm Bxd4+  depth 24 score cp 390 found 0 ms
+WAC.126                    ok   Rxc6+    bm Rxc6+  depth 25 score cp 660 found 0 ms
+WAC.127                    ok   Rxb7     bm Rxb7  depth 23 score cp 539 found 11 ms
+WAC.128                    ok   Qg6      bm Qg6  depth 28 score cp 609 found 0 ms
+WAC.129                    ok   Bf3      bm Bf3  depth 27 score cp 243 found 1 ms
+WAC.130                    ok   Qh6      bm Qh6 Qh8  depth 26 score cp 3 found 3 ms
+WAC.131                    ok   Re8      bm Re8  depth 25 score cp 842 found 107 ms
+WAC.132                    ok   Re1      bm Re1  depth 5 score mate 3 found 0 ms
+WAC.133                    ok   Bh4      bm Bh4  depth 26 score cp 671 found 2 ms
+WAC.134                    ok   Rd1+     bm Rd1+  depth 7 score mate 4 found 0 ms
+WAC.135                    ok   Nd4      bm Nd4  depth 24 score cp 218 found 0 ms
+WAC.136                    ok   Rc8+     bm Rc8+  depth 6 score mate 3 found 2 ms
+WAC.137                    ok   Rd7      bm Rd7  depth 27 score cp 406 found 2 ms
+WAC.138                    ok   h5       bm h5  depth 9 score mate 5 found 0 ms
+WAC.139                    ok   Nf6+     bm Nf6+  depth 9 score mate 4 found 10 ms
+WAC.140                    ok   Rc7      bm Bc7 Rc7  depth 29 score cp 2184 found 1 ms
+WAC.141                    ok   Qxf4     bm Qxf4  depth 18 score mate 6 found 457 ms
+WAC.142                    ok   f6+      bm Re8 f6+  depth 25 score cp 721 found 706 ms
+WAC.143                    ok   Rxh6+    bm Rxh6+  depth 8 score mate 3 found 4 ms
+WAC.144                    ok   d3       bm d3  depth 25 score cp 264 found 1 ms
+WAC.145                    MISS Rf3      bm Re8  depth 22 score cp 1102 found -
+WAC.146                    ok   Bc8      bm Bc8 Bd3 Bh3  depth 34 score cp 2469 found 0 ms
+WAC.147                    ok   Nxg4     bm Nxg4  depth 24 score cp 333 found 1 ms
+WAC.148                    ok   Rxg7     bm Rxg7  depth 25 score cp 2161 found 1 ms
+WAC.149                    ok   Bxg2     bm Bxg2  depth 27 score cp 568 found 0 ms
+WAC.150                    ok   e3       bm Ba3 Be5 Bf8 e3  depth 24 score cp 656 found 6 ms
+WAC.151                    ok   Nc3      bm Nc3  depth 24 score cp 145 found 38 ms
+WAC.152                    ok   Ne4      bm Ne4  depth 27 score cp 387 found 1 ms
+WAC.153                    ok   Nxd4     bm Nxd4  depth 24 score cp 527 found 1 ms
+WAC.154                    ok   Qxf7+    bm Qxf7+  depth 3 score mate 2 found 0 ms
+WAC.155                    ok   d6       bm d6  depth 24 score cp 349 found 2 ms
+WAC.156                    ok   Qxh6+    bm Qxh6+  depth 3 score mate 2 found 0 ms
+WAC.157                    ok   Ne7+     bm Ne7+  depth 27 score cp 406 found 189 ms
+WAC.158                    ok   Rxg7+    bm Rxg7+  depth 13 score mate 3 found 15 ms
+WAC.159                    ok   Ne6+     bm Ne6+  depth 27 score cp 1342 found 0 ms
+WAC.160                    ok   Qxd7+    bm Qxd7+  depth 3 score mate 2 found 0 ms
+WAC.161                    ok   Qxd8+    bm Qxd8+  depth 7 score mate 4 found 1 ms
+WAC.162                    ok   Bd5      bm Bd5  depth 22 score cp 410 found 1 ms
+WAC.163                    MISS cxd5     bm Qg2+  depth 21 score cp 71 found -
+WAC.164                    ok   Rxc4+    bm Rxc4+  depth 26 score cp 369 found 6 ms
+WAC.165                    ok   Re2      bm Re2  depth 26 score cp 418 found 5 ms
+WAC.166                    ok   d4       bm d4  depth 26 score cp 394 found 2 ms
+WAC.167                    ok   Rxg2+    bm Rxg2+  depth 14 score mate 5 found 34 ms
+WAC.168                    ok   Qd2+     bm Qd2+  depth 21 score mate 9 found 0 ms
+WAC.169                    ok   Bh6      bm Bh6  depth 29 score cp 649 found 108 ms
+WAC.170                    ok   Qxc4     bm Qxc4  depth 32 score cp 547 found 0 ms
+WAC.171                    ok   Bh6+     bm Bh6+  depth 26 score cp 288 found 0 ms
+WAC.172                    ok   Qe1+     bm Qe1+  depth 5 score mate 3 found 0 ms
+WAC.173                    ok   Qh6+     bm Qh6+  depth 5 score mate 3 found 0 ms
+WAC.174                    ok   Nxg2     bm Nxg2  depth 23 score cp 476 found 2 ms
+WAC.175                    ok   Nh5      bm Nh5  depth 26 score cp 186 found 0 ms
+WAC.176                    ok   Rxh2+    bm Rxh2+  depth 25 score cp 288 found 140 ms
+WAC.177                    ok   Qa3+     bm Qa3+  depth 5 score mate 3 found 0 ms
+WAC.178                    ok   Nxe6     bm Nxe6  depth 23 score cp 156 found 5 ms
+WAC.179                    ok   Qg1+     bm Qg1+  depth 12 score mate 3 found 16 ms
+WAC.180                    ok   Nxd5     bm Nxd5  depth 22 score cp 117 found 0 ms
+WAC.181                    ok   Ng4      bm Ng4  depth 26 score cp 1543 found 0 ms
+WAC.182                    ok   Qh5      bm Qh5  depth 11 score mate 6 found 2 ms
+WAC.183                    ok   Bf6      bm Bf6  depth 27 score cp 270 found 161 ms
+WAC.184                    ok   Qe7+     bm Qe7+  depth 3 score mate 2 found 0 ms
+WAC.185                    ok   Qxh7+    bm Qxh7+  depth 27 score cp 605 found 1158 ms
+WAC.186                    ok   Bf8+     bm Bf8+  depth 13 score mate 3 found 68 ms
+WAC.187                    ok   Nh3+     bm Nh3+  depth 26 score cp 903 found 0 ms
+WAC.188                    ok   Qg7+     bm Qg7+  depth 9 score mate 2 found 4 ms
+WAC.189                    ok   Re8+     bm Re8+  depth 28 score cp 1295 found 30 ms
+WAC.190                    ok   Bh3      bm Bh3  depth 28 score cp 1145 found 59 ms
+WAC.191                    ok   Qc4      bm Qc4  depth 8 score mate 3 found 2 ms
+WAC.192                    ok   Nd3+     bm Nd3+  depth 26 score cp 1005 found 0 ms
+WAC.193                    ok   Qxe3     bm Qxe3  depth 17 score mate 9 found 34 ms
+WAC.194                    ok   Nh6+     bm Nh6+  depth 30 score cp 782 found 142 ms
+WAC.195                    ok   g3       bm g3  depth 27 score cp 279 found 2 ms
+WAC.196                    ok   Nb4      bm Nb4  depth 24 score cp 175 found 509 ms
+WAC.197                    ok   Qf1+     bm Qf1+  depth 5 score mate 3 found 0 ms
+WAC.198                    ok   Rd3      bm Rd3  depth 26 score cp 618 found 11 ms
+WAC.199                    ok   Rfd1     bm Bxc6 Rcd1 Rfd1  depth 23 score cp 543 found 0 ms
+WAC.200                    ok   Bxf6     bm Bxf6  depth 25 score cp 560 found 12 ms
+WAC.201                    ok   Ra7      bm Ra7  depth 13 score mate 6 found 0 ms
+WAC.202                    ok   Rxa2     bm Rxa2  depth 33 score cp 0 found 0 ms
+WAC.203                    ok   Qh6      bm Qh6  depth 5 score mate 3 found 0 ms
+WAC.204                    ok   Rxe5     bm Rxe5  depth 29 score cp -70 found 216 ms
+WAC.205                    ok   Qxg5     bm Qxg5  depth 24 score cp 742 found 11 ms
+WAC.206                    ok   Rc6      bm Rc6  depth 22 score cp 139 found 0 ms
+WAC.207                    ok   Qxg7+    bm Qxg7+  depth 27 score cp 358 found 917 ms
+WAC.208                    ok   Bf7+     bm Bf7+  depth 31 score cp 1881 found 379 ms
+WAC.209                    ok   Rxe5+    bm Rxe5+  depth 24 score cp 1614 found 619 ms
+WAC.210                    ok   Rh1      bm Rh1  depth 27 score cp 785 found 13 ms
+WAC.211                    ok   Qxf7+    bm Qxf7+  depth 9 score mate 5 found 6 ms
+WAC.212                    ok   Qxg7+    bm Qxg7+  depth 12 score mate 5 found 48 ms
+WAC.213                    ok   Rxh7+    bm Rxh7+  depth 26 score cp 0 found 217 ms
+WAC.214                    ok   Ng5      bm Ng5  depth 23 score cp 694 found 11 ms
+WAC.215                    ok   Qh7+     bm Qh7+  depth 16 score mate 4 found 59 ms
+WAC.216                    ok   Nxf7     bm Nxf7 a4  depth 23 score cp 306 found 0 ms
+WAC.217                    ok   Qd7+     bm Qd7+  depth 22 score mate 5 found 2668 ms
+WAC.218                    ok   Bh6      bm Bh6  depth 17 score mate 7 found 0 ms
+WAC.219                    ok   Qf1+     bm Qf1+  depth 5 score mate 3 found 0 ms
+WAC.220                    ok   Qxf1+    bm Qxf1+  depth 27 score cp 779 found 100 ms
+WAC.221                    ok   Rd8+     bm Rd8+  depth 30 score cp 700 found 10 ms
+WAC.222                    ok   Bf6      bm Bf6  depth 14 score mate 6 found 74 ms
+WAC.223                    ok   Nxe4     bm Nxe4  depth 22 score cp -32 found 1383 ms
+WAC.224                    ok   e4       bm Rh6 e4  depth 23 score cp 583 found 0 ms
+WAC.225                    ok   Qh4+     bm Qh4+  depth 14 score mate 3 found 46 ms
+WAC.226                    ok   Nf7      bm Nf7  depth 26 score cp 593 found 30 ms
+WAC.227                    ok   d5       bm d5  depth 23 score cp 477 found 109 ms
+WAC.228                    ok   Bxe4     bm Bxe4  depth 21 score cp 178 found 240 ms
+WAC.229                    ok   b4       bm Rxh4 b4  depth 29 score cp 1029 found 165 ms
+WAC.230                    ok   Rb4      bm Rb4  depth 29 score cp 452 found 4990 ms
+WAC.231                    ok   Bg5      bm Bg5  depth 27 score cp 104 found 10 ms
+WAC.232                    ok   Qb5      bm Qb5 Rxe8  depth 32 score cp 1183 found 5 ms
+WAC.233                    ok   Nb3      bm Nb3  depth 28 score cp 1115 found 0 ms
+WAC.234                    ok   Rb3      bm Rb3  depth 24 score cp 690 found 11 ms
+WAC.235                    ok   Rxf7+    bm Qe4 Qxf7+ Rxf7+  depth 30 score cp 771 found 0 ms
+WAC.236                    ok   Rc1      bm Rc1  depth 25 score cp 138 found 1 ms
+WAC.237                    ok   Rc1+     bm Rc1+  depth 27 score cp 1334 found 3866 ms
+WAC.238                    ok   Bxb7     bm Bxb7  depth 30 score cp 671 found 17 ms
+WAC.239                    ok   Qf1+     bm Qf1+  depth 32 score cp 2596 found 0 ms
+WAC.240                    ok   Qxc6     bm Qxc6  depth 23 score cp 1281 found 2 ms
+WAC.241                    ok   Qxh7+    bm Qxh7+  depth 26 score mate 6 found 4990 ms
+WAC.242                    ok   Rxd7     bm Rxd7  depth 27 score cp 602 found 57 ms
+WAC.243                    ok   Qe2      bm Qe2  depth 26 score cp 785 found 290 ms
+WAC.244                    ok   Qxc5+    bm Qxc5+  depth 12 score mate 4 found 36 ms
+WAC.245                    MISS Nd5      bm Qxg6+  depth 25 score cp 381 found -
+WAC.246                    ok   Qh5+     bm Qh5+  depth 3 score mate 2 found 0 ms
+WAC.247                    ok   Rxb5     bm Rxb5  depth 27 score cp 1231 found 64 ms
+WAC.248                    ok   Qc5+     bm Qc5+  depth 29 score cp 639 found 118 ms
+WAC.249                    ok   d5       bm c5 d5  depth 22 score cp 323 found 1 ms
+WAC.250                    ok   Re8+     bm Re8+  depth 16 score mate 8 found 189 ms
+WAC.251                    ok   Qf4      bm Qe5 Qf4  depth 15 score mate 6 found 0 ms
+WAC.252                    ok   Re2      bm Bg4 Re2  depth 17 score mate 5 found 7 ms
+WAC.253                    ok   Qe8+     bm Qe8+  depth 7 score mate 4 found 1 ms
+WAC.254                    ok   Nxh3     bm Nxh3  depth 24 score cp 374 found 0 ms
+WAC.255                    ok   Rfxg6+   bm Rfxg6+  depth 27 score cp 564 found 1 ms
+WAC.256                    ok   Nf5      bm Nf5  depth 27 score cp 479 found 179 ms
+WAC.257                    ok   Rxd4     bm Rxd4  depth 25 score cp 516 found 120 ms
+WAC.258                    ok   Bxg6     bm Bxg6  depth 28 score cp 94 found 22 ms
+WAC.259                    ok   Qh5      bm Qh5  depth 23 score cp 70 found 0 ms
+WAC.260                    ok   Qe6+     bm Qe6+  depth 12 score mate 5 found 38 ms
+WAC.261                    ok   Nd4      bm Nd4  depth 25 score cp 2261 found 236 ms
+WAC.262                    ok   Rh6      bm Rh6  depth 29 score cp 177 found 105 ms
+WAC.263                    ok   Qg8+     bm Qg8+  depth 16 score mate 4 found 272 ms
+WAC.264                    ok   Rab8     bm Qe5 Rab8  depth 25 score cp 275 found 0 ms
+WAC.265                    ok   exf6     bm exf6  depth 24 score cp 282 found 84 ms
+WAC.266                    ok   Rxh2+    bm Rxh2+  depth 17 score mate 6 found 383 ms
+WAC.267                    ok   Nc7+     bm Nc7+  depth 15 score mate 5 found 10 ms
+WAC.268                    ok   Re8+     bm Re8+  depth 25 score cp 2678 found 32 ms
+WAC.269                    ok   axb4     bm axb4  depth 24 score cp 757 found 94 ms
+WAC.270                    ok   Qg4      bm Qg4  depth 32 score cp 481 found 2 ms
+WAC.271                    ok   Rd6      bm Rd6  depth 30 score cp 273 found 0 ms
+WAC.272                    ok   Bxc5     bm Bxc5  depth 24 score cp 510 found 21 ms
+WAC.273                    ok   Ng3+     bm Ng3+ g3  depth 25 score cp 904 found 9 ms
+WAC.274                    ok   Rb6      bm Rb6 Rg5+  depth 34 score cp 538 found 0 ms
+WAC.275                    ok   b5       bm Nc5 Nxg2 b5  depth 22 score cp 299 found 0 ms
+WAC.276                    ok   Qd5+     bm Qd5+  depth 26 score cp 1663 found 0 ms
+WAC.277                    ok   Rxg2     bm Rg3 Rxg2  depth 23 score cp 148 found 6 ms
+WAC.278                    ok   Bf7+     bm Bf7+  depth 19 score mate 5 found 0 ms
+WAC.279                    ok   Nxf5     bm Nxf5 Rc3  depth 23 score cp 575 found 1 ms
+WAC.280                    ok   Bxa3     bm Bxa3  depth 25 score cp 323 found 1 ms
+WAC.281                    ok   Rxh7+    bm Rxh7+  depth 26 score cp 896 found 255 ms
+WAC.282                    ok   Rh8+     bm Rh8+  depth 13 score mate 4 found 37 ms
+WAC.283                    ok   Ng5      bm Ng5  depth 9 score mate 4 found 7 ms
+WAC.284                    ok   Nf5      bm Nf5  depth 26 score cp 574 found 72 ms
+WAC.285                    ok   Qxg7+    bm Qxg7+  depth 12 score mate 5 found 72 ms
+WAC.286                    ok   Rxd5+    bm Rxd5+  depth 32 score cp 454 found 2 ms
+WAC.287                    ok   Qh5      bm Qg4 Qh5  depth 25 score cp 987 found 0 ms
+WAC.288                    ok   Nf6+     bm Nf6+  depth 29 score cp 495 found 10 ms
+WAC.289                    ok   Qe5      bm Qe5  depth 24 score cp 645 found 0 ms
+WAC.290                    ok   Ne2+     bm Ne2+  depth 20 score mate 4 found 1097 ms
+WAC.291                    ok   h3       bm h3  depth 27 score cp 513 found 130 ms
+WAC.292                    ok   d6+      bm d6+  depth 25 score cp 401 found 0 ms
+WAC.293                    ok   Nfg5     bm Nfg5  depth 17 score mate 4 found 1580 ms
+WAC.294                    ok   Qf4      bm Bf8 Nf5 Qf4  depth 26 score cp 1594 found 24 ms
+WAC.295                    ok   Rxd5+    bm Rxd5+  depth 8 score mate 3 found 2 ms
+WAC.296                    ok   Rf8      bm Rd4+ Rf8  depth 25 score cp 1248 found 11 ms
+WAC.297                    ok   Bxg2     bm Bxg2 Bxh2+  depth 24 score cp 322 found 79 ms
+WAC.298                    ok   Qh8+     bm Qh8+  depth 12 score mate 4 found 36 ms
+WAC.299                    ok   Nca4     bm Nca4  depth 32 score cp 1658 found 13 ms
+WAC.300                    ok   g6       bm g6  depth 29 score cp 375 found 0 ms
+solved 295 / 300, mean time to a stable solution 126 ms
