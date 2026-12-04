@@ -30,9 +30,10 @@ int main(int argc, char* argv[]) {
         const int code = horizon::uci::run_command(args, std::cout);
         if (code >= 0) return code;
 
-        std::cerr << "unrecognised command: " << args[0] << "\n"
-                  << "usage: horizon [bench [depth] | perft <depth> [fen]]\n"
-                  << "       horizon            (UCI protocol on stdin)\n";
+        std::cerr
+            << "unrecognised command: " << args[0] << "\n"
+            << "usage: horizon [bench [depth] | perft <depth> [fen] | epd FILE [options]]\n"
+            << "       horizon            (UCI protocol on stdin)\n";
         return 1;
     }
 

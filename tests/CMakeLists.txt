@@ -24,6 +24,7 @@ add_executable(horizon_tests
     nnue_test.cpp
     nnue_parity_test.cpp
     datagen_test.cpp
+    epd_test.cpp
 )
 
 target_link_libraries(horizon_tests PRIVATE horizon_core doctest::doctest)

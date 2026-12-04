@@ -66,6 +66,7 @@ add_library(horizon_core STATIC
     engine/src/tools/datagen.cpp
     engine/src/tools/texel.cpp
     engine/src/tools/pack.cpp
+    engine/src/tools/epd.cpp
     engine/src/uci/uci.cpp
 )
 

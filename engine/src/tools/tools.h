@@ -10,6 +10,7 @@
 //   horizon texel --data data/quiet.epd --out tuned.h
 //   horizon pack --out data/lichess.bin < positions.txt
 //   horizon unpack data/lichess.bin 10
+//   horizon epd tests/epd/wac.epd --movetime 1000 [--net nets/gen2/final.hnn]
 //
 // `texel` needs the evaluation's tables to be mutable, so it only exists in
 // a build configured with -DHORIZON_TEXEL=ON. In any other build it says so
@@ -30,6 +31,7 @@ int datagen(const std::vector<std::string>& args, std::ostream& out);
 int texel(const std::vector<std::string>& args, std::ostream& out);
 int pack(const std::vector<std::string>& args, std::ostream& out);
 int unpack(const std::vector<std::string>& args, std::ostream& out);
+int epd(const std::vector<std::string>& args, std::ostream& out);
 
 }  // namespace horizon::tools
 
