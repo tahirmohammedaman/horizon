@@ -145,7 +145,10 @@ public:
         return entry;
     }
 
-    void clear() { std::memset(entries_.data(), 0, entries_.size() * sizeof(Entry)); }
+    // Entry{} is all zeros, as the memset this replaces was; assigning it
+    // keeps the compiler's type checks (-Wclass-memaccess: Score has
+    // constructors, so memset on it is formally undefined).
+    void clear() { entries_.fill(Entry{}); }
 
 private:
     std::array<Entry, SIZE> entries_{};
