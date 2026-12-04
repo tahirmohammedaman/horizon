@@ -330,6 +330,40 @@ void cmd_moves(Engine& engine, std::ostream& out) {
     write_line(out, ss.str());
 }
 
+// A line of moves in SAN, played forward from the current position: the
+// principal variation a search reports is UCI, and the Play page shows it to
+// people (G23). Each move's SAN depends on the position the moves before it
+// reached, so the conversion has to play the line, and only the engine may
+// (D5).
+//
+//   san e2e4 e7e5 g1f3   ->   san 3 e4 e5 Nf3
+//
+// Conversion stops at the first move that is not legal where it stands, and
+// the line ends `illegal <move>`: the moves before it are still right. A copy
+// of the position is used, so this is safe while a search is running.
+void cmd_san(Engine& engine, std::istringstream& is, std::ostream& out) {
+    Position pos = engine.position();
+    std::vector<std::string> sans;
+    std::string token, illegal;
+
+    while (is >> token) {
+        const Move m = uci_to_move(pos, token);
+        if (m == Move::none()) {
+            illegal = token;
+            break;
+        }
+        sans.push_back(move_to_san(pos, m));
+        pos.do_move(m);
+    }
+
+    std::ostringstream ss;
+    ss << "san " << sans.size();
+    for (const std::string& san : sans) ss << ' ' << san;
+    if (!illegal.empty()) ss << " illegal " << illegal;
+
+    write_line(out, ss.str());
+}
+
 void cmd_perft(Engine& engine, std::istringstream& is, std::ostream& out) {
     int depth = 1;
     is >> depth;
@@ -450,6 +484,8 @@ void loop(std::istream& in, std::ostream& out) {
             cmd_status(engine, out);
         } else if (token == "moves") {
             cmd_moves(engine, out);
+        } else if (token == "san") {
+            cmd_san(engine, is, out);
         } else if (token == "perft") {
             cmd_perft(engine, is, out);
         } else if (token == "bench") {
@@ -486,6 +522,9 @@ int run_command(const std::vector<std::string>& args, std::ostream& out) {
 
     if (args[0] == "unpack")
         return tools::unpack(std::vector<std::string>(args.begin() + 1, args.end()), out);
+
+    if (args[0] == "epd")
+        return tools::epd(std::vector<std::string>(args.begin() + 1, args.end()), out);
 
     if (args[0] == "perft") {
         const int depth = args.size() > 1 ? std::stoi(args[1]) : 1;

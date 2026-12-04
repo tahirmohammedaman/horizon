@@ -391,6 +391,36 @@ TEST_CASE("UCI protocol") {
         CHECK(out.find("d5e6:dxe6") != std::string::npos);
     }
 
+    SUBCASE("san converts a line of UCI moves, played forward") {
+        const std::string out = run("position startpos\nsan e2e4 e7e5 g1f3 b8c6 f1b5\nquit\n");
+        CHECK(out.find("san 5 e4 e5 Nf3 Nc6 Bb5\n") != std::string::npos);
+    }
+
+    SUBCASE("san: castling, promotion, disambiguation, check and mate") {
+        // Castling both ways, from the Kiwipete position.
+        std::string out =
+            run("position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - "
+                "0 1\nsan e1g1 e8c8 e5g6\nquit\n");
+        CHECK(out.find("san 3 O-O O-O-O Nxg6\n") != std::string::npos);
+
+        // Promotion with capture and check; then two rooks that reach d1.
+        out =
+            run("position fen 1n2k3/P7/8/8/8/8/4K3/R6R w - - 0 1\nsan a7b8q e8e7 h1d1\nquit\n");
+        CHECK(out.find("san 3 axb8=Q+ Ke7 Rhd1\n") != std::string::npos);
+
+        // Fool's mate: the last move gets "#".
+        out = run("position startpos\nsan f2f3 e7e5 g2g4 d8h4\nquit\n");
+        CHECK(out.find("san 4 f3 e5 g4 Qh4#\n") != std::string::npos);
+    }
+
+    SUBCASE("san stops at an illegal move and leaves the position alone") {
+        const std::string out = run("position startpos\nsan e2e4 e2e4 g1f3\nd\nquit\n");
+        CHECK(out.find("san 1 e4 illegal e2e4\n") != std::string::npos);
+        CHECK(out.find(START_FEN) != std::string::npos);
+
+        CHECK(run("position startpos\nsan\nquit\n").find("san 0\n") != std::string::npos);
+    }
+
     SUBCASE("perft") {
         const std::string out = run("position startpos\nperft 4\nquit\n");
         CHECK(out.find("nodes 197281") != std::string::npos);
