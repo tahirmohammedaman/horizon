@@ -30,7 +30,8 @@ void TimeManager::init(const Limits& limits, Color us, TimePoint start) {
     if (limits.movetime) {
         // `movetime` is an instruction, not a budget to divide up. The small
         // reserve is for the time between deciding and the move arriving.
-        soft_ = hard_ = std::max<std::int64_t>(1, limits.movetime - 10);
+        soft_ = hard_ =
+            std::max<std::int64_t>(1, limits.movetime - params::time_movetime_reserve_ms);
         return;
     }
 
@@ -39,15 +40,16 @@ void TimeManager::init(const Limits& limits, Color us, TimePoint start) {
 
     // Assume the game has this many moves left when the GUI does not say.
     // Sudden-death games get the more cautious figure.
-    const std::int64_t movesToGo = limits.movestogo ? std::min(limits.movestogo, 40) : 30;
+    const std::int64_t movesToGo =
+        limits.movestogo ? std::min(limits.movestogo, params::time_moves_to_go_max)
+                         : params::time_moves_to_go;
 
     // Overhead covers process scheduling and the pipe to the GUI. Losing on
     // time is worth far more than the last few milliseconds of search.
-    constexpr std::int64_t overhead = 20;
-    const std::int64_t usable = std::max<std::int64_t>(1, remaining - overhead);
+    const std::int64_t usable = std::max<std::int64_t>(1, remaining - params::time_overhead_ms);
 
-    soft_ = usable / movesToGo + increment * 3 / 4;
-    hard_ = usable / 4;
+    soft_ = usable / movesToGo + increment * params::time_inc_pct / 100;
+    hard_ = usable / params::time_hard_divisor;
 
     soft_ = std::clamp<std::int64_t>(soft_, 1, usable);
     hard_ = std::clamp<std::int64_t>(hard_, soft_, usable);

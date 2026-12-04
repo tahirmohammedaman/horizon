@@ -164,6 +164,12 @@ private:
     // Time management stretches the soft limit when the answer keeps moving.
     int bestMoveChanges_ = 0;
 
+    // The last root move this iteration proved better than the window's
+    // floor (it raised alpha at the root). When the clock aborts an
+    // iteration, the root sort is not to be trusted but this move's score
+    // is, so the search plays it rather than throw the iteration away (G23).
+    Move iterationBest_ = Move::none();
+
     // Null-move pruning is disabled below this ply while a verification
     // search is running, so the verification cannot simply null-move its way
     // to the same wrong answer.

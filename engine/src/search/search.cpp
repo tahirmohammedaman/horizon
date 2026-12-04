@@ -633,6 +633,7 @@ Value Search<Eval>::root_search(Position& pos, int depth, Value alpha, Value bet
 
             if (score > alpha) {
                 alpha = score;
+                iterationBest_ = rm.move;
                 if (score >= beta) break;
             }
         }
@@ -663,7 +664,11 @@ Move Search<Eval>::search(const Position& position, const Limits& limits) {
     eval_.reset(pos);
 
     rootMoves_.clear();
-    for (const ExtMove& em : MoveList<LEGAL>(pos)) rootMoves_.push_back(RootMove{em.move});
+    for (const ExtMove& em : MoveList<LEGAL>(pos)) {
+        RootMove rm;
+        rm.move = em.move;
+        rootMoves_.push_back(std::move(rm));
+    }
 
     if (rootMoves_.empty()) return Move::none();
 
@@ -676,6 +681,7 @@ Move Search<Eval>::search(const Position& position, const Limits& limits) {
     for (int depth = 1; depth <= maxDepth; ++depth) {
         seldepth_ = 0;
         bestMoveChanges_ = 0;
+        iterationBest_ = Move::none();
 
         for (RootMove& rm : rootMoves_) rm.previousScore = rm.score;
 
@@ -719,33 +725,53 @@ Move Search<Eval>::search(const Position& position, const Limits& limits) {
             delta += delta / 3;
         }
 
-        // An aborted iteration has only searched a prefix of the root moves,
-        // so its ordering is not trustworthy. Keep the previous depth's answer.
-        if (stop_.load(std::memory_order_relaxed)) break;
-
-        if (rootMoves_.front().move != best) ++bestMoveChanges_;
-        best = rootMoves_.front().move;
-        previousScore = rootMoves_.front().score;
-
-        if (info_) {
+        auto report = [&](const RootMove& rm, Value v) {
+            if (!info_) return;
             SearchInfo si;
             si.depth = depth;
             si.seldepth = std::max(seldepth_, depth);
             si.nodes = nodes_.load(std::memory_order_relaxed);
             si.elapsedMs = elapsed_ms(start);
             si.hashfull = tt_.hashfull();
-            si.pv = rootMoves_.front().pv;
+            si.pv = rm.pv;
 
-            if (std::abs(score) >= VALUE_MATE_IN_MAX_PLY) {
+            if (std::abs(v) >= VALUE_MATE_IN_MAX_PLY) {
                 si.mate = true;
                 // Distance in moves, positive when we are giving mate.
-                si.score = score > 0 ? (VALUE_MATE - score + 1) / 2 : -(VALUE_MATE + score) / 2;
+                si.score = v > 0 ? (VALUE_MATE - v + 1) / 2 : -(VALUE_MATE + v) / 2;
             } else {
-                si.score = score;
+                si.score = v;
             }
 
             info_(si);
+        };
+
+        // An aborted iteration has only searched a prefix of the root moves,
+        // so its ordering is not trustworthy, and by default the previous
+        // depth's answer stands. But a move that raised alpha in it was
+        // searched to the full depth and beat everything searched before it,
+        // the previous best included (always searched first). Throwing that
+        // away is what made the clock-limited search waste whole iterations:
+        // at 60 s + 0.6 s, a 12 s think on move 5 ending in the previous
+        // depth's move, and about 70% of moves after move 50 ending on the
+        // hard limit (G23, `docs/results/studies/time-management.md`).
+        if (stop_.load(std::memory_order_relaxed)) {
+            if (iterationBest_ && iterationBest_ != best) {
+                for (const RootMove& rm : rootMoves_) {
+                    if (rm.move != iterationBest_) continue;
+                    best = rm.move;
+                    report(rm, rm.score);
+                    break;
+                }
+            }
+            break;
         }
+
+        if (rootMoves_.front().move != best) ++bestMoveChanges_;
+        best = rootMoves_.front().move;
+        previousScore = rootMoves_.front().score;
+
+        report(rootMoves_.front(), score);
 
         // A forced mate ends the search when the engine is managing its own
         // clock: the game is won, and the time is worth more later.

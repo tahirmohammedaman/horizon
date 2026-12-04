@@ -80,6 +80,19 @@ HORIZON_PARAM(aspiration_min_depth, 4, 2, 10);
 // than a settled one.
 HORIZON_PARAM(instability_extension_pct, 40, 0, 150);
 
+// The clock (timeman.cpp). With no `movestogo`, the game is assumed to have
+// this many moves left; `movestogo` itself is capped at the max. The soft
+// limit is the clock over that, plus this share of the increment; the hard
+// limit, which aborts an iteration, is the clock over the divisor. The
+// overhead is kept back for process scheduling and the pipe to the GUI.
+// Constants until G23, same values.
+HORIZON_PARAM(time_moves_to_go, 30, 10, 60);
+HORIZON_PARAM(time_moves_to_go_max, 40, 10, 100);
+HORIZON_PARAM(time_inc_pct, 75, 0, 100);
+HORIZON_PARAM(time_hard_divisor, 4, 2, 10);
+HORIZON_PARAM(time_overhead_ms, 20, 0, 500);
+HORIZON_PARAM(time_movetime_reserve_ms, 10, 0, 100);
+
 // ---------------------------------------------------------------------------
 // Tier 2 pruning
 //
